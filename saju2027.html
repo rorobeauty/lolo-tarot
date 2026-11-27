@@ -251,7 +251,8 @@ body{word-break:keep-all;overflow-wrap:break-word}/* ── 휴업 안내 ──
 
 
 <label>2027년에 가장 궁금한 것은 무엇인가요? (필수)</label>
-<textarea id="q" maxlength="200" placeholder="예: 2027년에 이직을 준비해도 될까요? 현재 상황도 함께 적어주세요."></textarea>
+<textarea id="q" maxlength="100" aria-describedby="qCount" placeholder="예: 2027년에 이직을 준비해도 될까요?"></textarea>
+<div id="qCount" style="text-align:right;color:var(--muted);font-size:.75rem;margin-top:3px">0/100</div>
 
 <button class="btn" id="btnGo">두 분께 2027년을 여쭤볼게요</button>
 <div class="err" id="formErr"></div>
@@ -596,6 +597,9 @@ function toSolar(dateStr, leap){
   }catch(e){return null;}
 }
 
+const qField2027=$("q"), qCount2027=$("qCount");
+function updateQCount2027(){qCount2027.textContent=qField2027.value.length+"/100";}
+qField2027.addEventListener("input",updateQCount2027);window.addEventListener("pageshow",updateQCount2027);updateQCount2027();
 $("btnGo").onclick=()=>{
   if(isClosed()){closedView();return;}
   $("formErr").style.display="none";
@@ -603,6 +607,7 @@ $("btnGo").onclick=()=>{
   const d1=$("d1").value, q=$("q").value.trim();
   if(!d1){formError("생년월일을 입력해줘요.");return;}
   if(!q){formError("2027년에 가장 궁금한 것을 한 문장으로 적어줘요.");$("q").focus();return;}
+  if(q.length>100){formError("질문을 100자 안으로 줄여줘요.");$("q").focus();return;}
   let solar=d1, origNote="";
   if(cal==="lunar"){
     solar=toSolar(d1,$("leap").checked);
@@ -612,7 +617,7 @@ $("btnGo").onclick=()=>{
   const today=new Date().toISOString().slice(0,10);
   if(solar>today){formError("미래에서 오셨나요? 생년월일을 확인해줘요.");return;}
   lastCtx={name:($("n1").value.trim()||"나").slice(0,10),date:solar,origNote,
-    time:$("t1").value||"",sex,q:q.slice(0,200),jasi:(isJasiTime($("t1").value)?jasi1:"jeong")};
+    time:$("t1").value||"",sex,q,jasi:(isJasiTime($("t1").value)?jasi1:"jeong")};
   show("stepLoad");
   interpret();
 };
