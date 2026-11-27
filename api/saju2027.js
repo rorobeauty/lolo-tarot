@@ -7,7 +7,7 @@ export const maxDuration = 90;
 // ── 보호막: 일시정지 · 출처 확인 · 속도 제한 ──
 const ALLOWED_HOST = process.env.LOLO_ALLOWED_HOST || "lolo-tarot.vercel.app";
 const _rm = Number(process.env.LOLO_RATE_MAX);
-const RATE_MAX = (Number.isFinite(_rm) && _rm > 0) ? Math.floor(_rm) : 8;  // 1분당 IP별 허용 횟수(잘못된 값이면 8)
+const RATE_MAX = (Number.isFinite(_rm) && _rm > 0) ? Math.floor(_rm) : 30;  // 신년사주: IP별 1분당 기본 30회
 const _BUCKET = new Map();
 function _ip(req){ return ((req.headers["x-forwarded-for"]||"").split(",")[0].trim()) || "?"; }
 function _originOk(req){
