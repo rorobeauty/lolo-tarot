@@ -192,6 +192,7 @@ body{word-break:keep-all;overflow-wrap:break-word}/* ── 휴업 안내 ──
 
 .sq-body .sq-list{list-style:none;padding-left:0}.sq-list li{display:flex;align-items:flex-start;gap:.35em}.sq-num{flex:none;width:1.05em;font-variant-numeric:tabular-nums}.sq-list-text{flex:1;min-width:0}
 .square-tile button{min-height:44px}
+.qa-toggle{margin-top:.4rem;min-height:40px}.qa-count,.qa-hint{color:var(--muted);font-size:.8rem}.qa-count{text-align:right}.qa-hint{margin:.45rem 0 .9rem}.qa-summary{margin:16px 0;padding:16px;border:1px solid #dccfb7;border-radius:12px;background:#fffcf5;color:#362e27;overflow-wrap:anywhere}.qa-summary h3{margin:0 0 .75rem;color:#663345}.qa-summary h4{font-size:1rem;line-height:1.55;margin:0 0 .65rem}.qa-summary article+article{margin-top:1rem;border-top:1px solid #ded5c4;padding-top:1rem}.qa-voices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.qa-voices p{margin:0;font-size:.92rem;line-height:1.65}.qa-voices b{display:block;color:#783747;font-size:.8rem}.qa-voices p+p b{color:#405f66}@media(max-width:520px){.qa-voices{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -250,10 +251,16 @@ body{word-break:keep-all;overflow-wrap:break-word}/* ── 휴업 안내 ──
 </div>
 
 
-<label>2027년에 가장 궁금한 것은 무엇인가요? (필수)</label>
+<label for="q">2027년에 가장 궁금한 것은 무엇인가요? (필수)</label>
 <textarea id="q" maxlength="100" aria-describedby="qCount" placeholder="예: 2027년에 이직을 준비해도 될까요?"></textarea>
 <div id="qCount" style="text-align:right;color:var(--muted);font-size:.75rem;margin-top:3px">0/100</div>
 
+<button type="button" class="chip qa-toggle" id="toggleQ2" aria-expanded="false" aria-controls="secondQuestion">+ 하나 더 물어보기</button>
+<div id="secondQuestion" hidden>
+<label for="q2">두 번째로 궁금한 것은 무엇인가요? (선택)</label>
+<textarea id="q2" maxlength="100" aria-describedby="q2Count quotaHint"></textarea>
+<div id="q2Count" class="qa-count">0/100</div></div>
+<p id="quotaHint" class="qa-hint">두 개를 같이 물어봐도 풀이 1회만 사용해요.</p>
 <button class="btn" id="btnGo">두 분께 2027년을 여쭤볼게요</button>
 <div class="err" id="formErr"></div>
 <div class="hint">입력한 정보는 명식을 읽는 데만 쓰이고, 어디에도 저장되지 않아요.</div>
@@ -558,16 +565,13 @@ function show(step){if(isClosed()){closedView();return;}for(const s of["stepAsk"
 function inApp(){return /KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent)||/NAVER\(/i.test(navigator.userAgent);}
 function blobToDataURL(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});}
 
-/* 하루 2회 제한 */
+/* 하루 풀이 횟수 제한 */
 const DAILY_MAX=3;
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function getQuota(){try{const r=JSON.parse(localStorage.getItem("lolo_saju2027_q")||"{}");return r.d===todayKey()?r.n||0:0;}catch(e){return 0;}}
 function useQuota(){try{localStorage.setItem("lolo_saju2027_q",JSON.stringify({d:todayKey(),n:getQuota()+1}));}catch(e){}updateQuotaUI();}
 function quotaLeft(){return Math.max(0,DAILY_MAX-getQuota());}
-function updateQuotaUI(){$("quota").innerHTML=(quotaLeft()>0?("오늘 남은 질문 "+"🌙".repeat(quotaLeft())+'<span style="opacity:.35">'+"🌙".repeat(DAILY_MAX-quotaLeft())+"</span>")
-  :"오늘의 질문 세 번을 다 썼어요 · 내일 다시 만나요 🌙")
-  +'<br><span style="font-size:.72rem;opacity:.8">환절기 감기 조심하세요.</span>'
-    ;}
+function updateQuotaUI(){const left=quotaLeft();$("quota").textContent=left?"오늘 남은 풀이 "+left+"회":"오늘의 풀이를 모두 사용했어요 · 내일 다시 만나요";}
 updateQuotaUI();
 
 [...document.querySelectorAll("#cals .chip")].forEach(ch=>{ch.onclick=()=>{cal=ch.dataset.cal;
@@ -600,14 +604,20 @@ function toSolar(dateStr, leap){
 const qField2027=$("q"), qCount2027=$("qCount");
 function updateQCount2027(){qCount2027.textContent=qField2027.value.length+"/100";}
 qField2027.addEventListener("input",updateQCount2027);window.addEventListener("pageshow",updateQCount2027);updateQCount2027();
+const secondBox=$("secondQuestion"), secondToggle=$("toggleQ2"), secondField=$("q2");
+secondToggle.onclick=()=>{secondBox.hidden=!secondBox.hidden;secondToggle.setAttribute('aria-expanded',String(!secondBox.hidden));secondToggle.textContent=secondBox.hidden?'+ 하나 더 물어보기':'두 번째 질문 빼기';if(secondBox.hidden){secondField.value='';$("q2Count").textContent='0/100';}else{secondField.focus();}};
+secondField.addEventListener('input',()=>{$("q2Count").textContent=secondField.value.length+'/100';});
+let readingPending=false;
 $("btnGo").onclick=()=>{
+  if(readingPending)return;
   if(isClosed()){closedView();return;}
   $("formErr").style.display="none";
-  if(quotaLeft()<=0){formError("오늘의 질문 세 번을 다 썼어요. 내일 또 봐요 🌙");return;}
-  const d1=$("d1").value, q=$("q").value.trim();
+  if(quotaLeft()<=0){formError("오늘의 풀이 세 번을 다 썼어요. 내일 또 봐요 🌙");return;}
+  const d1=$("d1").value, q=$("q").value.trim(), question2=secondBox.hidden?"":secondField.value.trim();
   if(!d1){formError("생년월일을 입력해줘요.");return;}
   if(!q){formError("2027년에 가장 궁금한 것을 한 문장으로 적어줘요.");$("q").focus();return;}
   if(q.length>100){formError("질문을 100자 안으로 줄여줘요.");$("q").focus();return;}
+  if(question2.length>100){formError("두 번째 질문을 100자 안으로 줄여줘요.");secondField.focus();return;}
   let solar=d1, origNote="";
   if(cal==="lunar"){
     solar=toSolar(d1,$("leap").checked);
@@ -617,7 +627,8 @@ $("btnGo").onclick=()=>{
   const today=new Date().toISOString().slice(0,10);
   if(solar>today){formError("미래에서 오셨나요? 생년월일을 확인해줘요.");return;}
   lastCtx={name:($("n1").value.trim()||"나").slice(0,10),date:solar,origNote,
-    time:$("t1").value||"",sex,q,jasi:(isJasiTime($("t1").value)?jasi1:"jeong")};
+    time:$("t1").value||"",sex,q,...(question2?{question2}:{}),jasi:(isJasiTime($("t1").value)?jasi1:"jeong")};
+  readingPending=true;$("btnGo").disabled=true;
   show("stepLoad");
   interpret();
 };
@@ -630,6 +641,8 @@ async function interpret(){
     const data=await res.json();
     const ok=a=>Array.isArray(a)&&a.length===7&&a.every(x=>x&&typeof x.t==="string");
     if(!data||!data.ms||!ok(data.a)||!ok(data.bR)||typeof data.common!=="string"||typeof data.diff!=="string"||!Array.isArray(data.acts))throw 0;
+    const answers=data.questionAnswers;
+    if(!Array.isArray(answers)||answers.length!==(lastCtx.question2?2:1)||!answers.every(a=>a&&typeof a.direct==='string'&&a.direct.trim()&&typeof a.classic==='string'&&a.classic.trim()))throw {why:'quality_check'};
     renderSheet(data);
     useQuota();
     show("stepResult");window.scrollTo({top:0});
@@ -637,12 +650,12 @@ async function interpret(){
     show("stepAsk");
     if(e&&e.st===429){formError("지금 2027년 흐름 보러 온 손님이 많아요! 1분만 쉬었다가 다시 눌러줘요.");return;}
     if(e&&e.st===503){formError("두 학자님이 잠깐 자리를 비우셨어요. 조금 뒤에 다시 와줘요 🌙");return;}
-    if(e&&e.why==='cost_budget'){formError('질문을 조금 더 짧게 적어주세요. 핵심 상황과 궁금한 점만 남기면 돼요. 질문 횟수는 차감되지 않았어요.');return;}
-    if(e&&e.why==='cost_check_unavailable'){formError('답변 준비를 확인하지 못해 아직 생성을 시작하지 않았어요. 질문 횟수는 차감되지 않았으니 잠시 뒤 다시 눌러주세요.');return;}
-    if(e&&e.why==='quality_check'){formError('답변을 한 번 더 확인해야 해서 결과를 보여드리지 못했어요. 질문 횟수는 차감되지 않았으니 잠시 뒤 다시 눌러주세요.');return;}
+    if(e&&e.why==='cost_budget'){formError('질문을 조금 더 짧게 적어주세요. 핵심 상황과 궁금한 점만 남기면 돼요. 풀이 횟수는 차감되지 않았어요.');return;}
+    if(e&&e.why==='cost_check_unavailable'){formError('답변 준비를 확인하지 못해 아직 생성을 시작하지 않았어요. 풀이 횟수는 차감되지 않았으니 잠시 뒤 다시 눌러주세요.');return;}
+    if(e&&e.why==='quality_check'){formError('답변을 한 번 더 확인해야 해서 결과를 보여드리지 못했어요. 풀이 횟수는 차감되지 않았으니 잠시 뒤 다시 눌러주세요.');return;}
     const st=(e&&e.st)?" [코드 "+e.st+(e.why?"·"+e.why:"")+"]":"";
     formError("연결이 잠깐 흔들렸어요. '두 분께 2027년을 여쭤볼게요'를 한 번 더 눌러줘요."+st);
-  }
+  }finally{readingPending=false;$("btnGo").disabled=false;}
 }
 
 
@@ -687,6 +700,7 @@ $('sheet').addEventListener('click',function(e){
  var next=$('flow2027').querySelector('['+key+'="'+val+'"]');if(next)next.focus({preventScroll:true});
 });
 
+function questionSummary(d,c){const qs=c.question2?[c.q,c.question2]:[c.q];return '<section class="qa-summary" aria-label="질문별 두 분의 답"><h3>그래서 두 분 생각은?</h3>'+qs.map((q,i)=>{const a=d.questionAnswers[i];return '<article><h4>'+(qs.length>1?(i+1)+'. ':'')+esc(q)+'</h4><div class="qa-voices"><p><b>직설파</b>'+esc(a.direct)+'</p><p><b>정통파</b>'+esc(a.classic)+'</p></div></article>';}).join('')+'</section>';}
 function renderSheet(d){
   lastResult2027=d;clearSquareShare();
   const c=lastCtx;
@@ -698,10 +712,10 @@ function renderSheet(d){
   $("sheet").innerHTML=
     '<header><h2>두 명의 명리학자가 바라본 나의 2027</h2>'
     +'<div class="who">'+esc(c.name)+' · '+esc(naturalDate2027(c.date,true))+(c.time?' '+esc(naturalClock2027(c.time))+'생'+(isJasiTime(c.time)?(c.jasi==='ya'?' · 날짜는 당일 기준':' · 날짜는 다음 날 기준'):''):' · 태어난 시간 모름')+(c.origNote?' · '+esc(c.origNote):'')+'</div></header>'
+    +questionSummary(d,c)
     +'<div class="ms">'+pils+'</div>'
     +(boundaryUnknown?'<div class="qline boundary-note">절기가 바뀌는 날에 태어나서, 태어난 시간에 따라 사주 구성이 달라질 수 있어요.</div>':'')
     +'<div class="qline boundary-note">2027년 운세는 입춘 무렵인 2월 초부터 다음 해 2월 초까지 살펴봐요.</div>'
-    +'<div class="qline"><b>2027 질문</b>'+esc(c.q)+'</div>'
     +idiomBlock(d,c)
     +flowBlock(d,c)
 
@@ -781,7 +795,7 @@ async function makeSquareZip(entries) {
 
 /* 1:1 공유 이미지 4장: 텍스트 재생성이나 추가 API 호출 없음 */
 var squareShareVersion=0,squareBodyOverflow='',squareModalOwnsOverflow=false,squareBusy=false;
-function squareSignature(d,c){return JSON.stringify({report:d,q:c&&c.q,date:c&&c.date,time:c&&c.time,jasi:c&&c.jasi,sample:!!(c&&c.shareSample)});}
+function squareSignature(d,c){return JSON.stringify({report:d,q:c&&c.q,question2:c&&c.question2,date:c&&c.date,time:c&&c.time,jasi:c&&c.jasi,sample:!!(c&&c.shareSample)});}
 function assertSquareSource(version,signature){if(version!==squareShareVersion||signature!==squareSignature(lastResult2027,lastCtx)){var e=Error('결과가 바뀌었어요. 다시 저장해 주세요.');e.name='AbortError';throw e;}}
 
 function clearSquareShare(){squareShareVersion++;if(squareShareState&&squareShareState.entries)squareShareState.entries.forEach(function(v){if(v.url)URL.revokeObjectURL(v.url);});squareShareState=null;var gallery=$('squareGallery');if(gallery)gallery.innerHTML='';var modal=$('imgModal');if(modal)modal.classList.add('hide');if(squareModalOwnsOverflow){document.body.style.overflow=squareBodyOverflow;squareModalOwnsOverflow=false;}}
@@ -790,7 +804,7 @@ function squareList(title,items){return '<section class="sq-sec"><h4>'+esc(title
 function squareFrame(title,body,page,variant,sample){return '<article class="sq-card '+(variant||'')+'" id="squareCard'+page+'"><header class="sq-top"><div><div class="sq-brand">로로사주 · 두 명의 명리학자</div><h3 class="sq-title">'+esc(title)+'</h3></div><div class="sq-page">0'+page+' / 04</div></header><div class="sq-body">'+body+'</div><footer class="sq-foot"><span>'+(sample?'가상 입력 예시 · ':'')+'참고용 전통 풀이 · 결과를 보장하지 않아요.</span><span>lolo-tarot.vercel.app</span></footer></article>';}
 function squareReaderBody(rows,sections,deep){return '<div class="sq-topics">'+rows.map(function(row,i){var text=typeof row==='string'?row:row.t;return '<div class="sq-topic '+(i<2||i===6?'sq-wide':'')+'">'+squareSection(sections[i],text)+(i===0&&deep&&deep.why?'<div class="sq-why">'+squareSection('왜 이런 답인가요?',deep.why)+'</div>':'')+'</div>';}).join('')+'</div>';}
 function squarePlanColumn(title,deep){if(!deep)return '';return '<div class="sq-plan-col"><div class="sq-col-title">'+esc(title)+'</div>'+squareSection('이런 조건이면 검토해봐요',deep.favorable)+squareSection('이 조건은 먼저 확인해요',deep.caution)+squareList('준비·시도·점검 순서',deep.steps||[])+'</div>';}
-function squareCardMarkup(d,c){if(!d||!Array.isArray(d.a)||!Array.isArray(d.bR))throw Error('결과를 먼저 확인해 주세요.');var s=Array.isArray(d.secs)&&d.secs.length===7?d.secs:SECS,v=d.y2027||LOLO2027.compute(c.date,c.time||'',{jasi:c.jasi||'jeong'}),sample=c.shareSample===true;var cover='<div class="sq-hero"><div><div class="sq-small-label">2027년 나의 사자성어</div><div class="sq-idiom">'+esc(v.idiom)+'</div><div class="sq-hanja">'+esc(v.hanja||'')+'</div></div><div class="sq-meaning">'+esc(v.meaning||'')+'</div></div><div class="sq-question"><div class="sq-small-label">내가 궁금한 것</div><p>'+esc(c.q||'')+'</p></div>'+squareSection('두 학자가 공통으로 동의한 것',d.common)+squareSection('두 관점의 차이',d.diff);var plan='<div class="sq-plan-cols">'+squarePlanColumn('직설파의 판단 기준',d.consult&&d.consult.a)+squarePlanColumn('정통파의 판단 기준',d.consult&&d.consult.b)+'</div>'+squareList('2027년에 실천할 행동 '+(d.acts||[]).length+'가지',d.acts||[]);if(Array.isArray(d.keyMonths)&&d.keyMonths.length){plan+='<section class="sq-sec"><h4>기억해둘 세 달</h4><div class="sq-months">'+d.keyMonths.map(function(m){return '<article class="sq-month"><div class="sq-month-role">'+esc(m.role||'')+' · '+esc(m.label||'')+'</div><div class="sq-sub">'+esc(naturalPeriod2027(m.from,m.to))+'</div><p>'+esc(naturalMonthWhy2027(m.why))+'</p><p>'+esc(m.action||'')+'</p></article>';}).join('')+'</div></section>';}return [squareFrame('한눈에 보는 나의 2027',cover,1,'',sample),squareFrame('직설적인 현실파',squareReaderBody(d.a,s,d.consult&&d.consult.a),2,'sq-a',sample),squareFrame('신중한 정통파',squareReaderBody(d.bR,s,d.consult&&d.consult.b),3,'sq-b',sample),squareFrame('선택 조건과 실천 계획',plan,4,'sq-plan',sample)];}
+function squareCardMarkup(d,c){if(!d||!Array.isArray(d.a)||!Array.isArray(d.bR))throw Error('결과를 먼저 확인해 주세요.');var s=Array.isArray(d.secs)&&d.secs.length===7?d.secs:SECS,v=d.y2027||LOLO2027.compute(c.date,c.time||'',{jasi:c.jasi||'jeong'}),sample=c.shareSample===true;var cover='<div class="sq-hero"><div><div class="sq-small-label">2027년 나의 사자성어</div><div class="sq-idiom">'+esc(v.idiom)+'</div><div class="sq-hanja">'+esc(v.hanja||'')+'</div></div><div class="sq-meaning">'+esc(v.meaning||'')+'</div></div><div class="sq-question"><div class="sq-small-label">내가 궁금한 것</div><p>'+esc(c.q||'')+'</p>'+(c.question2?'<p>'+esc(c.question2)+'</p>':'')+'</div>'+squareSection('두 학자가 공통으로 동의한 것',d.common)+squareSection('두 관점의 차이',d.diff);var plan='<div class="sq-plan-cols">'+squarePlanColumn('직설파의 판단 기준',d.consult&&d.consult.a)+squarePlanColumn('정통파의 판단 기준',d.consult&&d.consult.b)+'</div>'+squareList('2027년에 실천할 행동 '+(d.acts||[]).length+'가지',d.acts||[]);if(Array.isArray(d.keyMonths)&&d.keyMonths.length){plan+='<section class="sq-sec"><h4>기억해둘 세 달</h4><div class="sq-months">'+d.keyMonths.map(function(m){return '<article class="sq-month"><div class="sq-month-role">'+esc(m.role||'')+' · '+esc(m.label||'')+'</div><div class="sq-sub">'+esc(naturalPeriod2027(m.from,m.to))+'</div><p>'+esc(naturalMonthWhy2027(m.why))+'</p><p>'+esc(m.action||'')+'</p></article>';}).join('')+'</div></section>';}return [squareFrame('한눈에 보는 나의 2027',cover,1,'',sample),squareFrame('직설적인 현실파',squareReaderBody(d.a,s,d.consult&&d.consult.a),2,'sq-a',sample),squareFrame('신중한 정통파',squareReaderBody(d.bR,s,d.consult&&d.consult.b),3,'sq-b',sample),squareFrame('선택 조건과 실천 계획',plan,4,'sq-plan',sample)];}
 function fitSquareCard(card){var body=card.querySelector('.sq-body');for(var size=26;size>=16;size-=.5){card.style.setProperty('--sq-font',size+'px');var fit=body.scrollHeight<=body.clientHeight+1&&body.scrollWidth<=body.clientWidth+1;if(fit)return size;}throw Error('내용이 길어 정사각형 4장에 전부 담지 못했어요.');}
 async function makeSquareImages(d,c,version,signature){if(document.fonts&&document.fonts.ready)await document.fonts.ready;assertSquareSource(version,signature);var old=$('squareRenderHost');if(old)old.remove();var host=document.createElement('div');host.id='squareRenderHost';host.setAttribute('aria-hidden','true');host.innerHTML=squareCardMarkup(d,c).join('');document.body.appendChild(host);var entries=[],titles=['핵심 결론','직설적인 현실파','신중한 정통파','선택 조건과 실천 계획'];try{for(let i=0;i<4;i++){assertSquareSource(version,signature);var card=host.children[i],fontSize=fitSquareCard(card);const cardId=card.id;var canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1600;await html2canvas(card,{canvas:canvas,scale:1600/1080,width:1080,height:1080,windowWidth:1280,windowHeight:1280,scrollX:0,scrollY:0,backgroundColor:'#FBF6EA',logging:false,onclone:function(doc){var h=doc.getElementById('squareRenderHost');h.style.cssText='position:absolute;left:0;top:0;width:1080px;pointer-events:none;z-index:0';Array.from(h.children).forEach(function(n){if(n.id!==cardId)n.style.display='none';});doc.documentElement.scrollTop=0;doc.body.scrollTop=0;}});assertSquareSource(version,signature);var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){if(b)resolve(b);else reject(Error('이미지를 만들지 못했어요.'));},'image/png');});assertSquareSource(version,signature);canvas.width=0;canvas.height=0;entries.push({name:'lolo-saju-2027-0'+(i+1)+'.png',title:titles[i],blob:blob,url:URL.createObjectURL(blob),fontSize:fontSize,width:1600,height:1600});$('btnSaveImg').textContent='이미지 '+(i+1)+'/4 만드는 중';}if(version!==squareShareVersion)throw Error('결과가 바뀌었어요. 다시 저장해 주세요.');return {entries:entries,signature:signature,zip:null,version:version};}catch(e){if(canvas){canvas.width=0;canvas.height=0;}entries.forEach(function(v){URL.revokeObjectURL(v.url);});throw e;}finally{host.remove();}}
 function showSquareGallery(state){$('squareGallery').innerHTML=state.entries.map(function(v,i){return '<figure class="square-tile"><img src="'+esc(v.url)+'" alt="2027 사주 정사각형 '+(i+1)+'장 '+esc(v.title)+'"><figcaption>0'+(i+1)+' / 04 · '+esc(v.title)+'</figcaption><button type="button" data-square-download="'+i+'">이 이미지 저장</button></figure>';}).join('');var files=state.entries.map(function(v){return new File([v.blob],v.name,{type:'image/png'});}),canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:files}));}catch(e){}$('btnShareSquares').classList.toggle('hide',!canShare);$('btnDl').disabled=false;$('mhint').textContent='이름·생년월일·출생 시간은 넣지 않았어요. 질문에 개인정보가 있다면 게시 전에 확인해 주세요. '+(inApp()?'저장이 막히면 이미지를 길게 눌러 저장해 주세요.':'4장을 ZIP으로 받거나 각 이미지를 따로 저장할 수 있어요.');if(!squareModalOwnsOverflow){squareBodyOverflow=document.body.style.overflow;squareModalOwnsOverflow=true;}document.body.style.overflow='hidden';$('imgModal').classList.remove('hide');$('squareModalTitle').focus({preventScroll:true});}
