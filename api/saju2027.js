@@ -596,20 +596,20 @@ function budgetSchema(count){
  const sections=obj(Object.fromEntries(BUDGET_SECTIONS.map(k=>[k,s])));
  return obj({q1:pair,...(count===2?{q2:pair}:{}),direct:sections,classic:sections,common:s,diff:s,acts:{type:'ARRAY',items:s,minItems:4,maxItems:4}});
 }
-function normalizeLongReading(d,questions){
+function normalizeLongReading(d,questions,reject=()=>null){
  const clean=v=>typeof v==='string' ? v.trim() : '';
- if(!d||typeof d!=='object'||Array.isArray(d)||(questions.length===1&&Object.hasOwn(d,'q2')))return null;
+ if(!d||typeof d!=='object'||Array.isArray(d)||(questions.length===1&&Object.hasOwn(d,'q2')))return reject('invalid_report');
  const answers=[];
  for(const [i,q] of questions.entries()){
-  const slot=d['q'+(i+1)]; if(!slot||slot.q!==q)return null;
+  const slot=d['q'+(i+1)]; if(!slot)return reject('missing_question');if(slot.q!==q)return reject('question_mismatch');
   const direct=clean(slot.direct),classic=clean(slot.classic);
-  if(direct.length<20||classic.length<20||direct===classic)return null;
-  if(i&&questions[0]!==q&&[direct,classic].some(t=>[answers[0].direct,answers[0].classic].includes(t)))return null;
+  if(!direct||!classic)return reject('missing_scholar');if(direct.length<20||classic.length<20)return reject('short_answer');if(direct===classic)return reject('identical_scholars');
+  if(i&&questions[0]!==q&&[direct,classic].some(t=>[answers[0].direct,answers[0].classic].includes(t)))return reject('copied_answer');
   answers.push({direct,classic});
  }
  const sections=k=>[answers[0][k],...BUDGET_SECTIONS.map(n=>clean(d[k]?.[n]))];
  const a=sections('direct'),bR=sections('classic');
- if(!a.every(Boolean)||!bR.every(Boolean)||!clean(d.common)||!clean(d.diff)||!Array.isArray(d.acts)||d.acts.length!==4||!d.acts.every(clean))return null;
+ if(!a.every(Boolean)||!bR.every(Boolean)||!clean(d.common)||!clean(d.diff)||!Array.isArray(d.acts)||d.acts.length!==4||!d.acts.every(clean))return reject('incomplete_annual');
  return {a,bR,common:d.common,diff:d.diff,acts:d.acts,questionAnswers:answers};
 }
 function budgetPrompt(c,P,Y,F){
@@ -636,25 +636,27 @@ export default async function handler(req,res){
  let body=req.body;if(typeof body==='string'){try{body=JSON.parse(body);}catch(e){body=null;}}
  const c=validateBody(body);if(!c)return res.status(400).json({error:'bad_input'});
  const key=process.env.GEMINI_API_KEY;if(!key)return res.status(500).json({error:'no_key'});
+ // Only fixed diagnostic codes and question count. Never log inputs, IPs or model output.
+ const fail502=(reason,client='quality_check')=>{console.warn(JSON.stringify({event:'saju2027_failure',reason,questions:c.questions.length}));return res.status(502).json({error:client});};
  let P,Y,F,request;
  try{
  P=fourPillars(c.date,c.time,c.jasi);Y=LOLO2027.compute(c.date,c.time,{jasi:c.jasi});F=y27Facts(P,Y);F.flow=FLOW2027.compute(c.date,c.time,{jasi:c.jasi});
  request={contents:[{parts:[{text:budgetPrompt(c,P,Y,F)}]}],generationConfig:{maxOutputTokens:BUDGET.outputTokens,responseMimeType:'application/json',responseSchema:budgetSchema(c.questions.length),thinkingConfig:{thinkingLevel:'minimal'}}};
- }catch(e){return res.status(502).json({error:'quality_check'});}
+ }catch(e){return fail502('prepare_failed');}
  const endpoint='https://generativelanguage.googleapis.com/v1beta/models/'+MODEL,headers={'Content-Type':'application/json','x-goog-api-key':key};
  let counted;
  try{const r=await fetch(endpoint+':countTokens',{method:'POST',headers,body:JSON.stringify({generateContentRequest:{model:'models/'+MODEL,...request}}),signal:AbortSignal.timeout(12000)});if(!r.ok)return res.status(503).json({error:'cost_check_unavailable'});counted=await r.json();}catch(e){return res.status(503).json({error:'cost_check_unavailable'});}
  if(!Number.isInteger(counted?.totalTokens)||counted.totalTokens<1||counted.totalTokens+200>BUDGET.inputTokens)return res.status(422).json({error:'cost_budget'});
  // countTokens 실패/한도 초과 시 생성하지 않음. 생성 실패/검증 실패에도 자동 재시도·다른 모델 폴백 없음.
- let raw;try{const r=await fetch(endpoint+':generateContent',{method:'POST',headers,body:JSON.stringify(request),signal:AbortSignal.timeout(40000)});if(!r.ok)return res.status(r.status===429?429:502).json({error:r.status===429?'rate_limited':'upstream'});raw=await r.json();}catch(e){return res.status(502).json({error:'upstream'});}
- const candidate=raw?.candidates?.[0];if(candidate?.finishReason!=='STOP')return res.status(502).json({error:'quality_check'});
- const parts=candidate.content?.parts;if(!Array.isArray(parts))return res.status(502).json({error:'quality_check'});
- const text=parts.filter(p=>p&&!p.thought&&typeof p.text==='string').map(p=>p.text).join('');const parsed=normalizeLongReading(parseJsonLoose(text),c.questions);
- if(!parsed||consultUnsafe(consultAllText(parsed))||consultFactConflict(consultAllText(parsed),consultEvidence(Y,F,c)))return res.status(502).json({error:'quality_check'});
+ let raw;try{const r=await fetch(endpoint+':generateContent',{method:'POST',headers,body:JSON.stringify(request),signal:AbortSignal.timeout(40000)});if(!r.ok)return r.status===429?res.status(429).json({error:'rate_limited'}):fail502('provider_http','upstream');raw=await r.json();}catch(e){return fail502(e?.name==='TimeoutError'?'provider_timeout':'provider_request_failed','upstream');}
+ const candidate=raw?.candidates?.[0];if(candidate?.finishReason!=='STOP')return fail502(candidate?.finishReason==='MAX_TOKENS'?'output_truncated':'generation_incomplete');
+ const parts=candidate.content?.parts;if(!Array.isArray(parts))return fail502('missing_parts');
+ const text=parts.filter(p=>p&&!p.thought&&typeof p.text==='string').map(p=>p.text).join('');let reason='invalid_report';const parsed=normalizeLongReading(parseJsonLoose(text),c.questions,r=>{reason=r;return null;});
+ if(!parsed)return fail502(reason);if(consultUnsafe(consultAllText(parsed)))return fail502('unsafe_content');if(consultFactConflict(consultAllText(parsed),consultEvidence(Y,F,c)))return fail502('fact_conflict');
  // A simultaneous reading of the previous and current annual influence is not a valid conclusion.
  const prev=sinsin(P.d.s,Y26_STEM),now=Y.basis.sewoon.sin;
- if(parsed.questionAnswers.some(p=>Object.values(p).some(t=>t.includes('공존')&&t.includes(prev)&&t.includes(now))))return res.status(502).json({error:'quality_check'});
- const result=budgetAttach(parsed,P,c,Y,F);if(!result)return res.status(502).json({error:'quality_check'});
+ if(parsed.questionAnswers.some(p=>Object.values(p).some(t=>t.includes('공존')&&t.includes(prev)&&t.includes(now))))return fail502('year_conflict');
+ const result=budgetAttach(parsed,P,c,Y,F);if(!result)return fail502('render_data_invalid');
  // Keep the primary legacy text and first answer identical after the existing tone cleanup.
  result.questionAnswers=parsed.questionAnswers.map((p,i)=>i?p:{direct:result.a[0].t,classic:result.bR[0].t});
  const u=raw.usageMetadata||{},input=u.promptTokenCount||counted.totalTokens,output=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),estimated=(input*.25+output*1.5)/1e6*BUDGET.reserveKrwPerUsd*BUDGET.taxReserve;
