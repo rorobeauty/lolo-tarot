@@ -585,7 +585,7 @@ function finalize(r, bp){
   return out;
 }
 
-const REVIEW_ON = false; // 검수 단계 켜기/끄기
+const REVIEW_ON = false; // 검수 단계 켜기/끄기 (r8)
 const REVIEW_RULES = `너는 꿈 해몽 리포트의 편집장이야. 초안 JSON을 받아서 같은 구조의 완성본 JSON을 돌려줘. 좋은 내용은 살리고 아래 문제만 고쳐. 새 정보를 지어내지 마.
 점검 순서
 1. 사실: 꿈 글·고민 글에 없는 장면, 대사, 감정, 숫자, 사람, 상황(예: 정기 면담, 목표 직무가 없다는 말)을 지우거나 '만약 ~라면'으로 바꿔. 꿈 속 주어를 바꾼 곳은 바로잡아.
