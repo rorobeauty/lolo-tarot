@@ -68,6 +68,8 @@ const caseRows=[
 ['self','의욕이 바닥났을 때',/번아웃|지쳤|지쳐|무기력|아무것도|쉬고싶|막막|버겁|힘들어/,'계속 잘해오던 일까지 버겁게 느껴진다면 지금의 피로를 내 적성에 대한 최종 판단으로 삼지 않아도 돼요. 일의 어떤 부분이 힘든지 구별할 여유부터 필요할 수 있어요.','무엇을 더 해야 할지가 아니라 잠깐 내려놔도 되는 일을 찾는 날도 있어요.','오늘 덜어낼 한 가지','내일로 미뤄도 되는 일 하나에 선을 긋고 그 자리를 다른 일로 채우지 말아봐요. 버거움이 이어지면 가까운 사람이나 전문가에게 도움을 청해도 괜찮아요.'],
 ['self','내 매력이 잘 안 보일 때',/매력|도화|예뻐|예쁘|외모|첫인상|이미지|스타일|홍염|화개|분위기/,'남들이 알아봤으면 하는 모습과 내가 실제로 편한 모습이 겹칠 때 내 분위기가 자연스럽게 살아나요. 예쁘게 나온 사진 말고 그날 뭐가 그렇게 재밌었는지 기억나는 사진을 골라봐요.','꾸민 정도보다 어떤 사람과 무엇을 할 때 표정이 풀렸는지가 힌트예요.','친구에게 딱 이렇게 물어봐요','“나랑 처음 만났을 때랑 친해지고 나서 제일 다르게 느껴진 게 뭐야?” 외모 점수보다 어떤 행동이나 말투를 기억하는지 들어봐요.'],
 ['self','집에서 반대할 때',/부모님|부모가|엄마가|아빠가|가족.{0,6}반대|집에서반대/,'내 선택에 동의해주길 바라는 마음과 내가 직접 결정하고 싶은 마음은 동시에 있을 수 있어요. 모두의 걱정을 없애야만 내가 움직일 수 있는 건 아니에요.','걱정 중 실제로 대비할 문제와 서로 생각이 달라도 되는 부분을 나눠봐요.','대화를 시작할 때','“걱정하는 건 이해해. 제일 염려되는 한 가지만 얘기해줄래? 내가 뭘 준비했는지 먼저 보여주고 싶어.” 한 번에 다 설득하려고 애쓰지 않아도 돼요.']
+,
+['work','승진과 인사평가',/승진|인사평가|고과|진급/,'똑같이 일해도 무엇을 성과로 인정받는지 모르면 다음 평가까지 막막해요. 동료와 비교하기보다 내가 맡은 일 중 평가에 들어간 것과 빠진 것을 먼저 확인해봐요.','“다음에는 잘될 거야”보다 어떤 일을 어느 수준까지 해내야 하는지, 누가 언제 다시 봐줄지 들을 수 있는지가 중요해요.','면담을 부탁할 때','“제가 올해 맡은 역할 가운데 어떤 부분이 평가에 반영됐나요? 다음 평가 전까지 보완할 점 한 가지를 구체적인 예로 듣고 싶어요.”']
 ];
 
 const focusGroups={work:'직장과 이직',build:'부업과 도전',study:'공부와 시험',friend:'친구와 주변 사람',love:'연애와 만남',place:'이사와 해외',self:'마음과 매력'};
@@ -83,6 +85,7 @@ function focusFor(raw,selection='auto'){
  if(i===0&&/(출퇴근|통근|출근길)(은|이|도|시간은)?(괜찮|상관없|똑같|문제없)/.test(t))return;
  if(i===0&&!/출퇴근|통근|출근길/.test(t)&&!moving)return;
  if(i===1&&/야근(이|은|도)?(없|아니|괜찮|상관없)/.test(t))return;
+ if(i===4&&!/떠나|퇴사|이직|옮기|그만두|그만둘|옮길|괴롭|힘들|가스라이팅|때문|따돌림|갈등|싫어|불화/.test(t))return;
  if(i===4&&/상사(병|를좋아)|사수자리/.test(t))return;
  if(i===5&&!moving&&!/그만두|쉬고|생활비|고정비/.test(t))return;
  if(i===10&&!/공개|올리|창작|영상|콘텐츠|sns|글을|보여|유튜|인스타|작품|릴스|게시/.test(t))return;
@@ -99,7 +102,7 @@ function focusFor(raw,selection='auto'){
  if(i===13&&/공부|시험|자격증/.test(t))score+=24;
  if(i===21&&/없|새로운|솔로/.test(t))score+=16;
  if(i===24&&/해외|이민|유학/.test(t))score+=17;
- if(i===2)score+=21;if(i===5&&moving)score+=26;
+ if(i===30)score+=36;if(i===2)score+=21;if(i===5&&moving)score+=26;
  if(i===8&&/본업|병행|부업|투잡/.test(t))score+=16;
  if(i===15&&/먼저/.test(t))score+=13;
  hits.push([i,score]);});hits.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
@@ -126,7 +129,7 @@ function personalText(r,d,c){const hit=focusFor(c.q,c.focus||'auto');
  if(/협박|스토킹|성폭력|학대|폭력|때렸/.test(qFold(c.q)))return {...d,topic:'나의 안전',answer:'이 상황은 상대의 운세를 해석하기보다 내 안전을 먼저 챙겨야 해요. 혼자 해결할 필요는 없어요.',reading:'여기서는 사주로 상대의 행동을 예측하거나 대면을 권하지 않을게요.',next:'위험한 상황이라면 안전한 곳으로 이동해 한국에서는 112나 119에 도움을 요청해요. 믿을 수 있는 사람에게 내 상황을 알리는 것도 괜찮아요.'};
  if(hit.no||hit.id<0||['안전','건강','자산','법률'].includes(d.topic))return d;
  const [group,label,rx,base,test,action,next]=caseRows[hit.id],special=focusMoney(c.q,hit.id)||{},angle=focusAngle[r.day];
- const pg=focusPageMap[hit.id];
+ const pg=hit.id===30?31:focusPageMap[hit.id];
  const [work,rest,away]=r.places.map(i=>regions[i]);
  let tie=angle[1];if(hit.id===24)tie='지금 살펴볼 후보는 '+away[6]+'예요. '+away[1]+'의 풍경을 좋아한다면 '+rest[4]+'에서 쉬는 주말과 비교해봐요.';
  if(hit.id===25)tie='일할 곳은 '+work[2]+', 쉴 곳은 '+rest[4]+'의 풍경을 참고해봐요. 꼭 그곳에 살아야 한다는 뜻은 아니에요.';
@@ -139,6 +142,7 @@ function personalText(r,d,c){const hit=focusFor(c.q,c.focus||'auto');
  if(byType[group])tie=byType[group][r.day];
  if(group==='build')tie=['함께 첫 결과를 시험할 사람이 있는지 떠올려봐요.','작업 과정을 보여줘야 내가 무엇을 다르게 했는지 전해져요.','칭찬보다 누군가 내게 다시 부탁한 대목에 반복할 만한 가치가 있어요.','누가 어떤 부분을 맡았는지 내 이름으로 남길 수 있게 해봐요.','처음 배울 때 막혔던 장면이 누군가에게 꼭 필요한 소재가 될 수 있어요.'][r.gifts[0]];
  if(group==='study')tie=r.strength==='신강'?'혼자 세운 목표가 커지면 공부량보다 직접 풀고 설명한 부분을 기준으로 잡아봐요.':'혼자 버틸 시간이 아니라 질문을 나눌 사람과 집중이 되는 환경부터 정해도 돼요.';
+ if(hit.id===30)tie=['동료와 힘을 합쳐서 풀어낸 문제와 그때 내가 한 일을 나눠 설명해봐요.','처음 만든 자료와 내가 손본 뒤 달라진 점을 나란히 보여줘요.','수고를 덜어준 일을 건수나 시간으로 확인할 수 있다면 그 근거를 챙겨봐요.','직급과 무관하게 이미 책임지고 있는 역할을 구체적으로 짚어봐요.','다른 사람이 혼자 할 수 있게 알려준 일을 한 가지 골라요.'][r.gifts[0]];
  if(hit.id===3&&r.day===5)tie='계속 다듬어야 할 것만 눈에 들어온다면, 완성도보다 제출할 수 있는 최소 기준부터 정해봐요.';
  if(hit.id===2&&r.day===5)tie='남의 빈틈을 채우다 내 역할이 안 보이기 쉬우니, 다듬기 전후를 보여주는 게 강점도 지키는 방법이에요.';
  if(hit.id===15&&[1,3,5,9].includes(r.day))tie='먼저 챙기는 게 익숙해도 두 사람의 다음 약속까지 혼자 책임질 필요는 없어요.';
@@ -176,7 +180,7 @@ const firstCache40=new Map();
 async function first40(c,focus,want){
  const h=focusFor(c.q,focus);if(!want||focus==='none'||h.no)return requestLife(c);
  const sig=JSON.stringify([c.date,c.time,c.sex,c.jasi,c.q,focus]);
- const payload=await requestLife(firstCache40.has(sig)?c:{...c,ai:true,pick:h.id});
+ const payload=await requestLife(firstCache40.has(sig)?c:{...c,ai:true,pick:focus==='auto'?-1:h.id});
  if(payload.error)return payload;
  if(payload.advice&&payload.mode==='ai')firstCache40.set(sig,payload.advice);
  const stored=firstCache40.get(sig);
@@ -238,8 +242,8 @@ function makeSheets({r,d,advice,asked,mode},c,nick){
  function add(kind,title,content,tone=''){const k=pages.length+1,num=pad(k);pages.push({kind,title,html:'<article class="leaf '+tone+'" id="leaf'+k+'" aria-label="'+k+'장 '+kind+'"><div class="articleBody"><div class="running"><span class="rtitle">'+mark+'로로 평생사주</span><span>'+num+'　/　40</span></div><div class="kind">'+kind+'</div><h2>'+title+'</h2>'+content+'</div><div class="folio"><span>살림안하는 로로　·　평생편 1판</span><strong>'+num+'</strong></div></article>'})}
  const badgeTime=c.time?c.time+' 한국 시간'+(c.time>='23:30'?(c.jasi==='ya'?' · 야자시':' · 정자시'):''):'시간 미상 · 시주 제외';
  d=personalText(r,d,c);
- if(advice&&mode==='ai'&&asked===(c.focus||'auto'))add('내 질문에 대한 답',name+'의 이야기','<div class="quote">'+esc(c.q)+'</div>'+tags('AI 맞춤 상담',esc(d.topic))+lead(esc(advice.answer))+piece(d.personal&&d.answer.includes('통근 한 시간당')?'출근일로 따져보면':'선택을 가르는 기준',esc(d.personal&&d.answer.includes('통근 한 시간당')?d.answer:advice.criterion))+piece('내 사주에 비춰보면',esc(advice.reading))+box('지금 해볼 수 있는 일',esc(advice.next))+note('첫 장은 고민을 바탕으로 AI가 작성했어요. 사주 해석은 참고용이며 미래를 보장하지 않아요.'),'rose');
- else if(d.personal)add('내 질문에 대한 답',name+'의 이야기','<div class="quote">'+esc(c.q)+'</div>'+tags(esc(d.topic))+lead(esc(d.answer))+piece('선택의 기준',esc(d.criterion))+piece('내 사주에 비춰보면',esc(d.reading))+box(esc(d.action),esc(d.next))+note('함께 볼 곳 · '+d.pg+'장 '+({4:'나에게 맞는 속도',10:'일과 직업',11:'재물과 수입',12:'숨은 재능과 부업',13:'사람복과 귀인',14:'연애와 가까운 사이',16:'뷰티와 스타일',17:'일과 생활의 터전',18:'쉼과 해외 생활',19:'내 리듬을 되찾을 때'})[d.pg]+'　/　입력한 고민과 선택한 상황에 맞춘 조언이에요. 미래를 보장하지 않아요.'),'rose');
+ if(advice&&mode==='ai'&&asked===(c.focus||'auto'))add('내 질문에 대한 답',name+'의 이야기','<div class="quote">'+esc(c.q)+'</div>'+tags('AI 맞춤 상담',ps[2]+' 일주')+lead(esc(advice.answer))+piece(d.personal&&d.answer.includes('통근 한 시간당')?'출근일로 따져보면':'선택을 가르는 기준',esc(d.personal&&d.answer.includes('통근 한 시간당')?d.answer:advice.criterion))+piece('내 사주에 비춰보면',esc(advice.reading))+box('지금 해볼 수 있는 일',esc(advice.next))+note('첫 장은 고민을 바탕으로 AI가 작성했어요. 사주 해석은 참고용이며 미래를 보장하지 않아요.'),'rose');
+ else if(d.personal)add('내 질문에 대한 답',name+'의 이야기','<div class="quote">'+esc(c.q)+'</div>'+tags(esc(d.topic))+lead(esc(d.answer))+piece('선택의 기준',esc(d.criterion))+piece('내 사주에 비춰보면',esc(d.reading))+box(esc(d.action),esc(d.next))+note('함께 볼 곳 · '+d.pg+'장 '+({4:'나에게 맞는 속도',10:'일과 직업',11:'재물과 수입',12:'숨은 재능과 부업',13:'사람복과 귀인',14:'연애와 가까운 사이',16:'뷰티와 스타일',17:'일과 생활의 터전',18:'쉼과 해외 생활',19:'내 리듬을 되찾을 때',31:'연봉과 내 값'})[d.pg]+'　/　입력한 고민과 선택한 상황에 맞춘 조언이에요. 미래를 보장하지 않아요.'),'rose');
  else add('내 질문에 대한 답',name+'의 이야기','<div class="quote">'+esc(c.q)+'</div>'+tags('질문 주제 · '+esc(d.topic))+lead(esc(d.answer))+piece('이렇게 읽은 이유',esc(d.reading))+box('지금 바로 해볼 일',esc(d.next))+note('질문에 대한 답은 이 장에서만 달라져요. 나머지 39장은 같은 출생 정보와 대운 기준이면 언제 펼쳐도 같아요. 전통 명리의 상징을 빌린 재미용 풀이로, 미래를 보장하지 않아요.'),'rose');
  const pillars='<div class="plrs">'+[0,1,2,3].map((_,i)=>'<div class="'+(i===2?'me':'')+'"><em>'+['연주','월주','일주','시주'][i]+'</em><strong>'+(ps[i]||'미상')+'</strong><em>'+(ps[i]?elsB[Math.floor(stemsB.indexOf(ps[i][0])/2)]+' · '+brElB[brsB.indexOf(ps[i][1])]:'제외')+'</em></div>').join('')+'</div>';
  add('나를 이루는 네 기둥',ps[2]+' 일주, '+style[0],lead('태어난 날의 윗글자, 일간은 '+stem+'('+elsB[own]+')입니다. '+day[0])+pillars+note('양력 '+c.date+' · '+badgeTime+' · '+(c.sex==='f'?'여성':'남성')+' 기준')+piece('사람들 앞에서와 마음이 편할 때','연간을 일간과 비교하면 '+outerGod+', 일지의 중심 기운은 '+nounB(privateGod)+'. '+(outerGod===privateGod?'겉과 속에서 같은 주제가 반복돼요. '+godB[outerGod][1]+'에 마음이 움직이고 행동도 따라가는 모습으로 읽어요.':'바깥에서는 '+godB[outerGod][1]+'이 보이고, 편한 자리에서는 '+godB[privateGod][1]+'을 더 중요하게 여길 수 있어요.'))+box('태어난 계절을 더하면','월지 '+ps[1][1]+'의 절기상 계절은 '+seasonTxt+'이에요. '+['일단 심어보고 자라는 방향을 확인하는 봄처럼 시작에 힘을 실어봐요.','햇빛 아래 드러나는 계절처럼 혼자 준비한 것을 밖에 보여줄 기회를 찾아봐요.','수확한 것을 고르는 계절처럼 해온 것에서 남길 것과 덜어낼 것을 갈라봐요.','안으로 힘을 모으는 계절처럼 서둘러 내놓기 전에 내 리듬을 지킬 자리를 마련해요.'][season])+note((r.boundary?'절입일에 태어나 출생 시각에 따라 월주와 대운이 달라질 수 있어요. ':'')+(c.time?'30분 보정으로 시주를 나눴어요.':'출생 시간을 몰라 절입 계산에만 낮 12시를 적용했어요. 시주는 추정하지 않았어요.')));
