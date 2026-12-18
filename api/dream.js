@@ -487,7 +487,7 @@ async function writeReport(inp, choice, bp){
   if (!A.data) return {error:A.error||'upstream'};
   const drafts = [{k:'A', r:A.data, usage:A.usage, chk:codeCheck(A.data, inp)}];
   // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
-  if (drafts[0].chk.hard > 0 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need) {
+  if (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need) {
     const B = await callModel({...opts, system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
     if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
