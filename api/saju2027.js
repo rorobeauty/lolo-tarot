@@ -38,13 +38,7 @@ function guard(req, res){
 }
 
 
-// 모델 이름 정리: 전각 문자(ｇｅｍｉｎｉ)·공백·대문자·같이 복사된 설명 문구가 섞여도 gemini-xxx만 뽑아냄
-function _cleanModel(s){
-  const m = String(s || "").normalize("NFKC").toLowerCase().match(/gemini-[a-z0-9.\-]+/);
-  return m ? m[0].replace(/[.\-]+$/, "") : "";
-}
-const MODEL = "gemini-3.1-flash-lite"; // 비용 상한: 모델 환경변수로 우회하지 않음
-const MODEL_CHAIN = [MODEL];
+import {generate} from '../lib/luna.mjs';
 
 const STEMS="갑을병정무기경신임계", BRS="자축인묘진사오미신유술해";
 const SEL="목목화화토토금금수수", BEL="수토목목토화화토금금토수";
@@ -584,17 +578,16 @@ function finalizeBudgetOut(data, P, c, Y, F){
 
 
 
-// 공지 요금: 입력 $0.25/M, 출력·추론 $1.50/M. 한도는 호출 1번에만 적용.
-// 환율 2000원/USD, 부가세 여유 10%로 입력1000+출력2800=추정 최대 9.79원.
-const BUDGET={model:'gemini-3.1-flash-lite',inputTokens:1000,outputTokens:2800,maxCalls:1,inputUsdPerMillion:.25,outputUsdPerMillion:1.5,reserveKrwPerUsd:2000,taxReserve:1.1};
+// One Luna generation. Include all schema tokens in the preflight.
+const BUDGET={inputTokens:1000,outputTokens:2800};
 // A single structured generation serves the new conclusions and the legacy seven sections.
 // Named slots avoid relying on object/reader order; echoed source text detects slot swaps.
 const BUDGET_SECTIONS=['flow','romance','work','money','people','timing'];
 function budgetSchema(count){
- const s={type:'STRING'}, obj=properties=>({type:'OBJECT',properties,required:Object.keys(properties)});
+ const s={type:'string'}, obj=properties=>({type:'object',additionalProperties:false,properties,required:Object.keys(properties)});
  const pair=obj({q:s,direct:s,classic:s});
  const sections=obj(Object.fromEntries(BUDGET_SECTIONS.map(k=>[k,s])));
- return obj({q1:pair,...(count===2?{q2:pair}:{}),direct:sections,classic:sections,common:s,diff:s,acts:{type:'ARRAY',items:s,minItems:4,maxItems:4}});
+ return obj({q1:pair,...(count===2?{q2:pair}:{}),direct:sections,classic:sections,common:s,diff:s,acts:{type:'array',items:s,minItems:4,maxItems:4}});
 }
 function normalizeLongReading(d,questions,reject=()=>null){
  const clean=v=>typeof v==='string' ? v.trim() : '';
@@ -635,23 +628,16 @@ export default async function handler(req,res){
  if(!guard(req,res))return;if(req.method!=='POST')return res.status(405).json({error:'method'});
  let body=req.body;if(typeof body==='string'){try{body=JSON.parse(body);}catch(e){body=null;}}
  const c=validateBody(body);if(!c)return res.status(400).json({error:'bad_input'});
- const key=process.env.GEMINI_API_KEY;if(!key)return res.status(500).json({error:'no_key'});
  // Only fixed diagnostic codes and question count. Never log inputs, IPs or model output.
  const fail502=(reason,client='quality_check')=>{console.warn(JSON.stringify({event:'saju2027_failure',reason,questions:c.questions.length}));return res.status(502).json({error:client});};
  let P,Y,F,request;
  try{
  P=fourPillars(c.date,c.time,c.jasi);Y=LOLO2027.compute(c.date,c.time,{jasi:c.jasi});F=y27Facts(P,Y);F.flow=FLOW2027.compute(c.date,c.time,{jasi:c.jasi});
- request={contents:[{parts:[{text:budgetPrompt(c,P,Y,F)}]}],generationConfig:{maxOutputTokens:BUDGET.outputTokens,responseMimeType:'application/json',responseSchema:budgetSchema(c.questions.length),thinkingConfig:{thinkingLevel:'minimal'}}};
+ request=budgetPrompt(c,P,Y,F);
  }catch(e){return fail502('prepare_failed');}
- const endpoint='https://generativelanguage.googleapis.com/v1beta/models/'+MODEL,headers={'Content-Type':'application/json','x-goog-api-key':key};
- let counted;
- try{const r=await fetch(endpoint+':countTokens',{method:'POST',headers,body:JSON.stringify({generateContentRequest:{model:'models/'+MODEL,...request}}),signal:AbortSignal.timeout(12000)});if(!r.ok)return res.status(503).json({error:'cost_check_unavailable'});counted=await r.json();}catch(e){return res.status(503).json({error:'cost_check_unavailable'});}
- if(!Number.isInteger(counted?.totalTokens)||counted.totalTokens<1||counted.totalTokens+200>BUDGET.inputTokens)return res.status(422).json({error:'cost_budget'});
- // countTokens 실패/한도 초과 시 생성하지 않음. 생성 실패/검증 실패에도 자동 재시도·다른 모델 폴백 없음.
- let raw;try{const r=await fetch(endpoint+':generateContent',{method:'POST',headers,body:JSON.stringify(request),signal:AbortSignal.timeout(40000)});if(!r.ok)return r.status===429?res.status(429).json({error:'rate_limited'}):fail502('provider_http','upstream');raw=await r.json();}catch(e){return fail502(e?.name==='TimeoutError'?'provider_timeout':'provider_request_failed','upstream');}
- const candidate=raw?.candidates?.[0];if(candidate?.finishReason!=='STOP')return fail502(candidate?.finishReason==='MAX_TOKENS'?'output_truncated':'generation_incomplete');
- const parts=candidate.content?.parts;if(!Array.isArray(parts))return fail502('missing_parts');
- const text=parts.filter(p=>p&&!p.thought&&typeof p.text==='string').map(p=>p.text).join('');let reason='invalid_report';const parsed=normalizeLongReading(parseJsonLoose(text),c.questions,r=>{reason=r;return null;});
+ const reply=await generate(res,'saju2027',request,budgetSchema(c.questions.length),BUDGET.inputTokens,BUDGET.outputTokens);
+ if(!reply)return;
+ let reason='invalid_report';const parsed=normalizeLongReading(reply.data,c.questions,r=>{reason=r;return null;});
  if(!parsed)return fail502(reason);if(consultUnsafe(consultAllText(parsed)))return fail502('unsafe_content');if(consultFactConflict(consultAllText(parsed),consultEvidence(Y,F,c)))return fail502('fact_conflict');
  // A simultaneous reading of the previous and current annual influence is not a valid conclusion.
  const prev=sinsin(P.d.s,Y26_STEM),now=Y.basis.sewoon.sin;
@@ -659,9 +645,6 @@ export default async function handler(req,res){
  const result=budgetAttach(parsed,P,c,Y,F);if(!result)return fail502('render_data_invalid');
  // Keep the primary legacy text and first answer identical after the existing tone cleanup.
  result.questionAnswers=parsed.questionAnswers.map((p,i)=>i?p:{direct:result.a[0].t,classic:result.bR[0].t});
- const u=raw.usageMetadata||{},input=u.promptTokenCount||counted.totalTokens,output=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),estimated=(input*.25+output*1.5)/1e6*BUDGET.reserveKrwPerUsd*BUDGET.taxReserve;
- result.generation={model:MODEL,attempts:1,usage:[{model:MODEL,promptTokens:input,outputTokens:u.candidatesTokenCount||0,thoughtTokens:u.thoughtsTokenCount||0}],costControl:{inputLimit:1000,outputLimit:2800,maxPaidCalls:1,reserveKrwPerUsd:2000,taxReserve:1.1,maxEstimatedKrw:9.79,estimatedKrw:Math.round(estimated*1000)/1000,priceBasis:'USD input 0.25/M; output+thinking 1.50/M'}};
+ result.generation=reply.generation;
  return res.status(200).json(result);
 }
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
