@@ -48,18 +48,20 @@ const STK = Object.fromEntries(STUCK.map((s,i)=>[s.id,{...s,i}]));
 const DISTRESS = ['none','low','crisis'];
 
 // ── 순수 규칙 (같은 입력이면 언제나 같은 결과) ──
-export function pickMain(symbols){
-  // 마지막 장면의 상징 중 우선순위(p)가 가장 센 것, 같으면 기준서 목록 순서
-  const list = (symbols||[]).filter(s=>SYM[s.id]);
-  if (!list.length) return null;
-  return list.slice().sort((a,b)=>SYM[a.id].p-SYM[b.id].p || SYM[a.id].i-SYM[b.id].i)[0];
-}
+// 주인공 상징 규칙: 꿈 전체에서 ① 우선순위(p)가 가장 센 것 ② 같으면 동물·사람·몸·자연이 사물·상황보다 먼저
+// ③ 같으면 더 나중 장면에 나온 것 ④ 같으면 기준서 목록 순서. 꾸밈말은 그 상징에 붙은 것을 모두 모은다.
+const CAT_RANK = {'동물':0,'사람':0,'몸':0,'자연':0,'사물':1,'상황':1,'기타':2};
 export function mainOf(ex){
-  for (let k = ex.scenes.length-1; k >= 0; k--) {
-    const m = pickMain(ex.scenes[k].symbols);
-    if (m) return {id:m.id, mods:[...new Set(m.mods||[])].filter(x=>MOD[x]).sort()};
-  }
-  return {id:'etc', mods:[]};
+  const seen = new Map();
+  ex.scenes.forEach((sc,k)=>(sc.symbols||[]).forEach(s=>{
+    if (!SYM[s.id] || s.id==='etc') return;
+    const cur = seen.get(s.id) || {id:s.id, last:-1, mods:new Set()};
+    cur.last = Math.max(cur.last,k); (s.mods||[]).forEach(m=>MOD[m]&&cur.mods.add(m)); seen.set(s.id,cur);
+  }));
+  const list = [...seen.values()];
+  if (!list.length) return {id:'etc', mods:[]};
+  list.sort((a,b)=>SYM[a.id].p-SYM[b.id].p || CAT_RANK[SYM[a.id].c]-CAT_RANK[SYM[b.id].c] || b.last-a.last || SYM[a.id].i-SYM[b.id].i);
+  return {id:list[0].id, mods:[...list[0].mods].sort()};
 }
 export function typeOf(symId, actId){
   const a = ACT[actId], s = SYM[symId];
@@ -184,7 +186,7 @@ const EXTRACT_SYSTEM = `너는 꿈 해몽 서비스의 '요소 기록원'이야.
 
 규칙
 1. scenes: 꿈을 일어난 순서대로 1~4개 장면으로 나눠. 마지막 장면은 꿈이 끝나기 직전 장면이야. summary는 그 장면을 20자 안팎으로 요약.
-2. symbols: 그 장면에 나온 상징을 목록에서 최대 3개. 꿈꾼 본인('나')은 상징이 아니야. 목록에 없는 상징만 있을 때는 etc. 비슷한 말은 가장 가까운 항목으로: 강아지·개→dog(키우는 반려동물이면 pet), 이가 빠짐→teeth, 지하철·기차·버스→bus_train, 엘리베이터→stairs, 돌아가신 할머니·할아버지→ancestor, 남친·여친·남편·아내→partner, 짝사랑·썸→crush, 시험지·수능→exam, 아파트·우리 집→house, 바다·파도→sea, 물·수영장·우물→water, 뱀 여러 마리→snake+many.
+2. symbols: 그 장면에 나온 상징을 목록에서 최대 3개. 앞 장면에서 나온 상징이 이 장면에서도 계속 나를 쫓거나 함께 있으면 이 장면에도 다시 넣어. 꿈꾼 본인('나')은 상징이 아니야. 목록에 없는 상징만 있을 때는 etc. 비슷한 말은 가장 가까운 항목으로: 강아지·개→dog(키우는 반려동물이면 pet), 이가 빠짐→teeth, 지하철·기차·버스→bus_train, 엘리베이터→stairs, 돌아가신 할머니·할아버지→ancestor, 남친·여친·남편·아내→partner, 짝사랑·썸→crush, 시험지·수능→exam, 아파트·우리 집→house, 바다·파도→sea, 물·수영장·우물→water, 뱀 여러 마리→snake+many.
 3. mods: 꿈 글에 그 상징을 꾸미는 말이 직접 쓰였을 때만 넣어. 짐작해서 넣지 마.
 4. action: 그 장면에서 꿈꾼 본인이 한 일 또는 겪은 일 하나. 받거나 얻거나 먹음=get, 잃거나 빠지거나 뺏김=lose, 쫓기거나 도망=chased, 싸워 이기거나 잡거나 구함=confront, 길을 잃거나 늦거나 못 찾거나 갇힘=lost, 날거나 높이 오름=rise, 떨어지거나 무너짐=fall, 누군가를 만나거나 대화함=meet, 그냥 지켜봄=watch.
 5. emotion: 꿈에서 깼을 때 또는 꿈 전체에서 가장 강하게 남은 감정 하나. 글에 직접 쓴 감정이 있으면 그걸 따라. 감정 표현이 없으면 calm.
@@ -199,7 +201,7 @@ function mergeExtract(a, b){
   const mains = runs.map(mainOf);
   const lastAct = runs.map(r=>r.scenes[r.scenes.length-1].action);
   const pick = (vals, order) => vals.slice().sort((x,y)=>order[x].i-order[y].i)[0];
-  const symId = mains.map(m=>m.id).sort((x,y)=>SYM[x].p-SYM[y].p||SYM[x].i-SYM[y].i)[0];
+  const symId = mains.map(m=>m.id).sort((x,y)=>SYM[x].p-SYM[y].p||CAT_RANK[SYM[x].c]-CAT_RANK[SYM[y].c]||SYM[x].i-SYM[y].i)[0];
   const modsFor = mains.find(m=>m.id===symId).mods;
   const choice = {
     symbol: symId, mods: modsFor,
