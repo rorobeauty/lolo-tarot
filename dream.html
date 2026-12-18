@@ -354,7 +354,7 @@ function renderResult(d){
     <div class="fixed"><b>2주 해몽 숙제</b> · ${esc(b.twoWeeks)}</div></div>
   <div class="paper">${H('로로의 편지')}<div class="letter">${esc(b.letter)}<p style="margin-top:10px">${P(r.closing)}</p><div class="from">로로가</div></div></div>
   <div class="card"><h2>해몽 카드</h2><div class="sub">저장해서 친구한테 보내봐. 고민 내용은 카드에 안 들어가.</div><canvas id="share" width="1080" height="1350"></canvas><button class="btn" id="save">카드 저장하기</button></div>
-  <div class="card"><h2>이 해몽은 이렇게 풀었어</h2><div class="basis">주인공 상징 <b>${esc(b.symbol.n)}</b>${b.symbol.mods.length?` (${esc(b.symbol.mods.join(', '))})`:''} · 마지막 장면 <b>${esc(b.action)}</b> · 기분 <b>${esc(b.emotion)}</b> · 끝 <b>${esc(b.ending)}</b><br>→ 마지막 장면의 행동으로 <b>${esc(b.typeName)}</b>, 상징·꾸밈말·행동·기분·결말 점수 합으로 기운 <b>${b.level}/5</b><br>같은 조합이면 누가 언제 봐도 같은 유형과 같은 전통 해몽이 나와. 기준서 ${esc(b.version)}</div></div>
+  <div class="card"><h2>이 해몽은 이렇게 풀었어</h2><div class="basis">주인공 상징 <b>${esc(b.symbol.n)}</b>${b.symbol.mods.length?` (${esc(b.symbol.mods.join(', '))})`:''} · 마지막 장면 <b>${esc(b.action)}</b> · 기분 <b>${esc(b.emotion)}</b> · 끝 <b>${esc(b.ending)}</b><br>→ 꿈 전체에서 가장 센 상징이 주인공, 마지막 장면의 행동으로 <b>${esc(b.typeName)}</b>, 상징·꾸밈말·행동·기분·결말 점수 합으로 기운 <b>${b.level}/5</b><br>같은 조합이면 누가 언제 봐도 같은 유형과 같은 전통 해몽이 나와. 기준서 ${esc(b.version)}</div></div>
   <div class="card"><h2>로로한테 한마디</h2><div class="sub">해몽 더 잘 만들려고 물어보는 거야. 점수만 보내고 내용은 안 보내.</div>
     <div class="q"><label>내 얘기 같았어?</label><div class="rate" data-k="mine">${[1,2,3,4,5].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div></div>
     <div class="q"><label>처방, 써먹을 만해?</label><div class="rate" data-k="useful">${[1,2,3,4,5].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div></div>
