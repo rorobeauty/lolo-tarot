@@ -150,6 +150,55 @@ export function dayMaster(date){
   const idx = ((days+10)%60+60)%60; // 1900-01-01 = 갑술(10)
   return DAYMASTERS[idx%10];
 }
+
+// ── 간단 명리 계산: 일주 · 세운 · 월운의 십성 (생일 날짜만 쓰므로 월주·시주는 보지 않음) ──
+const STEMS = ['갑','을','병','정','무','기','경','신','임','계'];
+const STEM_H = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const BRANCHES = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+const BRANCH_H = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const BRANCH_MAIN = [9,5,0,1,4,2,3,5,6,7,4,8]; // 지지 본기 천간
+const EL = ['목','목','화','화','토','토','금','금','수','수'];
+const TEN = {
+  '비견':'내 힘과 독립. 남에게 기대기보다 스스로 정하고 밀고 가는 기운',
+  '겁재':'경쟁과 추진력. 남과 비교되거나 가진 걸 나누게 되고, 승부욕이 붙는 기운',
+  '식신':'꾸준한 실력과 결과물. 하던 걸 깊게 파서 성과물로 만드는 기운',
+  '상관':'표현과 변화. 기존 틀을 깨고 말과 아이디어로 새 길을 내는 기운',
+  '편재':'기회와 활동 범위. 밖으로 넓게 움직이며 큰 판을 잡는 현실 기운',
+  '정재':'꾸준한 수입과 관리. 월급, 생활 안정, 현실 계산의 기운',
+  '편관':'압박과 도전. 버거운 과제나 강한 평가를 통과하며 커지는 기운',
+  '정관':'조직과 인정. 소속, 직함, 규칙 안에서 자리를 잡는 기운',
+  '편인':'특별한 공부와 전문성. 남들과 다른 분야를 깊게 파고드는 기운',
+  '정인':'배움과 지원. 학업, 자격, 문서, 윗사람의 도움이 들어오는 기운'
+};
+function tenGod(me, other){
+  const e = i => Math.floor(i/2), d = (e(other) - e(me) + 5) % 5, same = (me%2)===(other%2);
+  return [['비견','겁재'],['식신','상관'],['편재','정재'],['편관','정관'],['편인','정인']][d][same?0:1];
+}
+// 절기 시작일(대략): 소한 1/6 입춘 2/4 경칩 3/6 청명 4/5 입하 5/6 망종 6/6 소서 7/7 입추 8/8 백로 9/8 한로 10/8 입동 11/7 대설 12/7
+const TERM_DAY = [6,4,6,5,6,6,7,8,8,8,7,7];
+export function sajuFlow(birth, now = new Date()){
+  if (!birth) return null;
+  const [y,m,d] = birth.split('-').map(Number);
+  const days = Math.round((Date.UTC(y,m-1,d)-Date.UTC(1900,0,1))/86400000);
+  const idx = ((days+10)%60+60)%60, ds = idx%10, db = idx%12;
+  const k = new Date(now.getTime() + 9*3600000); // 한국 시간
+  const ky = k.getUTCFullYear(), km = k.getUTCMonth()+1, kd = k.getUTCDate();
+  const sajuYear = (km < 2 || (km === 2 && kd < 4)) ? ky - 1 : ky;
+  const yearOf = Y => { const s = ((Y-4)%10+10)%10, b = ((Y-4)%12+12)%12; return {Y, s, b}; };
+  const cur = yearOf(sajuYear), nxt = yearOf(sajuYear+1);
+  // 월지: 절기 지났으면 이번 달, 아니면 지난달 기준. 인월(1)=양력 2월
+  const mb = ((km + (kd >= TERM_DAY[km-1] ? 0 : -1)) % 12 + 12) % 12; // 1월(절기 후)=축(1), 2월=인(2) ... 12월=자(0)
+  const firstStem = [2,4,6,8,0][cur.s % 5]; // 갑기년 병인월 ...
+  const ms = (firstStem + ((mb - 2 + 12) % 12)) % 10;
+  const pillar = (s,b) => ({gz: STEMS[s]+BRANCHES[b], h: STEM_H[s]+BRANCH_H[b], stemGod: tenGod(ds, s), branchGod: tenGod(ds, BRANCH_MAIN[b])});
+  const add = p => ({...p, stemMeaning: TEN[p.stemGod], branchMeaning: TEN[p.branchGod]});
+  return {
+    day: {gz: STEMS[ds]+BRANCHES[db], h: STEM_H[ds]+BRANCH_H[db], stem: STEMS[ds], el: EL[ds], branchGod: tenGod(ds, BRANCH_MAIN[db])},
+    year: {label: `${cur.Y}년`, ...add(pillar(cur.s, cur.b))},
+    next: {label: `${nxt.Y}년`, ...add(pillar(nxt.s, nxt.b))},
+    month: {label: '이번 달', ...add(pillar(ms, mb))}
+  };
+}
 export function blueprint(c){
   const s = SYM[c.symbol], type = typeOf(c.symbol, c.action), T = TYPES[type];
   const {score, level} = levelOf(c.symbol, c.mods, c.action, c.emotion, c.ending);
@@ -168,7 +217,8 @@ export function blueprint(c){
     hint: T.hint, catHint: T.cat[c.cat], catName: CAT[c.cat].n,
     twoWeeks: T.twoWeeks, avoid: T.avoid, letter: T.letter,
     stuck: {id:stuck.id, n:stuck.n, d:stuck.d, fix:stuck.fix},
-    dm: dm ? {id:dm.id, h:dm.h, img:dm.img, nat:dm.nat, str:dm.str, caution:dm.caution} : null
+    dm: dm ? {id:dm.id, h:dm.h, img:dm.img, nat:dm.nat, str:dm.str, caution:dm.caution} : null,
+    flow: sajuFlow(c.birth, c.now)
   };
 }
 
@@ -304,58 +354,69 @@ function userBlock(inp){
 
 // ── 2단계: 리포트 쓰기 ──
 const WRITE_SCHEMA = obj({
-  summary: str, comfort: str, dreamRead: str, mind: str, saju: str,
-  story: str, stuckText: str, hintText: str,
+  summary: str, comfort: str, dreamRead: str, saju: str, diagnosis: str,
+  issues: arr(obj({title:str, body:str}),3,3),
+  options: arr(obj({name:str, fit:str, cost:str, next:str}),2,2),
+  stuckText: str, hintText: str,
   today: str, week: str, month: str, sentence: str,
   branches: arr(obj({when:str, then:str}),2,2),
   avoidText: str, closing: str
 });
-const VOICE = `너는 '로로'야. 인스타그램에서 뷰티와 일상 이야기를 하는 크리에이터고, 팔로워 대부분이 2030 여성이야. 친한 언니가 진지하게 들어주고 똑 부러지게 말해주듯 반말로 써. 따뜻하지만 돌려 말하지 않아. 이모지, ㅋㅋ, 영어 남발 금지.`;
+const VOICE = `너는 '로로'야. 꿈 해몽과 명리학을 오래 공부했고, 2030 여성의 진로·일·연애·돈·관계 고민을 수천 건 상담해 온 사람이야. 말은 반말이지만 내용은 전문 상담가처럼 쓴다. 위로보다 분석과 판단이 먼저고, 모든 해석에는 근거가 붙는다. 듣기 좋은 말 대신 그 분야를 아는 사람만 해줄 수 있는 정보와 기준을 준다. 이모지, ㅋㅋ, 영어 남발 금지.`;
 const WRITE_RULES = `반드시 지킬 것
-1. [해석 설계도]의 결론(꿈 유형, 사자성어, 기운 단계, 상징의 전통 뜻, 진짜 막힌 곳, 꿈 힌트)을 바꾸거나 반대로 말하지 마. 설계도에 없는 상징 뜻을 새로 지어내지 마. 같은 꿈이면 누가 읽어도 같은 결론이어야 해.
-2. 사용자가 쓴 구체적인 말(사람, 기간, 장소, 상황, 감정 표현)을 최소 4군데 이상 그대로 가져와서 써. 사용자가 "이건 내 얘기다"라고 느끼게 하는 게 이 서비스의 핵심이야.
-3. 해결책은 이 사람 상황에만 맞는 구체적인 행동이어야 해. 누구에게, 무엇을, 언제까지가 보이게 써. 다른 사람에게 그대로 복사해 줘도 말이 되는 문장은 실패야.
-4. 뻔한 말 금지: '자신을 믿어', '긍정적으로 생각해', '시간이 해결해 줄 거야', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
-5. 예언 금지: '반드시', '무조건', '100%' 같은 단정, 죽음·병·사고·임신·당첨 예측, 의학·법률·투자 판단을 하지 마. 꿈은 지금 마음과 할 일을 읽는 도구로만 써.
-6. 사용자가 쓰지 않은 사실을 지어내지 마. 모르는 건 '만약 ~라면'으로 써.
-7. 사용자가 고민을 적었다면 그 고민이 주인공이야. 꿈 설명보다 고민 해결에 더 많은 분량을 써.
-8. '설계도', '기준서', '고정', '규칙', 'A안' 같은 내부 용어는 절대 쓰지 마. 사용자는 그런 게 있는 줄 몰라.
-10. 해석은 언제나 중립이거나 긍정적인 방향이야. '흉몽', '불길하다', '나쁜 징조', '액운', '불운', '경고', '조심해야 한다', '좋지 않은 꿈' 같은 말은 절대 쓰지 마. 무서운 꿈도 '그래서 오히려 이런 힘이 있다'는 쪽으로 풀어. 힘든 마음은 가볍게 넘기지 말고 알아주되, 글 전체가 읽고 나면 활기와 용기가 생기게 써. 다만 근거 없는 장밋빛 예언은 하지 마. 할 수 있다는 근거는 사용자가 쓴 경험과 강점에서 찾아.
-9. 설계도에 (고정)이라고 표시된 문장(감정 첫마디, 결말 풀이, 꿈 힌트, 분야 힌트, 2주 행동, 피할 것)은 화면에 따로 그대로 나가. 그 문장을 복사해서 반복하지 말고, 같은 뜻을 이 사람 상황의 말로 바꿔서 이어가.
+1. [해석 설계도]의 결론(꿈 유형, 사자성어, 기운 단계, 상징의 전통 뜻, 결말 풀이, 막힌 곳, 사주 계산값)을 바꾸거나 반대로 말하지 마. 설계도에 없는 상징 뜻, 간지, 십성, 신살을 새로 지어내지 마. 같은 꿈이면 누가 읽어도 같은 결론이어야 해.
+2. 해석 문단은 '근거 → 해석 → 네 상황 적용' 순서로 써. 근거는 설계도의 전통 해몽 뜻, 꿈 속 구체적 장면, 사주 계산값, 사용자가 쓴 사실 중 무엇인지 문장 안에서 드러나게 해. ("해몽에서 시험은 ~로 봐. 그런데 네 꿈은 ~했지. 그래서 ~")
+3. 고민 분야 전문가가 실제로 따지는 현실 기준을 최소 3개 넣어. 예) 대학원: 전공 분야에서 석사가 채용·연봉에 실제로 반영되는지, 연구실 인건비와 등록금 지원, 지도교수 연구실의 평균 졸업 기간과 졸업생 취업처, 학부연구생으로 먼저 겪어보기, 산학 장학이나 채용 연계 과정. 이직: 연봉 외 총보상, 경력 연차의 시장 가치, 퇴사 전 오퍼 확보. 연애: 연락 빈도보다 약속 제안 여부, 관계 정의 대화. 돈: 고정비와 변동비 분리, 자동이체 선저축. 이건 예시일 뿐이고 실제 고민에 맞는 기준을 골라. 통계 수치나 출처를 지어내지 말고 '분야마다 다르니 ~로 확인해'처럼 확인 방법을 줘.
+4. 판단을 피하지 마. 사용자가 둘 중에 고민하면 '이런 조건이면 A, 이런 조건이면 B'로 기준을 나눠서 분명히 말하고, 꿈과 사주가 지금 어느 쪽 흐름을 받쳐 주는지도 근거와 함께 말해. 다만 '그만둬', '가', '헤어져' 같은 대신 결정하는 명령은 하지 마.
+5. 사용자가 쓴 구체적인 말(사람, 기간, 장소, 상황)을 정확히 가져와 쓰되, 사용자 말을 그대로 다시 읊는 요약은 하지 마. 그 말을 분석의 재료로 써.
+6. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '작은 확인', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'. 감정 언급은 분석에 필요한 한 문장까지만.
+7. 뻔한 행동 금지: '메모장에 적어봐', '생각을 정리해봐', '기준을 세워봐', '스스로에게 물어봐'처럼 누구에게나 할 수 있는 말은 실패야. 누구에게, 무엇을, 어떤 질문으로, 언제까지가 보이게 써.
+8. 예언 금지: '반드시', '무조건', '100%', '틀림없이' 같은 단정, 합격·당첨·죽음·병·사고·임신 예측, 의학·법률·투자 판단을 하지 마.
+9. 해석은 중립이거나 긍정적인 방향이야. '흉몽', '불길하다', '나쁜 징조', '액운', '불운', '경고', '조심해야 한다', '좋지 않은 꿈'은 쓰지 마. 무서운 꿈도 그 장면이 가리키는 과제와 힘으로 풀어. 근거 없는 장밋빛 예언은 하지 마.
+10. 사용자가 쓰지 않은 사실(전공, 성적, 집안 형편, 상대 마음)을 지어내지 마. 모르면 '만약 ~라면'으로 나눠.
+11. '설계도', '기준서', '고정', '규칙' 같은 내부 용어는 절대 쓰지 마. 사주 용어(일주, 세운, 월운, 겁재 같은 십성)는 써도 되지만 처음 나올 때 괄호나 쉬운 말로 뜻을 붙여.
+12. 설계도에 (고정)이라고 표시된 문장은 화면에 따로 나가. 베껴서 반복하지 말고 그 다음 단계의 분석을 써.
 
 항목별 분량과 내용
-- summary: 리포트 맨 위 한 줄, 35자 이내. 꿈과 고민을 한 번에 꿰는 말.
-- comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 판단하지 않고 지금 마음을 그대로 알아주는 위로 3~5문장(상담전화 안내는 쓰지 마, 따로 붙어).
-- dreamRead: 첫 장면부터 순서대로 꿈을 다시 그려주듯 풀어줘. 상징의 전통 뜻과 마지막 장면의 의미를 이 사람 말로 녹여. 250~400자.
-- mind: 마음 해몽. 감정과 행동으로 본 지금 마음 상태를 사용자의 고민과 연결. 200~320자.
-- saju: 설계도에 일간이 없으면 빈 문자열. 있으면 그 일간의 성향·강점·주의점을 이 꿈과 고민에 연결해 150~250자.
-- story: 네 얘기 정리. 사용자 말을 인용하며 지금 상황을 3문장으로 다시 말해줘. 평가하지 말고 정확하게.
-- stuckText: 설계도의 '진짜 막힌 곳'을 지금 풀 매듭 하나로 짚어줘. 왜 거기서 멈췄는지 이해해 주고, 그 매듭만 풀면 된다는 쪽으로. 180~280자.
-- hintText: 설계도의 꿈 힌트와 고민 분야 힌트를 이 사람 상황에 대입해. 꿈이 왜 지금 이 고민에 이런 말을 하는지. 180~280자.
-- today / week / month: 오늘 할 일 1개, 이번 주 할 일 1개, 한 달 안에 할 일 1개. 각 1~2문장, 막힌 곳 해결 원칙을 따라.
-- sentence: 그대로 써먹는 한 문장. 상대에게 보낼 카톡이나 나 자신에게 할 말. 따옴표 없이.
-- branches: 앞으로 생길 수 있는 갈림길 2개. when은 '만약 ~면', then은 그때 할 일.
-- avoidText: 이번 고민에서 내려놓으면 좋을 것 1개를 부드럽게, 1~2문장.
-- closing: 마지막 한마디 1~2문장. 읽고 나서 바로 움직이고 싶어지는 용기의 말. 사자성어를 자연스럽게 넣어도 좋아.`;
+- summary: 리포트 맨 위 한 줄, 35자 이내. 꿈과 고민을 꿰는 판단 한 줄.
+- comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 판단하지 않고 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마, 따로 붙어).
+- dreamRead: 꿈 해몽 본문 450~650자. ①주인공 상징의 전통 뜻과 왜 그렇게 보는지 ②꾸밈말·다른 상징이 뜻을 어떻게 바꾸는지 ③마지막 장면 행동과 감정이 어떤 과제를 가리키는지 ④결말(깼는지, 해결했는지)이 지금 단계에 대해 말하는 것 ⑤이 꿈 전체를 고민에 대입한 해석. 문단마다 근거를 먼저.
+- saju: 설계도에 사주가 없으면 빈 문자열. 있으면 350~500자. 일주와 일간 성향, 올해와 다음 해 세운의 십성, 이번 달 월운의 십성을 이 고민의 선택지와 시기에 연결해. 예) 올해는 겁재라 비교와 경쟁이 붙는 해, 내년은 식신이 들어와 결과물을 쌓기 좋은 흐름이면 그게 대학원과 취업 중 무엇에 더 맞는지. 생일 날짜만 봤으니 태어난 시간·월주를 본 정밀 풀이가 아니라는 걸 한 번만 짧게 밝혀.
+- diagnosis: 한눈 진단 2~3문장. 이 고민의 진짜 쟁점이 무엇이고 꿈과 사주로 보면 지금 어떤 흐름인지 결론부터.
+- issues: 이 고민에서 따져야 할 쟁점 3개. title은 12~22자 쟁점 이름, body는 120~200자로 왜 중요한지 + 이 분야에서 실제로 보는 기준 + 이 사람이 구체적으로 확인할 것.
+- options: 실제로 다른 선택지 2개 비교. name은 선택지 이름(예: 석사 진학, 바로 취업). fit은 이 길이 맞는 조건 2문장, cost는 이 길에서 감수할 비용·위험 2문장, next는 이 길을 검토할 다음 행동 1~2문장. 선택지가 둘로 안 나뉘는 고민이면 접근 방법 두 가지를 비교해.
+- stuckText: 설계도의 '막힌 곳'을 분석적으로 짚어. 왜 거기서 멈췄는지 구조를 설명하고 그 매듭을 푸는 방법. 160~250자.
+- hintText: 꿈 해몽과 사주를 합쳐서 본 종합 판단. 두 근거가 같은 쪽을 가리키는지, 어떤 조건에서 어느 선택이 흐름을 타는지. 160~250자.
+- today / week / month: 오늘 할 일 1개, 이번 주 1개, 한 달 안에 1개. 각 1~2문장. 구체적인 사람·질문·자료·마감이 보이게.
+- sentence: 그대로 써먹는 한 문장. 상대에게 보낼 메시지나 물어볼 질문. 따옴표 없이.
+- branches: 앞으로 생길 갈림길 2개. when은 '만약 ~면', then은 그때의 판단 기준과 행동.
+- avoidText: 이번 고민에서 내려놓을 판단 습관 1개, 1~2문장.
+- closing: 로로의 한마디 2~3문장. 위로가 아니라 결론. 사자성어를 이 사람 상황에 맞게 한 번 풀어 쓰고, 지금 가장 먼저 할 판단을 말해.`;
 
 function bpText(bp, choice){
+  const f = bp.flow;
+  const saju = f ? `일주 ${f.day.gz}(${f.day.h}) / 일간 ${bp.dm.id}(${bp.dm.h}) ${bp.dm.img}, 오행 ${f.day.el} - ${bp.dm.nat}. 강점: ${bp.dm.str}. 주의: ${bp.dm.caution}. 일지 십성: ${f.day.branchGod}
+올해 세운 ${f.year.label} ${f.year.gz}(${f.year.h}): 천간 ${f.year.stemGod}(${f.year.stemMeaning}) / 지지 ${f.year.branchGod}(${f.year.branchMeaning})
+다음 해 세운 ${f.next.label} ${f.next.gz}(${f.next.h}, 입춘 2월 4일경부터): 천간 ${f.next.stemGod}(${f.next.stemMeaning}) / 지지 ${f.next.branchGod}(${f.next.branchMeaning})
+이번 달 월운 ${f.month.gz}(${f.month.h}): 천간 ${f.month.stemGod}(${f.month.stemMeaning}) / 지지 ${f.month.branchGod}(${f.month.branchMeaning})
+(생일 날짜만으로 본 간단 명리. 월주·시주는 모름)` : '없음';
   return `[해석 설계도 ${bp.version}]
 꿈 유형: ${bp.typeName} / 사자성어: ${bp.idiom}(${bp.hanja}) = ${bp.idiomMeaning}
-유형 뜻: ${bp.typeMeaning} / 한 줄: ${bp.line}
+유형 뜻(고정): ${bp.typeMeaning} / 한 줄: ${bp.line}
 기운 단계: ${bp.level}/5 ${bp.levelName} (${bp.levelDesc})
 주인공 상징: ${bp.symbol.n}${bp.symbol.mods.length?` (꾸밈: ${bp.symbol.mods.join(', ')})`:''}
- - 상징 뜻: ${bp.symbol.t}
- - 마음 뜻: ${bp.symbol.m}
+ - 전통 해몽 뜻(고정): ${bp.symbol.t}
+ - 심리적 뜻: ${bp.symbol.m}
 다른 상징: ${bp.others.length?bp.others.map(o=>`${o.n}: ${o.t}`).join(' / '):'없음'}
 마지막 장면 행동: ${bp.action} / 감정: ${bp.emotion} / 결말: ${bp.ending}
-감정 첫마디(고정): ${bp.open}
+감정 풀이: ${bp.open}
 결말 풀이(고정): ${bp.end}
-꿈 힌트(고정): ${bp.hint}
-고민 분야(${bp.catName}) 힌트(고정): ${bp.catHint}
-진짜 막힌 곳: ${bp.stuck.n} - ${bp.stuck.d} 해결 원칙: ${bp.stuck.fix}
+꿈 힌트: ${bp.hint}
+고민 분야(${bp.catName}) 힌트: ${bp.catHint}
+막힌 곳: ${bp.stuck.n} - ${bp.stuck.d} 해결 원칙: ${bp.stuck.fix}
 2주 행동(고정): ${bp.twoWeeks}
-피할 것(고정): ${bp.avoid}
-일간: ${bp.dm?`${bp.dm.id}(${bp.dm.h}) ${bp.dm.img} - ${bp.dm.nat}. 강점: ${bp.dm.str}. 주의: ${bp.dm.caution}`:'없음'}
+피할 것: ${bp.avoid}
+사주: ${saju}
 장면 요약: ${(choice.scenes||[]).join(' → ')||'없음'}
 마음 상태: ${choice.distress}
 고민 요약: ${choice.short||'없음'}`;
@@ -375,14 +436,14 @@ const JUDGE_SYSTEM = `너는 꿈 해몽 리포트 심사위원이야. 같은 설
 note에는 두 안의 가장 큰 차이를 한 문장으로.`;
 
 const HARD = /(반드시|무조건|100\s*%|틀림없이|죽게\s*될|죽을\s*거|사고가\s*날|병에\s*걸릴|임신하게\s*될|임신할\s*거|당첨될\s*거|로또\s*번호)/;
-const CLICHE = /(자신을\s*믿어|긍정적으로\s*생각|시간이\s*해결|다\s*잘\s*될\s*거|응원할게|힘내|화이팅|파이팅)/g;
+const CLICHE = /(자신을\s*믿어|스스로를\s*믿어|긍정적으로\s*생각|시간이\s*해결|다\s*잘\s*될\s*거|응원할게|힘내|화이팅|파이팅|자연스러운\s*고민|충분히\s*그럴\s*수|부족해서가\s*아니라|잘하고\s*있어|힘들었겠|마음이\s*복잡|움직이고\s*있다는\s*뜻|메모장에|생각을\s*정리해)/g;
 const PARTICLE = /(이랑|에서|으로|한테|에게|께서|이라|라고|하고|까지|부터|보다|처럼|은|는|이|가|을|를|에|랑|도|만|의|로|와|과|요)$/;
 function userWords(inp){
   const text = [inp.concern, ...inp.answers].join(' ');
   const words = text.split(/[\s.,!?~'"“”‘’()\[\]·…]+/).map(w=>w.replace(PARTICLE,'')).filter(w=>w.length>=2 && /[가-힣A-Za-z0-9]/.test(w));
   return [...new Set(words)];
 }
-const textOf = r => [r.story,r.stuckText,r.hintText,r.today,r.week,r.month,r.sentence,...r.branches.flatMap(b=>[b.when,b.then]),r.avoidText].join(' ');
+const textOf = r => [r.diagnosis,r.dreamRead,r.saju,...(r.issues||[]).flatMap(b=>[b.title,b.body]),...(r.options||[]).flatMap(o=>[o.name,o.fit,o.cost,o.next]),r.stuckText,r.hintText,r.today,r.week,r.month,r.sentence,...(r.branches||[]).flatMap(b=>[b.when,b.then]),r.avoidText].join(' ');
 function codeCheck(r, inp){
   const all = Object.values(r).flatMap(v=>Array.isArray(v)?v.flatMap(b=>Object.values(b)):[v]).join(' ');
   const hard = (all.match(new RegExp(HARD.source,'g'))||[]).length + (all.match(new RegExp(META_WORD.source,'g'))||[]).length;
@@ -408,9 +469,9 @@ function finalize(r, bp){
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
   const out = {};
-  for (const [k,v] of Object.entries(r)) out[k] = Array.isArray(v) ? v.map(b=>({when:scrub(b.when),then:scrub(b.then)})) : dedupe(scrub(v), fixed);
+  for (const [k,v] of Object.entries(r)) out[k] = Array.isArray(v) ? v.map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,scrub(vv)]))) : dedupe(scrub(v), fixed);
   // 금지 표현을 빼고 나서 빈 칸이 되면 기준서의 고정 문장으로 채운다
-  const fb = {avoidText:bp.avoid, hintText:bp.catHint, closing:`${bp.idiom}, ${bp.idiomMeaning}. 이번 꿈은 그 말을 너한테 해주러 온 거야.`, today:bp.twoWeeks, week:bp.stuck.fix, month:bp.twoWeeks, summary:bp.line, dreamRead:`${bp.symbol.t} ${bp.end}`, mind:`${bp.open} ${bp.symbol.m}`};
+  const fb = {avoidText:bp.avoid, hintText:bp.catHint, closing:`${bp.idiom}, ${bp.idiomMeaning}. 이번 꿈은 그 말을 너한테 해주러 온 거야.`, today:bp.twoWeeks, week:bp.stuck.fix, month:bp.twoWeeks, summary:bp.line, dreamRead:`${bp.symbol.t} ${bp.end}`, diagnosis:`${bp.line}. ${bp.catHint}`};
   for (const [k,v] of Object.entries(fb)) if (!out[k] || !String(out[k]).trim()) out[k] = v;
   return out;
 }
@@ -418,15 +479,15 @@ function finalize(r, bp){
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:9000, effort:'low', ms:62000};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:12000, effort:'low', ms:62000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const A = await callModel(opts);
   if (!A.data) return {error:A.error||'upstream'};
   const drafts = [{k:'A', r:A.data, usage:A.usage, chk:codeCheck(A.data, inp)}];
   // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
-  if (drafts[0].chk.hard > 0 || drafts[0].chk.used < need) {
-    const B = await callModel({...opts, system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 사용자가 쓴 구체적인 말을 더 많이 그대로 가져오고, 부정적 표현과 단정을 빼고 다시 써.)`});
+  if (drafts[0].chk.hard > 0 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need) {
+    const B = await callModel({...opts, system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
     if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
   for (const d of drafts) d.total = 100 - d.chk.hard*8 - d.chk.cliche*3 + Math.min(d.chk.used,8);
