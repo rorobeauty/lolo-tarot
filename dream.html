@@ -87,6 +87,9 @@ textarea::placeholder,input::placeholder{color:#6E779C}
 .paper .sym{border-left:3px solid var(--gold-d);padding:2px 0 2px 12px;margin-top:12px}
 .paper .sym b{font-size:15px}
 .paper .sym p{font-size:14.5px;margin-top:2px}
+.ev{background:#F7F1E3;border-radius:12px;padding:6px 14px 12px;margin-top:6px}.ev .eh{font-size:12px;letter-spacing:1px;color:var(--gold-d);font-weight:700;margin-top:8px}
+.flows{display:grid;gap:8px;margin-top:10px}.fl{background:#fff;border:1px solid #E8DDC4;border-radius:10px;padding:10px 12px}.fl b{font-size:14.5px}.fl b span{font-family:'Gowun Batang',serif;color:var(--gold-d);margin-left:6px}.fl p{font-size:13.5px;margin-top:3px;color:var(--p-muted)}
+.dx{border-color:var(--gold-d)}.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.opt{background:#fff;border:1px solid #E8DDC4;border-radius:14px;padding:14px}.opt .on{font-family:'Gowun Batang',serif;font-size:17px;color:var(--burg);font-weight:700}.opt .ok{font-size:12px;color:var(--gold-d);font-weight:700;margin-top:8px}.opt p{margin-top:2px;font-size:14.5px}
 .rx{background:#fff;border:1px solid #E8DDC4;border-radius:14px;padding:14px;margin-top:12px}
 .rx .h{font-size:13px;font-weight:700;color:var(--burg);margin-bottom:4px}
 .rx p{margin-top:0;font-size:15px}
@@ -347,7 +350,7 @@ async function read(){
   const saved=lsGet(key);
   if(saved){renderResult(saved);show('vResult');return}
   if(usedToday()>=DAILY)return $('readErr').textContent=`오늘 해몽은 ${DAILY}번까지야. 내일 다시 와줘.`;
-  loading(['꿈 유형과 사자성어를 정하는 중','네 고민에 꿈을 대입하는 중','오늘·이번 주·한 달 처방을 쓰는 중','처방을 다듬는 중'],'꼼꼼하게 쓰느라 10~30초 정도 걸려');
+  loading(['꿈 유형과 사자성어를 정하는 중','상징·장면·결말을 해몽 근거로 푸는 중','사주 흐름을 계산하는 중','고민의 쟁점과 선택지를 따지는 중','처방을 다듬는 중'],'꼼꼼하게 쓰느라 20~40초 정도 걸려');
   let r;try{r=await withTicket({step:'read',...INPUT,choice})}catch(e){show('vConfirm');$('readErr').textContent=e.message;return}finally{clearInterval(loadTimer)}
   addUse();
   const data={...r,input:INPUT,key,date:today()};
@@ -358,12 +361,7 @@ async function read(){
 
 // ── 결과 ──
 function P(s){return esc(s).replace(/\n+/g,'<br>')}
-function renderResult(d){
-  const b=d.blueprint,r=d.report,inp=d.input;let n=0;const H=t=>`<h3><span class="num">${++n}</span>${t}</h3>`;
-  const lv=[1,2,3,4,5].map(i=>`<i class="${i<=b.level?'on':''}"></i>`).join('');
-  $('vResult').innerHTML=`
-  <div class="rcover"><div class="k">꿈보다 해몽</div><div class="tn">${esc(b.typeName)}</div><div class="hj">${esc(b.hanja)}</div><div class="id">${esc(b.idiom)}</div><div class="im">${esc(b.idiomMeaning)}</div><div class="sm">${esc(r.summary)}</div><div class="lvn" style="margin-top:14px;font-size:14px;color:var(--gold)">꿈의 기운 · ${esc(b.levelName)}</div></div>
-  ${r.comfort?`<div class="paper"><h3>먼저, 네 마음부터</h3><div class="comfort">${P(r.comfort)}</div></div>`:''}
+function OLD(b,r,H){return `
   <div class="paper">${H('꿈 이야기')}<p>${P(r.dreamRead)}</p></div>
   <div class="paper">${H('상징 해몽')}
     <div class="sym"><b>${esc(b.symbol.n)}${b.symbol.mods.length?` <span style="font-weight:400;color:var(--p-muted)">(${esc(b.symbol.mods.join(', '))})</span>`:''}</b><p>${esc(b.symbol.t)}</p></div>
@@ -381,6 +379,44 @@ function renderResult(d){
     <div class="rx"><div class="h">이번엔 내려놓을 것</div><p>${P(r.avoidText)}</p></div>
     <div class="fixed"><b>2주 해몽 숙제</b> · ${esc(b.twoWeeks)}</div></div>
   <div class="paper">${H('로로의 편지')}<div class="letter">${esc(b.letter)}<p style="margin-top:10px">${P(r.closing)}</p><div class="from">로로가</div></div></div>
+`}
+function NEW(b,r,H){const f=b.flow;const fl=x=>`<div class="fl"><b>${esc(x.label)} ${esc(x.gz)}<span>${esc(x.h)}</span></b><p>${esc(x.stemGod)} · ${esc(x.stemMeaning)}</p><p>${esc(x.branchGod)} · ${esc(x.branchMeaning)}</p></div>`;return `
+  <div class="paper">${H('꿈 해몽')}
+    <div class="ev"><div class="eh">해몽 근거</div>
+      <div class="sym"><b>${esc(b.symbol.n)}${b.symbol.mods.length?` <span style="font-weight:400;color:var(--p-muted)">(${esc(b.symbol.mods.join(', '))})</span>`:''}</b><p>${esc(b.symbol.t)}</p></div>
+      ${b.others.map(o=>`<div class="sym"><b>${esc(o.n)}</b><p>${esc(o.t)}</p></div>`).join('')}
+      <div class="sym"><b>마지막 장면 · ${esc(b.action)}</b><p>${esc(b.typeMeaning)}</p></div>
+      <div class="sym"><b>결말 · ${esc(b.ending)}</b><p>${esc(b.end)}</p></div>
+    </div>
+    <p>${P(r.dreamRead)}</p></div>
+  ${f&&r.saju?`<div class="paper">${H(`사주로 본 지금 · ${esc(f.day.gz)}(${esc(f.day.h)}) 일주`)}
+    <div class="ev"><div class="eh">명리 근거 · 생일 날짜 기준</div>
+      <div class="sym"><b>일간 ${esc(b.dm.id)}(${esc(b.dm.h)}) · ${esc(b.dm.img)}, ${esc(f.day.el)}</b><p>${esc(b.dm.nat)}. 강점은 ${esc(b.dm.str)}, 약점은 ${esc(b.dm.caution)}.</p></div>
+      <div class="flows">${fl(f.year)}${fl(f.month)}${fl(f.next)}</div>
+    </div>
+    <p>${P(r.saju)}</p></div>`:''}
+  <div class="paper">${H('로로 상담')}
+    <div class="rx dx"><div class="h">한눈 진단</div><p>${P(r.diagnosis)}</p></div>
+    ${r.issues.map((x,i)=>`<div class="rx"><div class="h">쟁점 ${i+1} · ${esc(x.title)}</div><p>${P(x.body)}</p></div>`).join('')}
+    <div class="opts">${r.options.map(o=>`<div class="opt"><div class="on">${esc(o.name)}</div><div class="ok">이럴 때 맞아</div><p>${P(o.fit)}</p><div class="ok">감수할 것</div><p>${P(o.cost)}</p><div class="ok">검토하려면</div><p>${P(o.next)}</p></div>`).join('')}</div>
+    <div class="rx"><div class="h">지금 풀 매듭 · ${esc(b.stuck.n)}</div><p>${P(r.stuckText)}</p></div>
+    <div class="rx"><div class="h">꿈과 사주를 합쳐 보면</div><p>${P(r.hintText)}</p></div>
+  </div>
+  <div class="paper">${H('로로 처방')}
+    <div class="steps"><div><b>오늘</b><p>${P(r.today)}</p></div><div><b>이번 주</b><p>${P(r.week)}</p></div><div><b>한 달 안에</b><p>${P(r.month)}</p></div></div>
+    <div class="quote"><div class="t">${P(r.sentence)}</div><button id="cp">복사</button></div>
+    <div class="branch">${r.branches.map(x=>`<div><b>${esc(x.when)}</b><br>${esc(x.then)}</div>`).join('')}</div>
+    <div class="rx"><div class="h">이번엔 내려놓을 것</div><p>${P(r.avoidText)}</p></div>
+    <div class="fixed"><b>2주 해몽 숙제</b> · ${esc(b.twoWeeks)}</div></div>
+  <div class="paper">${H('로로의 한마디')}<div class="letter">${P(r.closing)}<div class="from">로로가</div></div></div>
+`}
+function renderResult(d){
+  const b=d.blueprint,r=d.report,inp=d.input;let n=0;const H=t=>`<h3><span class="num">${++n}</span>${t}</h3>`;
+  const lv=[1,2,3,4,5].map(i=>`<i class="${i<=b.level?'on':''}"></i>`).join('');
+  $('vResult').innerHTML=`
+  <div class="rcover"><div class="k">꿈보다 해몽</div><div class="tn">${esc(b.typeName)}</div><div class="hj">${esc(b.hanja)}</div><div class="id">${esc(b.idiom)}</div><div class="im">${esc(b.idiomMeaning)}</div><div class="sm">${esc(r.summary)}</div><div class="lvn" style="margin-top:14px;font-size:14px;color:var(--gold)">꿈의 기운 · ${esc(b.levelName)}</div></div>
+  ${r.comfort?`<div class="paper"><h3>먼저, 네 마음부터</h3><div class="comfort">${P(r.comfort)}</div></div>`:''}
+  ${r.issues?NEW(b,r,H):OLD(b,r,H)}
   <div class="card"><h2>해몽 카드</h2><div class="sub">저장해서 친구한테 보내봐. 고민 내용은 카드에 안 들어가.</div><canvas id="share" width="1080" height="1350"></canvas><button class="btn" id="save">카드 저장하기</button></div>
   <div class="card"><h2>이 해몽은 이렇게 풀었어</h2><div class="basis">주인공 상징 <b>${esc(b.symbol.n)}</b>${b.symbol.mods.length?` (${esc(b.symbol.mods.join(', '))})`:''} · 마지막 장면 <b>${esc(b.action)}</b> · 기분 <b>${esc(b.emotion)}</b> · 끝 <b>${esc(b.ending)}</b><br>→ 꿈 전체에서 가장 센 상징이 주인공, 마지막 장면의 행동으로 <b>${esc(b.typeName)}</b>, 상징·꾸밈말·행동·기분·결말 점수 합으로 꿈의 기운 <b>${esc(b.levelName)}</b><br>같은 조합이면 누가 언제 봐도 같은 유형과 같은 전통 해몽이 나와. 기준서 ${esc(b.version)}</div></div>
   <div class="card"><h2>로로한테 한마디</h2><div class="sub">해몽 더 잘 만들려고 물어보는 거야. 점수만 보내고 내용은 안 보내.</div>
