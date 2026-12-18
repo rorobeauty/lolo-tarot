@@ -405,8 +405,8 @@ function NEW(b,r,H){const f=b.flow;const fl=x=>`<div class="fl"><b>${esc(x.label
   <div class="paper">${H('로로 처방')}
     <div class="steps"><div><b>오늘</b><p>${P(r.today)}</p></div><div><b>이번 주</b><p>${P(r.week)}</p></div><div><b>한 달 안에</b><p>${P(r.month)}</p></div></div>
     <div class="quote"><div class="t">${P(r.sentence)}</div><button id="cp">복사</button></div>
-    <div class="branch">${r.branches.map(x=>`<div><b>${esc(x.when)}</b><br>${esc(x.then)}</div>`).join('')}</div>
-    <div class="rx"><div class="h">이번엔 내려놓을 것</div><p>${P(r.avoidText)}</p></div>
+    ${(r.branches||[]).length?`<div class="branch">${r.branches.map(x=>`<div><b>${esc(x.when)}</b><br>${esc(x.then)}</div>`).join('')}</div>`:''}
+    ${r.avoidText?`<div class="rx"><div class="h">이번엔 내려놓을 것</div><p>${P(r.avoidText)}</p></div>`:''}
     <div class="fixed"><b>2주 해몽 숙제</b> · ${esc(r.homework||b.twoWeeks)}</div></div>
   <div class="paper">${H('로로의 한마디')}<div class="letter">${P(r.closing)}<div class="from">로로가</div></div></div>
 `}
