@@ -1,7 +1,7 @@
 // 꿈보다 해몽 — 해몽 중계 함수 (Vercel Serverless Function)
 // 화면: dream.html · 기준서: lib/dream-data.mjs (해석 기준의 유일한 원천)
-// 원칙: AI는 정해진 목록에서 꿈 요소를 고르고(2번 따로 읽음), 결론(유형·사자성어·기운·상징 뜻·막힌 곳)은 코드가 기준서로 정한다.
-//       글쓰기는 같은 설계도로 2안을 쓰고 심사 호출이 더 나은 안을 고른다. 기존 사주 파일은 건드리지 않는다.
+// 원칙: AI는 정해진 목록에서 꿈 요소를 고르고, 결론(유형·사자성어·기운·상징 뜻·막힌 곳)은 코드가 기준서로 정한다.
+//       비용: 기본 2번 호출(요소 고르기 1 + 리포트 1). 코드 검사에 걸릴 때만 리포트 1번 더. 기존 사주 파일은 건드리지 않는다.
 import {VERSION,SYMBOLS,MODS,ACTIONS,EMOTIONS,ENDINGS,LEVELS,CATEGORIES,STUCK,DAYMASTERS,TYPES,COMFORT_CLOSING} from '../lib/dream-data.mjs';
 
 export const maxDuration = 90;
@@ -352,28 +352,22 @@ async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
   const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:9000, effort:'low', ms:62000};
-  const [A,B] = await Promise.all([callModel(opts), callModel({...opts, system: sys + '\n\n(이번 안은 해결책을 한 번 더 구체적으로, 사용자의 실제 표현을 더 많이 살려서 써.)'})]);
-  const drafts = [A,B].map((x,i)=>x.data?{k:i?'B':'A', r:x.data, usage:x.usage, chk:codeCheck(x.data, inp)}:null).filter(Boolean);
-  if (!drafts.length) return {error: A.error||B.error||'upstream'};
-  let judge = null;
-  if (drafts.length === 2) {
-    const j = await callModel({name:'dream_judge', system:JUDGE_SYSTEM, effort:'low', maxOut:3000, ms:22000,
-      user:`${bpText(bp, choice)}\n\n${userBlock(inp)}\n\n[A안]\n${JSON.stringify(drafts[0].r)}\n\n[B안]\n${JSON.stringify(drafts[1].r)}`, schema:JUDGE_SCHEMA});
-    if (j.data) judge = j.data;
+  const words = userWords(inp).length;
+  const need = Math.min(4, Math.max(1, Math.floor(words/3)));
+  const A = await callModel(opts);
+  if (!A.data) return {error:A.error||'upstream'};
+  const drafts = [{k:'A', r:A.data, usage:A.usage, chk:codeCheck(A.data, inp)}];
+  // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
+  if (drafts[0].chk.hard > 0 || drafts[0].chk.used < need) {
+    const B = await callModel({...opts, system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 사용자가 쓴 구체적인 말을 더 많이 그대로 가져오고, 부정적 표현과 단정을 빼고 다시 써.)`});
+    if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
-  const clamp = n => Math.max(1,Math.min(10,Number(n)||5));
-  for (const d of drafts) {
-    const s = judge ? judge[d.k==='A'?'a':'b'] : {mine:5,concrete:5,faithful:5,fresh:5,warm:5};
-    const js = clamp(s.mine)*3 + clamp(s.concrete)*3 + clamp(s.faithful)*3 + clamp(s.fresh) + clamp(s.warm);
-    d.total = js - d.chk.hard*8 - d.chk.cliche*3 + Math.min(d.chk.used,8);
-    d.judge = s;
-  }
+  for (const d of drafts) d.total = 100 - d.chk.hard*8 - d.chk.cliche*3 + Math.min(d.chk.used,8);
   drafts.sort((x,y)=>y.total-x.total);
   const best = drafts[0];
-  return {report: finalize(best.r, bp), pick:{chosen:best.k, totals:drafts.map(d=>({k:d.k,total:d.total,judge:d.judge,chk:d.chk})), note:judge?.note||''},
+  return {report: finalize(best.r, bp), pick:{chosen:best.k, totals:drafts.map(d=>({k:d.k,total:d.total,chk:d.chk})), note:''},
     usage: drafts.map(d=>d.usage)};
 }
-
 // ── 위로 편지 ──
 const COMFORT_SCHEMA = obj({letter: str});
 async function writeComfort(inp){
@@ -426,11 +420,11 @@ export default async function handler(req, res){
 
   if (b.step === 'extract') {
     const opts = {name:'dream_extract', system:EXTRACT_SYSTEM, user:userBlock(inp), schema:EXTRACT_SCHEMA, maxOut:4000, effort:'low', ms:30000};
-    const [a,c] = await Promise.all([callModel(opts), callModel(opts)]);
-    if (!a.data && !c.data) return res.status(a.error==='paused'?503:502).json({error:a.error||'upstream'});
+    const a = await callModel(opts);
     const ok = x => x && Array.isArray(x.scenes) && x.scenes.length;
-    const m = mergeExtract(ok(a.data)?a.data:null, ok(c.data)?c.data:null);
-    console.log(JSON.stringify({event:'dream_extract',version:VERSION,agreed:m.agreed,conflicts:Object.keys(m.conflicts),distress:m.choice.distress}));
+    if (!ok(a.data)) return res.status(a.error==='paused'?503:502).json({error:a.error||'upstream'});
+    const m = mergeExtract(a.data, null);
+    console.log(JSON.stringify({event:'dream_extract',version:VERSION,distress:m.choice.distress,usage:a.usage}));
     return res.status(200).json({version:VERSION, ...m});
   }
 
