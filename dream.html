@@ -127,10 +127,10 @@ canvas#share{width:100%;border-radius:16px;margin-top:10px;display:block}
   <section id="vForm">
     <div class="card">
       <h2><span class="step">1</span>어젯밤 꾼 꿈</h2>
-      <div class="sub">기억나는 만큼 순서대로 적어줘. 마지막 장면이랑 깼을 때 기분이 제일 중요해.</div>
-      <textarea id="dream" rows="6" maxlength="800" placeholder="예) 엄청 큰 하얀 뱀이 집 앞에 있었는데 나를 계속 쫓아왔어. 계단으로 도망치다가 깼는데 심장이 엄청 뛰었어."></textarea>
+      <div class="sub">한 장면만 기억나도 괜찮아. 기억나는 만큼만 적어줘.</div>
+      <textarea id="dream" rows="6" maxlength="800" placeholder="예) 뱀이 나왔는데 나를 쫓아왔던 것 같아. 나머지는 기억 안 나."></textarea>
       <div class="count"><span id="dreamN">0</span>/800</div>
-      <ul class="tips"><li>누가, 뭐가 나왔는지 (동물, 사람, 물건, 장소)</li><li>내가 뭘 했는지 (받았다, 쫓겼다, 날았다…)</li><li>어떻게 끝났는지, 깼을 때 어떤 기분이었는지</li></ul>
+      <ul class="tips"><li>뭐가 나왔는지 (동물, 사람, 물건, 장소)</li><li>기억나면 더 좋아: 내가 뭘 했는지, 깼을 때 기분</li></ul>
     </div>
 
     <div class="card">
@@ -170,26 +170,26 @@ canvas#share{width:100%;border-radius:16px;margin-top:10px;display:block}
   <!-- 2. 확인 -->
   <section id="vConfirm" class="hide">
     <div class="card">
-      <h2>네 꿈에서 이걸 찾았어</h2>
-      <div class="sub" id="agreeNote"></div>
+      <h2>네 꿈, 이렇게 읽었어</h2>
       <div id="scenes"></div>
+      <div class="preview" id="preview"></div>
+      <div class="sub" id="agreeNote" style="margin-top:10px;text-align:center"></div>
     </div>
-    <div class="card">
-      <h2>이 기준으로 풀 거야</h2>
-      <div class="sub">다르면 눌러서 고쳐줘. 같은 기준이면 누가 언제 봐도 같은 해몽이 나와.</div>
-      <div class="field"><div class="lab">주인공 상징 <small id="cf_symbol"></small></div><select id="fSymbol"></select><div class="chips" id="fOthers" style="margin-top:8px"></div></div>
-      <div class="field"><div class="lab">상징을 꾸미는 말 <small style="color:var(--muted)">(꿈에 나온 것만)</small></div><div class="chips" id="fMods"></div></div>
-      <div class="field"><div class="lab">마지막 장면에서 나는 <small id="cf_action"></small></div><div class="chips" id="fAction"></div></div>
+    <button class="btn" id="read">맞아, 해몽 보기</button>
+    <div class="err" id="readErr"></div>
+    <button class="btn ghost" id="toggleEdit">다르게 읽었으면 고치기</button>
+    <div class="card hide" id="editBox">
+      <h2>고칠 것만 눌러줘</h2>
+      <div class="sub">기억 안 나는 건 그냥 둬도 돼.</div>
+      <div class="field"><div class="lab">제일 기억에 남는 것 <small id="cf_symbol"></small></div><select id="fSymbol"></select><div class="chips" id="fOthers" style="margin-top:8px"></div></div>
+      <div class="field"><div class="lab">마지막에 나는 <small id="cf_action"></small></div><div class="chips" id="fAction"></div></div>
       <div class="field"><div class="lab">깼을 때 기분 <small id="cf_emotion"></small></div><div class="chips" id="fEmotion"></div></div>
       <div class="field"><div class="lab">꿈이 끝난 방식 <small id="cf_ending"></small></div><div class="chips" id="fEnding"></div></div>
       <div class="field"><div class="lab">지금 고민에서 풀 매듭 <small id="cf_stuck"></small></div><div class="chips" id="fStuck"></div></div>
-      <div class="preview" id="preview"></div>
+      <button class="btn" id="read2">이대로 해몽 보기</button>
     </div>
-    <button class="btn" id="read">이대로 해몽 보기</button>
-    <div class="err" id="readErr"></div>
     <button class="btn ghost" id="back1">처음으로</button>
   </section>
-
   <!-- 3. 결과 -->
   <section id="vResult" class="hide"></section>
 
@@ -294,23 +294,26 @@ function chips(el,list,key,multi){
 }
 function renderConfirm(){
   const conf=EX.conflicts||{};
-  $('agreeNote').textContent=EX.agreed?'네 꿈을 두 번 따로 읽었는데 둘 다 똑같이 봤어.':Object.keys(conf).length?'두 번 따로 읽었는데 분홍 테두리 칸은 다르게 보였어. 맞는 쪽으로 골라줘.':'';
   $('scenes').innerHTML=(EX.sceneSymbols||[]).map((s,i)=>`<div class="scene"><div class="no">${i+1}</div><div><div class="t">${esc(s.summary)}</div><div class="s">${s.symbols.map(id=>esc(N('symbols',id))).join(' · ')||'&nbsp;'}</div></div></div>`).join('');
   const groups={};META.symbols.forEach(s=>(groups[s.c]=groups[s.c]||[]).push(s));
   $('fSymbol').innerHTML=Object.entries(groups).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(s=>`<option value="${s.id}"${s.id===CHOICE.symbol?' selected':''}>${esc(s.n)}${(conf.symbol||[]).includes(s.id)?' (다르게 읽힘)':''}</option>`).join('')}</optgroup>`).join('');
-  $('fSymbol').onchange=()=>{CHOICE.symbol=$('fSymbol').value;renderOthers();renderPreview()};
+  $('fSymbol').onchange=()=>{CHOICE.symbol=$('fSymbol').value;CHOICE.mods=[];renderOthers();renderPreview()};
   renderOthers();
   ['symbol','action','emotion','ending','stuck'].forEach(k=>$('cf_'+k).textContent=conf[k]?'다르게 읽힘':'');
-  chips('fMods','mods','mods',true);chips('fAction','actions','action');chips('fEmotion','emotions','emotion');chips('fEnding','endings','ending');chips('fStuck','stuck','stuck');
+  chips('fAction','actions','action');chips('fEmotion','emotions','emotion');chips('fEnding','endings','ending');chips('fStuck','stuck','stuck');
+  // 꿈 유형이 바뀔 수 있는 칸(상징·마지막 행동)이 두 번 읽은 결과와 다를 때만 고치기 칸을 펼쳐 둔다
+  const big=conf.symbol||conf.action;
+  $('editBox').classList.toggle('hide',!big);
+  $('agreeNote').textContent=big?'두 번 읽었는데 분홍 테두리 칸이 다르게 보였어. 아래에서 맞는 쪽을 골라줘.':'기억이 흐릿해도 괜찮아. 적은 만큼만 보고 풀었어.';
   renderPreview();
-  $('read').onclick=read;$('back1').onclick=()=>show('vForm');
-}
-function renderOthers(){
+  $('read').onclick=read;$('read2').onclick=read;$('back1').onclick=()=>show('vForm');
+  $('toggleEdit').onclick=()=>{$('editBox').classList.toggle('hide');if(!$('editBox').classList.contains('hide'))$('editBox').scrollIntoView({behavior:'smooth'})};
+}function renderOthers(){
   const o=(CHOICE.others||[]).filter(id=>id!==CHOICE.symbol);
   $('fOthers').innerHTML=o.length?'<span style="font-size:12.5px;color:var(--muted);align-self:center">같이 나온 상징:</span>'+o.map(id=>`<span class="chip" style="cursor:default;padding:5px 11px;font-size:13px">${esc(N('symbols',id))}</span>`).join(''):'';
 }
 function typeOf(sym,act){const a=META.actions.find(x=>x.id===act),s=META.symbols.find(x=>x.id===sym);if(a.type)return a.type;if(s.c==='사람')return 'meet';return s.dir>=0?'get':'lose'}
-function renderPreview(){const t=META.types[typeOf(CHOICE.symbol,CHOICE.action)];$('preview').innerHTML=`이 기준이면 네 꿈은<br><b>${esc(t.n)} · ${esc(t.idiom)}</b>`}
+function renderPreview(){const t=META.types[typeOf(CHOICE.symbol,CHOICE.action)];$('preview').innerHTML=`<span style="font-size:13px">${esc(N('symbols',CHOICE.symbol))} · ${esc(N('actions',CHOICE.action).split('·')[0])} · ${esc(N('emotions',CHOICE.emotion).split('·')[0])}</span><br><b>${esc(t.n)} · ${esc(t.idiom)}</b>`}
 
 async function read(){
   $('readErr').textContent='';
