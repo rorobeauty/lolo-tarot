@@ -399,8 +399,8 @@ function NEW(b,r,H){const f=b.flow;const fl=x=>`<div class="fl"><b>${esc(x.label
     <div class="rx dx"><div class="h">한눈 진단</div><p>${P(r.diagnosis)}</p></div>
     ${r.issues.map((x,i)=>`<div class="rx"><div class="h">쟁점 ${i+1} · ${esc(x.title)}</div><p>${P(x.body)}</p></div>`).join('')}
     <div class="opts">${r.options.map(o=>`<div class="opt"><div class="on">${esc(o.name)}</div><div class="ok">이럴 때 맞아</div><p>${P(o.fit)}</p><div class="ok">감수할 것</div><p>${P(o.cost)}</p><div class="ok">검토하려면</div><p>${P(o.next)}</p></div>`).join('')}</div>
-    <div class="rx"><div class="h">지금 풀 매듭 · ${esc(b.stuck.n)}</div><p>${P(r.stuckText)}</p></div>
-    <div class="rx"><div class="h">꿈과 사주를 합쳐 보면</div><p>${P(r.hintText)}</p></div>
+    ${r.stuckText?`<div class="rx"><div class="h">지금 풀 매듭 · ${esc(b.stuck.n)}</div><p>${P(r.stuckText)}</p></div>`:''}
+    ${r.hintText?`<div class="rx"><div class="h">꿈과 사주를 합쳐 보면</div><p>${P(r.hintText)}</p></div>`:''}
   </div>
   <div class="paper">${H('로로 처방')}
     <div class="steps"><div><b>오늘</b><p>${P(r.today)}</p></div><div><b>이번 주</b><p>${P(r.week)}</p></div><div><b>한 달 안에</b><p>${P(r.month)}</p></div></div>
