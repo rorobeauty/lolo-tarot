@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>로로의 꿈보다 해몽</title>
+<meta name="description" content="어젯밤 꿈을 네 고민에 대입해서 풀어줄게. 같은 꿈은 언제나 같은 기준으로.">
+<meta property="og:title" content="로로의 꿈보다 해몽">
+<meta property="og:description" content="어젯밤 꿈, 네 고민에 대입해서 풀어줄게">
+<meta name="theme-color" content="#0F152A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F152A;--bg2:#141B36;--card:#1A2140;--line:#2E3A63;--ink:#EAE4D6;--muted:#9AA3C6;--gold:#C9A961;--gold-d:#A8853C;--paper:#FBF6EA;--p-ink:#2B2A26;--p-muted:#6F6A5E;--burg:#7C2D3E;--rose:#E7B8B0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;line-height:1.65;min-height:100vh;word-break:keep-all;overflow-wrap:anywhere}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:
+radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff7 50%,transparent 51%),radial-gradient(1.4px 1.4px at 64% 34%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 22% 62%,#fff5 50%,transparent 51%),radial-gradient(1.2px 1.2px at 88% 72%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 40% 88%,#fff5 50%,transparent 51%),radial-gradient(900px 500px at 50% -10%,#2A3566 0,transparent 70%);z-index:0}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px 80px}
+.serif{font-family:'Gowun Batang',serif}
+header.hero{text-align:center;padding:18px 0 8px}
+.moon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;box-shadow:inset -14px -6px 0 0 var(--gold);transform:rotate(-20deg);filter:drop-shadow(0 0 18px #c9a96155)}
+.hero h1{font-family:'Gowun Batang',serif;font-size:32px;letter-spacing:-.5px;color:var(--ink)}
+.hero h1 b{color:var(--gold)}
+.hero p{color:var(--muted);font-size:15px;margin-top:6px}
+.badge{display:inline-block;font-size:12px;color:var(--gold);border:1px solid #c9a96166;border-radius:99px;padding:3px 10px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:16px}
+.card h2{font-family:'Gowun Batang',serif;font-size:19px;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.step{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--bg);font-size:13px;font-weight:700;text-align:center;line-height:22px;margin-right:6px;vertical-align:2px}
+textarea,input[type=text],select{width:100%;background:#0E1430;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:16px;padding:12px 13px;outline:none;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--gold)}
+textarea::placeholder,input::placeholder{color:#6E779C}
+.count{text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
+.tips{font-size:13px;color:var(--muted);margin-top:8px;padding-left:2px}
+.tips li{list-style:none;margin-top:2px}
+.tips li::before{content:'· ';color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#0E1430;color:var(--ink);border-radius:99px;padding:8px 13px;font:inherit;font-size:14.5px;cursor:pointer;transition:.15s}
+.chip.on{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+.chip.conf{box-shadow:0 0 0 2px #e7b8b0aa}
+.q{margin-top:14px}
+.q label{display:block;font-size:14px;margin-bottom:6px;color:var(--ink)}
+.q label small{color:var(--muted)}
+.row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:linear-gradient(180deg,#D7BA74,var(--gold-d));color:#1A1408;font:inherit;font-size:17px;font-weight:700;padding:16px;margin-top:20px;cursor:pointer;box-shadow:0 8px 24px #c9a96133}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid #c9a96188;box-shadow:none;font-weight:600}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
+.err{color:#F2A6A0;font-size:14px;margin-top:10px;text-align:center}
+.hide{display:none!important}
+.loading{text-align:center;padding:60px 10px}
+.orb{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F5E3B5,#C9A961 45%,#5A4A2A 100%);animation:pulse 2.4s ease-in-out infinite;box-shadow:0 0 40px #c9a96166}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 70px #c9a96199}}
+.loading .msg{font-family:'Gowun Batang',serif;font-size:18px;min-height:30px}
+.loading .small{color:var(--muted);font-size:13px;margin-top:8px}
+.scene{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.scene:last-child{border-bottom:0}
+.scene .no{flex:0 0 22px;height:22px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-size:12px;text-align:center;line-height:20px;margin-top:2px}
+.scene .t{font-size:14.5px}
+.scene .s{font-size:12.5px;color:var(--gold)}
+.field{margin-top:16px}
+.field .lab{font-size:14px;font-weight:700;margin-bottom:8px}
+.field .lab small{font-weight:400;color:var(--rose);margin-left:6px}
+.preview{margin-top:18px;padding:14px;border-radius:14px;background:#0E1430;border:1px solid #c9a96155;text-align:center;font-size:14px;color:var(--muted)}
+.preview b{color:var(--gold);font-family:'Gowun Batang',serif;font-size:18px}
+/* 결과 */
+.rcover{text-align:center;padding:28px 18px 24px;background:linear-gradient(180deg,#1E2750,#151C3A);border:1px solid #c9a96155;border-radius:22px;margin-top:10px;position:relative;overflow:hidden}
+.rcover .k{font-size:13px;color:var(--gold);letter-spacing:2px}
+.rcover .tn{font-family:'Gowun Batang',serif;font-size:30px;margin-top:4px}
+.rcover .hj{font-family:'Gowun Batang',serif;font-size:44px;color:var(--gold);letter-spacing:6px;margin-top:10px;line-height:1.2}
+.rcover .id{font-size:15px;margin-top:4px}
+.rcover .im{font-size:13px;color:var(--muted)}
+.rcover .sm{font-family:'Gowun Batang',serif;font-size:18px;margin-top:16px;line-height:1.5}
+.lv{display:flex;justify-content:center;gap:5px;margin-top:14px}
+.lv i{width:22px;height:6px;border-radius:3px;background:#39456E}
+.lv i.on{background:var(--gold)}
+.lvn{font-size:12.5px;color:var(--muted);margin-top:6px}
+.paper{background:var(--paper);color:var(--p-ink);border-radius:18px;padding:22px 20px;margin-top:16px}
+.paper h3{font-family:'Gowun Batang',serif;font-size:20px;color:var(--burg);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.paper h3 .num{font-family:inherit;font-size:12px;background:var(--burg);color:#fff;border-radius:99px;padding:2px 8px}
+.paper p{font-size:15.5px;margin-top:8px}
+.paper .fixed{font-size:14px;color:var(--p-muted);background:#F2EAD6;border-radius:10px;padding:10px 12px;margin-top:10px}
+.paper .fixed b{color:var(--p-ink)}
+.paper .sym{border-left:3px solid var(--gold-d);padding:2px 0 2px 12px;margin-top:12px}
+.paper .sym b{font-size:15px}
+.paper .sym p{font-size:14.5px;margin-top:2px}
+.rx{background:#fff;border:1px solid #E8DDC4;border-radius:14px;padding:14px;margin-top:12px}
+.rx .h{font-size:13px;font-weight:700;color:var(--burg);margin-bottom:4px}
+.rx p{margin-top:0;font-size:15px}
+.steps{display:grid;gap:8px;margin-top:12px}
+.steps div{background:#fff;border:1px solid #E8DDC4;border-radius:12px;padding:12px 14px}
+.steps b{display:inline-block;font-size:12px;background:var(--gold-d);color:#fff;border-radius:99px;padding:1px 9px;margin-bottom:4px}
+.steps p{margin-top:2px;font-size:15px}
+.quote{background:var(--burg);color:#fff;border-radius:14px;padding:16px;margin-top:12px;font-family:'Gowun Batang',serif;font-size:17px;line-height:1.55;position:relative}
+.quote button{position:absolute;right:10px;bottom:10px;background:#ffffff22;color:#fff;border:0;border-radius:99px;font-size:12px;padding:4px 10px;cursor:pointer}
+.quote .t{padding-bottom:20px}
+.branch{display:grid;gap:8px;margin-top:12px}
+.branch div{border:1px dashed #C9B68C;border-radius:12px;padding:11px 13px;font-size:14.5px}
+.branch div b{color:var(--burg)}
+.letter{background:#FFFDF6;border:1px solid #E8DDC4;border-radius:14px;padding:18px;margin-top:10px;font-family:'Gowun Batang',serif;font-size:16px;line-height:1.75}
+.letter .from{text-align:right;color:var(--p-muted);font-size:14px;margin-top:10px}
+.comfort{background:#FFF4F1;border:1px solid #EFC9C1;border-radius:14px;padding:16px;margin-top:4px;font-size:15.5px}
+.basis{font-size:13px;color:var(--muted);line-height:1.7}
+.basis b{color:var(--ink);font-weight:600}
+canvas#share{width:100%;border-radius:16px;margin-top:10px;display:block}
+.rate{display:flex;gap:6px;margin-top:8px}
+.rate button{flex:1;border:1px solid var(--line);background:#0E1430;color:var(--ink);border-radius:10px;padding:9px 0;font:inherit;cursor:pointer}
+.rate button.on{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+.hist a{display:block;color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.hist a span{color:var(--gold);font-family:'Gowun Batang',serif}
+.foot{color:#6E779C;font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="moon"></div>
+    <h1>로로의 <b>꿈보다 해몽</b></h1>
+    <p>어젯밤 꿈, 요즘 네 고민에 대입해서 풀어줄게</p>
+    <span class="badge">같은 꿈은 언제나 같은 기준으로</span>
+  </header>
+
+  <!-- 1. 입력 -->
+  <section id="vForm">
+    <div class="card">
+      <h2><span class="step">1</span>어젯밤 꾼 꿈</h2>
+      <div class="sub">기억나는 만큼 순서대로 적어줘. 마지막 장면이랑 깼을 때 기분이 제일 중요해.</div>
+      <textarea id="dream" rows="6" maxlength="800" placeholder="예) 엄청 큰 하얀 뱀이 집 앞에 있었는데 나를 계속 쫓아왔어. 계단으로 도망치다가 깼는데 심장이 엄청 뛰었어."></textarea>
+      <div class="count"><span id="dreamN">0</span>/800</div>
+      <ul class="tips"><li>누가, 뭐가 나왔는지 (동물, 사람, 물건, 장소)</li><li>내가 뭘 했는지 (받았다, 쫓겼다, 날았다…)</li><li>어떻게 끝났는지, 깼을 때 어떤 기분이었는지</li></ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>요즘 제일 마음에 걸리는 고민</h2>
+      <div class="sub">고민을 자세히 쓸수록 해몽이 진짜 네 얘기가 돼.</div>
+      <div class="chips" id="cats"></div>
+      <div class="q"><textarea id="concern" rows="5" maxlength="600" placeholder="누구랑, 뭐 때문에, 언제부터인지 편하게 적어줘."></textarea>
+      <div class="count"><span id="concernN">0</span>/600</div></div>
+      <div id="qs"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span>생년월일 <small style="font-size:13px;color:var(--muted);font-family:inherit">(선택)</small></h2>
+      <div class="sub">넣으면 사주 일간으로 한 번 더 풀어줘. 양력 기준이고 저장하지 않아.</div>
+      <div class="row3"><select id="by"></select><select id="bm"></select><select id="bd"></select></div>
+    </div>
+
+    <button class="btn" id="go">해몽 시작하기</button>
+    <div class="err" id="formErr"></div>
+    <div class="note">적은 내용은 해몽에만 쓰고 서버에 저장하지 않아. 결과는 이 기기에만 남아.</div>
+
+    <div class="card hide" id="histCard"><h2>지난 해몽</h2><div class="hist" id="hist"></div></div>
+  </section>
+
+  <!-- 로딩 -->
+  <section id="vLoad" class="hide"><div class="loading"><div class="orb"></div><div class="msg serif" id="loadMsg"></div><div class="small" id="loadSmall"></div></div></section>
+
+  <!-- 위로 -->
+  <section id="vComfort" class="hide">
+    <div class="paper">
+      <h3>로로가 먼저 하고 싶은 말</h3>
+      <div class="letter"><div id="cLetter"></div><p style="margin-top:12px" id="cClose"></p><div class="from">로로가</div></div>
+    </div>
+    <button class="btn ghost" id="cGo">해몽도 같이 볼래</button>
+  </section>
+
+  <!-- 2. 확인 -->
+  <section id="vConfirm" class="hide">
+    <div class="card">
+      <h2>네 꿈에서 이걸 찾았어</h2>
+      <div class="sub" id="agreeNote"></div>
+      <div id="scenes"></div>
+    </div>
+    <div class="card">
+      <h2>이 기준으로 풀 거야</h2>
+      <div class="sub">다르면 눌러서 고쳐줘. 같은 기준이면 누가 언제 봐도 같은 해몽이 나와.</div>
+      <div class="field"><div class="lab">주인공 상징 <small id="cf_symbol"></small></div><select id="fSymbol"></select><div class="chips" id="fOthers" style="margin-top:8px"></div></div>
+      <div class="field"><div class="lab">상징을 꾸미는 말 <small style="color:var(--muted)">(꿈에 나온 것만)</small></div><div class="chips" id="fMods"></div></div>
+      <div class="field"><div class="lab">마지막 장면에서 나는 <small id="cf_action"></small></div><div class="chips" id="fAction"></div></div>
+      <div class="field"><div class="lab">깼을 때 기분 <small id="cf_emotion"></small></div><div class="chips" id="fEmotion"></div></div>
+      <div class="field"><div class="lab">꿈이 끝난 방식 <small id="cf_ending"></small></div><div class="chips" id="fEnding"></div></div>
+      <div class="field"><div class="lab">지금 고민에서 제일 막힌 곳 <small id="cf_stuck"></small></div><div class="chips" id="fStuck"></div></div>
+      <div class="preview" id="preview"></div>
+    </div>
+    <button class="btn" id="read">이대로 해몽 보기</button>
+    <div class="err" id="readErr"></div>
+    <button class="btn ghost" id="back1">처음으로</button>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section id="vResult" class="hide"></section>
+
+  <div class="foot">꿈보다 해몽은 재미와 마음 정리를 위한 해몽이에요. 미래를 예언하지 않고, 의학·법률·투자 판단을 대신하지 않아요.<br>해몽 기준서 <span id="ver"></span> · 로로</div>
+</div>
+
+<script>
+(function(){
+const API='/api/dream';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAILY=5;
+let META=null, INPUT=null, EX=null, CHOICE=null, CAT=null, ANS=['','',''];
+
+const show=v=>{['vForm','vLoad','vComfort','vConfirm','vResult'].forEach(x=>$(x).classList.toggle('hide',x!==v));window.scrollTo({top:0,behavior:'smooth'});};
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function usedToday(){try{const u=JSON.parse(localStorage.getItem('dream.used')||'{}');return u.d===today()?u.n:0}catch(e){return 0}}
+function addUse(){const n=usedToday()+1;localStorage.setItem('dream.used',JSON.stringify({d:today(),n}))}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+async function post(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const m={paused:'지금 해몽소가 잠깐 쉬는 중이야. 조금 뒤에 다시 와줘.',rate_limited:'지금 사람이 많아서 줄이 길어. 1분 뒤에 다시 눌러줘.',slow_down:'너무 빨리 눌렀어. 1분만 쉬었다가 다시 해줘.',bad_input:'꿈은 10자, 고민은 5자 이상 적어줘.',forbidden:'이 주소에서는 해몽을 볼 수 없어.'};throw new Error(m[j.error]||'해몽을 쓰다가 문제가 생겼어. 한 번만 다시 눌러줘.')}
+  return j;
+}
+
+// ── 입력 화면 ──
+async function init(){
+  try{const r=await fetch(API);if(!r.ok)throw 0;META=await r.json()}catch(e){$('formErr').textContent='해몽소 문을 여는 중에 문제가 생겼어. 새로고침 해줘.';return}
+  $('ver').textContent=META.version;
+  $('cats').innerHTML=META.categories.map(c=>`<button class="chip" data-c="${c.id}">${esc(c.n)}</button>`).join('');
+  $('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;CAT=b.dataset.c;[...$('cats').children].forEach(x=>x.classList.toggle('on',x===b));renderQs()};
+  const y=new Date().getFullYear();
+  $('by').innerHTML='<option value="">년</option>'+Array.from({length:y-1920+1},(_,i)=>y-i).map(v=>`<option${v===2000?' ':''} value="${v}">${v}년</option>`).join('');
+  $('bm').innerHTML='<option value="">월</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
+  const fillD=()=>{const yy=+$('by').value||2000,mm=+$('bm').value||1,n=new Date(yy,mm,0).getDate(),cur=$('bd').value;$('bd').innerHTML='<option value="">일</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');if(cur&&+cur<=n)$('bd').value=cur};
+  fillD();$('by').onchange=fillD;$('bm').onchange=fillD;
+  $('dream').oninput=()=>$('dreamN').textContent=$('dream').value.length;
+  $('concern').oninput=()=>$('concernN').textContent=$('concern').value.length;
+  $('go').onclick=start;
+  renderHist();
+}
+function renderQs(){
+  const c=META.categories.find(x=>x.id===CAT);
+  $('qs').innerHTML=c.q.map((q,i)=>`<div class="q"><label>${esc(q)} <small>(선택)</small></label><input type="text" maxlength="200" data-i="${i}" value="${esc(ANS[i]||'')}"></div>`).join('');
+  $('qs').oninput=e=>{if(e.target.dataset.i!=null)ANS[+e.target.dataset.i]=e.target.value};
+}
+function renderHist(){
+  const h=lsGet('dream.hist')||[];
+  if(!h.length){$('histCard').classList.add('hide');return}
+  $('histCard').classList.remove('hide');
+  $('hist').innerHTML=h.map((x,i)=>`<a href="#" data-i="${i}"><span>${esc(x.typeName)} · ${esc(x.idiom)}</span> ${esc(x.date)} · ${esc(x.dream.slice(0,24))}…</a>`).join('');
+  $('hist').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const x=h[+a.dataset.i];const saved=lsGet(x.key);if(saved){renderResult(saved);show('vResult')}};
+}
+
+let loadTimer=null;
+function loading(msgs,small){show('vLoad');let i=0;$('loadMsg').textContent=msgs[0];$('loadSmall').textContent=small||'';clearInterval(loadTimer);loadTimer=setInterval(()=>{i=(i+1)%msgs.length;$('loadMsg').textContent=msgs[i]},4200)}
+
+async function start(){
+  $('formErr').textContent='';
+  const dream=$('dream').value.trim(),concern=$('concern').value.trim();
+  if(dream.length<10)return $('formErr').textContent='꿈을 10자 이상 적어줘.';
+  if(!CAT)return $('formErr').textContent='고민 분야를 하나 골라줘.';
+  if(concern.length<5)return $('formErr').textContent='고민을 조금만 더 적어줘.';
+  let birth='';const by=$('by').value,bm=$('bm').value,bd=$('bd').value;
+  if(by||bm||bd){if(!(by&&bm&&bd))return $('formErr').textContent='생년월일은 년, 월, 일을 다 골라주거나 비워줘.';birth=`${by}-${String(bm).padStart(2,'0')}-${String(bd).padStart(2,'0')}`}
+  INPUT={dream,concern,cat:CAT,answers:ANS.map(a=>(a||'').trim()),birth};
+  const k='dream.ex.'+META.version+'.'+await sha(JSON.stringify(INPUT));
+  EX=lsGet(k);
+  if(!EX){
+    if(usedToday()>=DAILY)return $('formErr').textContent=`오늘 해몽은 ${DAILY}번까지야. 내일 다시 와줘. 지난 해몽은 아래에서 다시 볼 수 있어.`;
+    loading(['꿈 장면을 순서대로 나누는 중','상징을 해몽 기준서에서 찾는 중','같은 꿈을 한 번 더 따로 읽어보는 중'],'보통 10초 안팎 걸려');
+    try{EX=await post({step:'extract',...INPUT})}catch(e){show('vForm');$('formErr').textContent=e.message;return}
+    finally{clearInterval(loadTimer)}
+    lsSet(k,EX);
+  }
+  CHOICE={...EX.choice,mods:[...EX.choice.mods],others:[...EX.choice.others]};
+  if(EX.choice.distress==='crisis'){await comfort();return}
+  renderConfirm();show('vConfirm');
+}
+
+async function comfort(){
+  const k='dream.cf.'+await sha(JSON.stringify(INPUT));
+  let c=lsGet(k);
+  if(!c){loading(['네 글을 천천히 읽는 중'],'');try{c=await post({step:'comfort',...INPUT});lsSet(k,c)}catch(e){c={letter:'여기까지 적어줘서 고마워. 지금 마음이 많이 무거운 게 느껴져. 오늘은 해몽보다 네가 먼저야. 따뜻한 물 한 잔 마시고, 믿는 사람 한 명에게 "나 오늘 좀 힘들어" 한 줄만 보내봐.',closing:'오늘 밤이 너무 길게 느껴지면 혼자 버티지 말고 109에 전화해 봐. 지금 바로 네 얘기를 들어줄 사람이 있어.'}}finally{clearInterval(loadTimer)}}
+  $('cLetter').innerHTML=esc(c.letter).replace(/\n/g,'<br>');$('cClose').textContent=c.closing;
+  $('cGo').onclick=()=>{renderConfirm();show('vConfirm')};
+  show('vComfort');
+}
+
+// ── 확인 화면 ──
+const N=(list,id)=>(META[list].find(x=>x.id===id)||{}).n||id;
+function chips(el,list,key,multi){
+  const cur=CHOICE[key];const conf=(EX.conflicts||{})[key]||[];
+  $(el).innerHTML=META[list].map(x=>`<button class="chip${(multi?cur.includes(x.id):cur===x.id)?' on':''}${conf.includes(x.id)?' conf':''}" data-v="${x.id}">${esc(x.n)}</button>`).join('');
+  $(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+    if(multi){const s=new Set(CHOICE[key]);s.has(v)?s.delete(v):s.add(v);CHOICE[key]=[...s].slice(0,4)}else CHOICE[key]=v;
+    chips(el,list,key,multi);renderPreview()};
+}
+function renderConfirm(){
+  const conf=EX.conflicts||{};
+  $('agreeNote').textContent=EX.agreed?'네 꿈을 두 번 따로 읽었는데 둘 다 똑같이 봤어.':Object.keys(conf).length?'두 번 따로 읽었는데 분홍 테두리 칸은 다르게 보였어. 맞는 쪽으로 골라줘.':'';
+  $('scenes').innerHTML=(EX.sceneSymbols||[]).map((s,i)=>`<div class="scene"><div class="no">${i+1}</div><div><div class="t">${esc(s.summary)}</div><div class="s">${s.symbols.map(id=>esc(N('symbols',id))).join(' · ')||'&nbsp;'}</div></div></div>`).join('');
+  const groups={};META.symbols.forEach(s=>(groups[s.c]=groups[s.c]||[]).push(s));
+  $('fSymbol').innerHTML=Object.entries(groups).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(s=>`<option value="${s.id}"${s.id===CHOICE.symbol?' selected':''}>${esc(s.n)}${(conf.symbol||[]).includes(s.id)?' (다르게 읽힘)':''}</option>`).join('')}</optgroup>`).join('');
+  $('fSymbol').onchange=()=>{CHOICE.symbol=$('fSymbol').value;renderOthers();renderPreview()};
+  renderOthers();
+  ['symbol','action','emotion','ending','stuck'].forEach(k=>$('cf_'+k).textContent=conf[k]?'다르게 읽힘':'');
+  chips('fMods','mods','mods',true);chips('fAction','actions','action');chips('fEmotion','emotions','emotion');chips('fEnding','endings','ending');chips('fStuck','stuck','stuck');
+  renderPreview();
+  $('read').onclick=read;$('back1').onclick=()=>show('vForm');
+}
+function renderOthers(){
+  const o=(CHOICE.others||[]).filter(id=>id!==CHOICE.symbol);
+  $('fOthers').innerHTML=o.length?'<span style="font-size:12.5px;color:var(--muted);align-self:center">같이 나온 상징:</span>'+o.map(id=>`<span class="chip" style="cursor:default;padding:5px 11px;font-size:13px">${esc(N('symbols',id))}</span>`).join(''):'';
+}
+function typeOf(sym,act){const a=META.actions.find(x=>x.id===act),s=META.symbols.find(x=>x.id===sym);if(a.type)return a.type;if(s.c==='사람')return 'meet';return s.dir>=0?'get':'lose'}
+function renderPreview(){const t=META.types[typeOf(CHOICE.symbol,CHOICE.action)];$('preview').innerHTML=`이 기준이면 네 꿈은<br><b>${esc(t.n)} · ${esc(t.idiom)}</b>`}
+
+async function read(){
+  $('readErr').textContent='';
+  const choice={...CHOICE,mods:[...CHOICE.mods].sort()};
+  const key='dream.rp.'+META.version+'.'+await sha(JSON.stringify([INPUT,choice.symbol,choice.mods,choice.action,choice.emotion,choice.ending,choice.stuck]));
+  const saved=lsGet(key);
+  if(saved){renderResult(saved);show('vResult');return}
+  if(usedToday()>=DAILY)return $('readErr').textContent=`오늘 해몽은 ${DAILY}번까지야. 내일 다시 와줘.`;
+  loading(['꿈 유형과 사자성어를 정하는 중','네 고민에 꿈을 대입하는 중','해몽을 두 가지로 써보는 중','더 네 얘기 같은 쪽을 고르는 중','처방을 다듬는 중'],'꼼꼼하게 쓰느라 30초~1분 정도 걸려');
+  let r;try{r=await post({step:'read',...INPUT,choice})}catch(e){show('vConfirm');$('readErr').textContent=e.message;return}finally{clearInterval(loadTimer)}
+  addUse();
+  const data={...r,input:INPUT,key,date:today()};
+  lsSet(key,data);
+  const h=(lsGet('dream.hist')||[]).filter(x=>x.key!==key);h.unshift({key,typeName:r.blueprint.typeName,idiom:r.blueprint.idiom,date:today(),dream:INPUT.dream});lsSet('dream.hist',h.slice(0,8));
+  renderResult(data);show('vResult');
+}
+
+// ── 결과 ──
+function P(s){return esc(s).replace(/\n+/g,'<br>')}
+function renderResult(d){
+  const b=d.blueprint,r=d.report,inp=d.input;let n=0;const H=t=>`<h3><span class="num">${++n}</span>${t}</h3>`;
+  const lv=[1,2,3,4,5].map(i=>`<i class="${i<=b.level?'on':''}"></i>`).join('');
+  $('vResult').innerHTML=`
+  <div class="rcover"><div class="k">꿈보다 해몽</div><div class="tn">${esc(b.typeName)}</div><div class="hj">${esc(b.hanja)}</div><div class="id">${esc(b.idiom)}</div><div class="im">${esc(b.idiomMeaning)}</div><div class="sm">${esc(r.summary)}</div><div class="lv">${lv}</div><div class="lvn">전통 해몽 기운 · ${esc(b.levelName)}</div></div>
+  ${r.comfort?`<div class="paper"><h3>먼저, 네 마음부터</h3><div class="comfort">${P(r.comfort)}</div></div>`:''}
+  <div class="paper">${H('꿈 이야기')}<p>${P(r.dreamRead)}</p></div>
+  <div class="paper">${H('전통 해몽')}
+    <div class="sym"><b>${esc(b.symbol.n)}${b.symbol.mods.length?` <span style="font-weight:400;color:var(--p-muted)">(${esc(b.symbol.mods.join(', '))})</span>`:''}</b><p>${esc(b.symbol.t)}</p></div>
+    ${b.others.map(o=>`<div class="sym"><b>${esc(o.n)}</b><p>${esc(o.t)}</p></div>`).join('')}
+    <div class="fixed"><b>${esc(b.typeName)}</b> · ${esc(b.typeMeaning)}<br>${esc(b.levelDesc)}</div></div>
+  <div class="paper">${H('마음 해몽')}<div class="fixed">${esc(b.open)} ${esc(b.end)}</div><p>${P(r.mind)}</p></div>
+  ${b.dm&&r.saju?`<div class="paper">${H(`사주로 본 이 꿈 · ${esc(b.dm.id)}(${esc(b.dm.h)}) ${esc(b.dm.img)}`)}<div class="fixed">${esc(b.dm.nat)}. 강점은 ${esc(b.dm.str)}, 조심할 건 ${esc(b.dm.caution)}.</div><p>${P(r.saju)}</p></div>`:''}
+  <div class="paper">${H('로로 처방')}
+    <div class="rx"><div class="h">네 얘기 정리</div><p>${P(r.story)}</p></div>
+    <div class="rx"><div class="h">진짜 막힌 곳 · ${esc(b.stuck.n)}</div><p>${P(r.stuckText)}</p></div>
+    <div class="rx"><div class="h">이 꿈이 지금 너한테 하는 말</div><p>${P(r.hintText)}</p></div>
+    <div class="steps"><div><b>오늘</b><p>${P(r.today)}</p></div><div><b>이번 주</b><p>${P(r.week)}</p></div><div><b>한 달 안에</b><p>${P(r.month)}</p></div></div>
+    <div class="quote"><div class="t">${P(r.sentence)}</div><button id="cp">복사</button></div>
+    <div class="branch">${r.branches.map(x=>`<div><b>${esc(x.when)}</b><br>${esc(x.then)}</div>`).join('')}</div>
+    <div class="rx"><div class="h">이번 고민에서 하지 말 것</div><p>${P(r.avoidText)}</p></div>
+    <div class="fixed"><b>2주 해몽 숙제</b> · ${esc(b.twoWeeks)}</div></div>
+  <div class="paper">${H('로로의 편지')}<div class="letter">${esc(b.letter)}<p style="margin-top:10px">${P(r.closing)}</p><div class="from">로로가</div></div></div>
+  <div class="card"><h2>해몽 카드</h2><div class="sub">저장해서 친구한테 보내봐. 고민 내용은 카드에 안 들어가.</div><canvas id="share" width="1080" height="1350"></canvas><button class="btn" id="save">카드 저장하기</button></div>
+  <div class="card"><h2>이 해몽은 이렇게 풀었어</h2><div class="basis">주인공 상징 <b>${esc(b.symbol.n)}</b>${b.symbol.mods.length?` (${esc(b.symbol.mods.join(', '))})`:''} · 마지막 장면 <b>${esc(b.action)}</b> · 기분 <b>${esc(b.emotion)}</b> · 끝 <b>${esc(b.ending)}</b><br>→ 마지막 장면의 행동으로 <b>${esc(b.typeName)}</b>, 상징·꾸밈말·행동·기분·결말 점수 합으로 기운 <b>${b.level}/5</b><br>같은 조합이면 누가 언제 봐도 같은 유형과 같은 전통 해몽이 나와. 기준서 ${esc(b.version)}</div></div>
+  <div class="card"><h2>로로한테 한마디</h2><div class="sub">해몽 더 잘 만들려고 물어보는 거야. 점수만 보내고 내용은 안 보내.</div>
+    <div class="q"><label>내 얘기 같았어?</label><div class="rate" data-k="mine">${[1,2,3,4,5].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div></div>
+    <div class="q"><label>처방, 써먹을 만해?</label><div class="rate" data-k="useful">${[1,2,3,4,5].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div></div>
+    <div class="note" id="fbNote"></div></div>
+  <button class="btn ghost" id="again">다른 꿈 해몽하기</button>`;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(r.sentence);$('cp').textContent='복사됨'}catch(e){}};
+  $('again').onclick=()=>{renderHist();show('vForm')};
+  const fb={};document.querySelectorAll('.rate').forEach(g=>g.onclick=async e=>{const bt=e.target.closest('button');if(!bt)return;fb[g.dataset.k]=+bt.dataset.v;[...g.children].forEach(x=>x.classList.toggle('on',x===bt));
+    if(fb.mine&&fb.useful&&!fb.sent){fb.sent=1;try{await post({step:'fb',mine:fb.mine,useful:fb.useful,type:b.type,cat:inp.cat,dream:'..........',concern:'.....'})}catch(e){}$('fbNote').textContent='고마워. 로로가 꼭 볼게.'}});
+  drawCard(b,r);
+  $('save').onclick=()=>{$('share').toBlob(async blob=>{const f=new File([blob],'꿈보다해몽.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'꿈보다 해몽'});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='꿈보다해몽.png';a.click()},'image/png')};
+}
+async function drawCard(b,r){
+  try{await document.fonts.load('700 40px "Gowun Batang"');await document.fonts.load('400 40px "Gowun Batang"')}catch(e){}
+  const c=$('share'),x=c.getContext('2d'),W=1080,Hh=1350;
+  const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#232D5C');g.addColorStop(1,'#0F152A');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  let seed=b.hanja.charCodeAt(0);const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<90;i++){x.fillStyle=`rgba(255,248,230,${.2+rnd()*.6})`;x.beginPath();x.arc(rnd()*W,rnd()*Hh,rnd()*2.2+.4,0,7);x.fill()}
+  x.strokeStyle='rgba(201,169,97,.55)';x.lineWidth=3;x.strokeRect(50,50,W-100,Hh-100);
+  x.fillStyle='#C9A961';x.beginPath();x.arc(W/2,215,58,0,7);x.fill();x.fillStyle='#232D5C';x.beginPath();x.arc(W/2+26,200,52,0,7);x.fill();
+  x.textAlign='center';x.fillStyle='#C9A961';x.font='400 34px "Gowun Batang",serif';x.fillText('로로의 꿈보다 해몽',W/2,340);
+  x.fillStyle='#EAE4D6';x.font='700 76px "Gowun Batang",serif';x.fillText(b.typeName,W/2,470);
+  x.fillStyle='#C9A961';x.font='700 150px "Gowun Batang",serif';x.fillText(b.hanja.split('').join(' '),W/2,680);
+  x.fillStyle='#EAE4D6';x.font='700 54px "Gowun Batang",serif';x.fillText(b.idiom,W/2,775);
+  x.fillStyle='#9AA3C6';x.font='400 34px "Gowun Batang",serif';x.fillText(b.idiomMeaning,W/2,830);
+  x.fillStyle='#EAE4D6';x.font='400 42px "Gowun Batang",serif';
+  const words=String(r.summary).split(' ');let line='',y=960;const lines=[];
+  for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>W-220&&line){lines.push(line);line=w}else line=t}lines.push(line);
+  lines.slice(0,3).forEach((l,i)=>x.fillText(l,W/2,y+i*62));
+  for(let i=0;i<5;i++){x.fillStyle=i<b.level?'#C9A961':'#39456E';x.fillRect(W/2-140+i*58,1160,46,10)}
+  x.fillStyle='#9AA3C6';x.font='400 28px "Gowun Batang",serif';x.fillText('lolo-tarot.vercel.app/dream.html',W/2,1240);
+}
+init();
+})();
+</script>
+</body>
+</html>
