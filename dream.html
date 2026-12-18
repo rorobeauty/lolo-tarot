@@ -264,7 +264,7 @@ async function start(){
   EX=lsGet(k);
   if(!EX){
     if(usedToday()>=DAILY)return $('formErr').textContent=`오늘 해몽은 ${DAILY}번까지야. 내일 다시 와줘. 지난 해몽은 아래에서 다시 볼 수 있어.`;
-    loading(['꿈 장면을 순서대로 나누는 중','상징을 해몽 기준서에서 찾는 중','같은 꿈을 한 번 더 따로 읽어보는 중'],'보통 10초 안팎 걸려');
+    loading(['꿈 장면을 순서대로 나누는 중','상징을 해몽 기준서에서 찾는 중'],'보통 5초 안팎 걸려');
     try{EX=await post({step:'extract',...INPUT})}catch(e){show('vForm');$('formErr').textContent=e.message;return}
     finally{clearInterval(loadTimer)}
     lsSet(k,EX);
@@ -322,7 +322,7 @@ async function read(){
   const saved=lsGet(key);
   if(saved){renderResult(saved);show('vResult');return}
   if(usedToday()>=DAILY)return $('readErr').textContent=`오늘 해몽은 ${DAILY}번까지야. 내일 다시 와줘.`;
-  loading(['꿈 유형과 사자성어를 정하는 중','네 고민에 꿈을 대입하는 중','해몽을 두 가지로 써보는 중','더 네 얘기 같은 쪽을 고르는 중','처방을 다듬는 중'],'꼼꼼하게 쓰느라 30초~1분 정도 걸려');
+  loading(['꿈 유형과 사자성어를 정하는 중','네 고민에 꿈을 대입하는 중','오늘·이번 주·한 달 처방을 쓰는 중','처방을 다듬는 중'],'꼼꼼하게 쓰느라 10~30초 정도 걸려');
   let r;try{r=await post({step:'read',...INPUT,choice})}catch(e){show('vConfirm');$('readErr').textContent=e.message;return}finally{clearInterval(loadTimer)}
   addUse();
   const data={...r,input:INPUT,key,date:today()};
