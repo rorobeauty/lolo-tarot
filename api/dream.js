@@ -2,14 +2,23 @@
 // 화면: dream.html · 기준서: lib/dream-data.mjs (해석 기준의 유일한 원천)
 // 원칙: AI는 정해진 목록에서 꿈 요소를 고르고, 결론(유형·사자성어·기운·상징 뜻·막힌 곳)은 코드가 기준서로 정한다.
 //       비용: 기본 2번 호출(요소 고르기 1 + 리포트 1). 코드 검사에 걸릴 때만 리포트 1번 더. 기존 사주 파일은 건드리지 않는다.
+import crypto from 'node:crypto';
 import {VERSION,SYMBOLS,MODS,ACTIONS,EMOTIONS,ENDINGS,LEVELS,CATEGORIES,STUCK,DAYMASTERS,TYPES,COMFORT_CLOSING} from '../lib/dream-data.mjs';
 
 export const maxDuration = 90;
 
-// ── 보호막: 일시정지 · 출처 확인 · 속도 제한 ──
+// ── 보호막 ──────────────────────────────────────────────
+// 1) 일시정지 스위치  2) 출처 확인 + 전용 헤더  3) IP별 분·시간·하루 제한  4) 요청 크기 제한
+// 5) 작업 증명(PoW): 꿈 읽기 전에 브라우저가 계산 문제를 풀어야 함. 몰리면 난이도 자동 상승
+// 6) 서명 티켓: 리포트·위로 편지는 방금 꿈 읽기를 통과한 같은 입력에만 30분, 최대 3번
+// 7) 동시 처리 상한 + 인스턴스 시간당 모델 호출 상한 (넘으면 잠깐 쉬기)
+// 서버 메모리 기준이라 인스턴스마다 따로 센다. 전체 IP 제한은 Vercel 방화벽 규칙이 맡는다.
 const ALLOWED_HOST = process.env.LOLO_ALLOWED_HOST || 'lolo-tarot.vercel.app';
-const RATE_MAX = 8; // IP별 1분당 요청 수
-const _BUCKET = new Map();
+const LIM = {perMin:8, perHour:40, perDay:120, heavyPerHour:15, inflight:20, callsPerHour:1500, bodyMax:8000};
+const _HITS = new Map();   // ip -> 요청 시각 배열 (최근 24시간)
+const _HEAVY = new Map();  // ip -> 리포트·위로 요청 시각 (최근 1시간)
+const _USED = new Map();   // 쓴 문제·티켓 -> 만료 시각
+let _inflight = 0, _calls = [];
 function _ip(req){ return ((req.headers['x-forwarded-for']||'').split(',')[0].trim()) || '?'; }
 function _originOk(req){
   const o = String(req.headers.origin || req.headers.referer || '');
@@ -22,21 +31,77 @@ function _originOk(req){
   const self = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(Boolean).map(h => String(h).toLowerCase());
   return self.includes(host.toLowerCase());
 }
-function _allow(ip){
+function _sweep(now){
+  if (_HITS.size > 20000) for (const [k,v] of _HITS) if (!v.some(t=>now-t<86400000)) _HITS.delete(k);
+  if (_HEAVY.size > 20000) for (const [k,v] of _HEAVY) if (!v.some(t=>now-t<3600000)) _HEAVY.delete(k);
+  if (_USED.size > 50000) for (const [k,v] of _USED) if (v < now) _USED.delete(k);
+}
+function _rate(ip){
   const now = Date.now();
-  const arr = (_BUCKET.get(ip) || []).filter(t => now - t < 60000);
-  if (arr.length >= RATE_MAX) { _BUCKET.set(ip, arr); return false; }
-  arr.push(now); _BUCKET.set(ip, arr);
-  if (_BUCKET.size > 5000) { for (const [k, v] of _BUCKET) { if (!v.some(t => now - t < 60000)) _BUCKET.delete(k); } }
+  const arr = (_HITS.get(ip) || []).filter(t => now - t < 86400000);
+  const m = arr.filter(t=>now-t<60000).length, h = arr.filter(t=>now-t<3600000).length;
+  if (m >= LIM.perMin || h >= LIM.perHour || arr.length >= LIM.perDay) { _HITS.set(ip, arr); return false; }
+  arr.push(now); _HITS.set(ip, arr); _sweep(now);
   return true;
+}
+function _heavyOk(ip){
+  const now = Date.now();
+  const arr = (_HEAVY.get(ip) || []).filter(t => now - t < 3600000);
+  if (arr.length >= LIM.heavyPerHour) { _HEAVY.set(ip, arr); return false; }
+  arr.push(now); _HEAVY.set(ip, arr); return true;
+}
+function _budgetOk(){
+  const now = Date.now(); _calls = _calls.filter(t=>now-t<3600000);
+  return _inflight < LIM.inflight && _calls.length < LIM.callsPerHour;
 }
 function guard(req, res){
   if (process.env.LOLO_PAUSED === '1' || process.env.LOLO_PAUSED_DREAM === '1') { res.status(503).json({error:'paused'}); return false; }
-  if (!_originOk(req)) { res.status(403).json({error:'forbidden'}); return false; }
-  if (!_allow(_ip(req))) { res.status(429).json({error:'slow_down'}); return false; }
+  if (!_originOk(req) || req.headers['x-dream-client'] !== '1') { res.status(403).json({error:'forbidden'}); return false; }
+  if (!_rate(_ip(req))) { res.status(429).json({error:'slow_down'}); return false; }
   return true;
 }
 
+// 서명: 별도 비밀값 없이 서버 키에서 파생 (키 값은 밖으로 안 나감)
+const _secret = () => crypto.createHash('sha256').update('dream-guard:'+(process.env.LOLO_OPENAI_API_KEY||'dev')).digest();
+const _sign = p => crypto.createHmac('sha256', _secret()).update(p).digest('base64url').slice(0,24);
+const _safeEq = (a,b) => { const x=Buffer.from(String(a)), y=Buffer.from(String(b)); return x.length===y.length && crypto.timingSafeEqual(x,y); };
+function powBits(){
+  // 최근 1분 요청이 많으면 난이도를 올린다 (16비트 ≈ 폰 1초 안팎)
+  const now = Date.now(); let recent = 0;
+  for (const v of _HITS.values()) for (const t of v) if (now-t<60000) recent++;
+  return recent > 300 ? 20 : recent > 100 ? 18 : 16;
+}
+function newChallenge(){
+  const p = `${Date.now()}.${crypto.randomBytes(8).toString('hex')}.${powBits()}`;
+  return {c:`${p}.${_sign('pow:'+p)}`};
+}
+function checkPow(pow){
+  if (!pow || typeof pow.c !== 'string' || typeof pow.n !== 'string' || pow.n.length > 20) return false;
+  const parts = pow.c.split('.'); if (parts.length !== 4) return false;
+  const [ts, rnd, bits, sig] = parts, p = `${ts}.${rnd}.${bits}`;
+  if (!_safeEq(sig, _sign('pow:'+p))) return false;
+  const age = Date.now() - Number(ts); if (!(age >= 0 && age < 300000)) return false;
+  if (_USED.has('p:'+pow.c)) return false;
+  const h = crypto.createHash('sha256').update(pow.c+':'+pow.n).digest();
+  let z = 0; for (const byte of h) { if (byte === 0) { z += 8; continue; } z += Math.clz32(byte) - 24; break; }
+  if (z < Number(bits)) return false;
+  _USED.set('p:'+pow.c, Date.now()+300000);
+  return true;
+}
+const inputHash = inp => crypto.createHash('sha256').update(JSON.stringify([inp.dream,inp.concern,inp.cat,inp.answers,inp.birth])).digest('base64url').slice(0,22);
+function newTicket(inp){ const p = `${Date.now()}.${inputHash(inp)}`; return `${p}.${_sign('t:'+p)}`; }
+function checkTicket(t, inp){
+  if (typeof t !== 'string') return 'ticket';
+  const parts = t.split('.'); if (parts.length !== 3) return 'ticket';
+  const [ts, h, sig] = parts;
+  if (!_safeEq(sig, _sign('t:'+ts+'.'+h))) return 'ticket';
+  if (!(Date.now()-Number(ts) < 1800000)) return 'ticket_expired';
+  if (h !== inputHash(inp)) return 'ticket';
+  const k = 't:'+sig, used = (_USED.get(k+':n')||0);
+  if (used >= 3) return 'ticket_used';
+  _USED.set(k+':n', used+1); _USED.set(k, Date.now()+1800000);
+  return null;
+}
 // ── 기준서 색인 ──
 const SYM = Object.fromEntries(SYMBOLS.map((s,i)=>[s.id,{...s,i}]));
 const MOD = Object.fromEntries(MODS.map(m=>[m.id,m]));
@@ -142,6 +207,8 @@ const MODEL = 'gpt-6-luna';
 async function callModel({name, system, user, schema, maxOut, effort='low', ms=55000}){
   const key = process.env.LOLO_OPENAI_API_KEY?.trim();
   if (!key) return {error:'paused'};
+  if (!_budgetOk()) { console.warn(JSON.stringify({event:'dream_busy',inflight:_inflight,calls:_calls.length})); return {error:'busy'}; }
+  _inflight++; _calls.push(Date.now());
   const body = {model:MODEL, store:false, max_output_tokens:maxOut,
     input:[{role:'system',content:system},{role:'user',content:user}],
     text:{format:{type:'json_schema',name,strict:true,schema}}};
@@ -163,7 +230,7 @@ async function callModel({name, system, user, schema, maxOut, effort='low', ms=5
   } catch(e) {
     console.warn(JSON.stringify({event:'dream_model_error',name,err:e?.name}));
     return {error: e?.name==='TimeoutError'?'timeout':'upstream'};
-  }
+  } finally { _inflight--; }
 }
 
 // ── 1단계: 꿈 요소 고르기 ──
@@ -401,13 +468,20 @@ export default async function handler(req, res){
   res.setHeader('Cache-Control','private, no-store');
   if (req.method === 'GET') {
     if (process.env.LOLO_PAUSED === '1' || process.env.LOLO_PAUSED_DREAM === '1') return res.status(503).json({error:'paused'});
+    const q = new URL(req.url||'/', 'http://x').searchParams;
+    if (q.get('pow') === '1') {
+      if (!_originOk(req)) return res.status(403).json({error:'forbidden'});
+      return res.status(200).json(newChallenge());
+    }
     return res.status(200).json(meta());
   }
   if (req.method !== 'POST') return res.status(405).json({error:'method'});
   if (!guard(req,res)) return;
   let b = req.body;
-  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
-  if (!b || typeof b !== 'object') return res.status(400).json({error:'bad_input'});
+  if (typeof b === 'string') { if (b.length > LIM.bodyMax) return res.status(413).json({error:'too_big'}); try { b = JSON.parse(b); } catch { b = null; } }
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return res.status(400).json({error:'bad_input'});
+  if (JSON.stringify(b).length > LIM.bodyMax) return res.status(413).json({error:'too_big'});
+  if (b.website) return res.status(400).json({error:'bad_input'}); // 봇용 숨은 칸
 
   if (b.step === 'fb') {
     const s1 = Number(b.mine), s2 = Number(b.useful);
@@ -418,19 +492,27 @@ export default async function handler(req, res){
   const inp = validInput(b);
   if (!inp) return res.status(400).json({error:'bad_input'});
 
-  if (b.step === 'extract') {
+  if (b.step === 'extract' || b.step === 'renew') {
+    if (!checkPow(b.pow)) return res.status(428).json({error:'pow'});
+    if (b.step === 'renew') return res.status(200).json({ticket:newTicket(inp)}); // 모델 호출 없이 티켓만 새로
     const opts = {name:'dream_extract', system:EXTRACT_SYSTEM, user:userBlock(inp), schema:EXTRACT_SCHEMA, maxOut:4000, effort:'low', ms:30000};
     const a = await callModel(opts);
     const ok = x => x && Array.isArray(x.scenes) && x.scenes.length;
-    if (!ok(a.data)) return res.status(a.error==='paused'?503:502).json({error:a.error||'upstream'});
+    if (!ok(a.data)) return res.status(a.error==='paused'||a.error==='busy'?503:502).json({error:a.error||'upstream'});
     const m = mergeExtract(a.data, null);
     console.log(JSON.stringify({event:'dream_extract',version:VERSION,distress:m.choice.distress,usage:a.usage}));
-    return res.status(200).json({version:VERSION, ...m});
+    return res.status(200).json({version:VERSION, ...m, ticket:newTicket(inp)});
+  }
+
+  if (b.step === 'comfort' || b.step === 'read') {
+    const bad = checkTicket(b.ticket, inp);
+    if (bad) return res.status(401).json({error:bad});
+    if (!_heavyOk(_ip(req))) return res.status(429).json({error:'slow_down'});
   }
 
   if (b.step === 'comfort') {
     const r = await writeComfort(inp);
-    if (r.error) return res.status(502).json({error:r.error});
+    if (r.error) return res.status(r.error==='busy'?503:502).json({error:r.error});
     return res.status(200).json(r);
   }
 
@@ -439,7 +521,7 @@ export default async function handler(req, res){
     if (!choice) return res.status(400).json({error:'bad_choice'});
     const bp = blueprint({...choice, cat:inp.cat, birth:inp.birth});
     const r = await writeReport(inp, choice, bp);
-    if (r.error) return res.status(r.error==='paused'?503:502).json({error:r.error});
+    if (r.error) return res.status(r.error==='paused'||r.error==='busy'?503:502).json({error:r.error});
     if (choice.distress === 'none') r.report.comfort = '';
     if (!bp.dm) r.report.saju = '';
     console.log(JSON.stringify({event:'dream_read',version:VERSION,type:bp.type,level:bp.level,cat:inp.cat,pick:r.pick.chosen,totals:r.pick.totals.map(t=>t.total),used:r.pick.totals.map(t=>t.chk.used),usage:r.usage}));
