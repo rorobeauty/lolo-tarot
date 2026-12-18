@@ -338,6 +338,10 @@ export function cueGuard(choice, dream){
     for (const [id, re] of ACT_CUE) for (const m of t.matchAll(re)) if (!best || m.index > best.i) best = {id, i:m.index};
     if (best) choice.action = best.id;
   }
+  // 사람이 나와서 같이 지낸 꿈은 '만남'으로 고정. 그 사람에게 뭔가를 받은 단서가 있을 때만 '받음'.
+  if (SYM[choice.symbol] && SYM[choice.symbol].c === '사람' && choice.action === 'get'
+      && !/(받았|받고|받아|주셨|줬어|줬는데|주더라|주었|주웠|얻었|건네|선물)/.test(t)
+      && /(나와|나왔|나오|만났|만나|같이|함께|봤|보였)/.test(t)) choice.action = 'meet';
   if (choice.emotion === 'calm') { const e = EMO_CUE.find(([,re])=>re.test(t)); if (e) choice.emotion = e[0]; }
   if (/(깼|깨버렸|깨어났|깨고|깨서)/.test(t) && choice.ending === 'unresolved') choice.ending = 'woke';
   return choice;
@@ -396,7 +400,7 @@ const WRITE_RULES = `반드시 지킬 것
 3. 설계도 문장(전통 뜻, 결말 풀이, 꿈 힌트, 해결 원칙, 분야 힌트)은 화면에 따로 나오거나 내부 참고용이야. 옮겨 쓰거나 살짝 바꿔 쓰지 말고 그 다음 단계의 해석을 네 말로 써.
 4. 내부·입력 사정을 말하지 마: '꼬리질문', '답이 없어', '다른 상징이 없어서', '적혀 있지 않아', '나오지 않았거든', '막힌 곳은 ~야', '기운 단계', '설계', '분류', '유형상' 금지. 화면 위쪽의 꿈 유형 이름도 본문에서 반복하지 마.
 5. 사용자 말을 바꾸지 마(월급→실수령, 받음→먹음, 여러 이유→하나의 이유처럼 바꾸기 금지). 사용자가 쓰지 않은 사실(전공, 목표 직무 유무, 성적, 금액, 횟수, 상대 마음, 감정)을 지어내지 마. 정보가 애매하면 가장 그럴듯한 가정 하나를 한 번 밝히고('500만 원을 새로 모으는 거라면') 그 가정으로 끝까지 판단해. 조건을 여러 개 늘어놓지 마. 리포트는 사용자에게 되묻는 질문을 하지 않아.
-6. [오늘 날짜]를 기준으로 남은 기간을 계산해서(사용자가 '올해 안에'라고 하면 올해 남은 날수로 바꿔서) 결정 마감과 목표 시점에 연결해. 비현실적인 기한이면 먼저 짚고 현실적인 시점을 숫자로 제안해. 같은 날짜 사실('올해 12일 남음')은 리포트 전체에서 한 번만 써.
+6. 계산과 시기 판단은 네가 끝까지 해서 결론 숫자와 판단을 말해('역산해 봐', '계산해 봐'처럼 사용자에게 넘기지 마). 사용자가 준 숫자는 한 번 이상 직접 계산에 써. 판단에 결정적인데 입력에 없는 정보는 지어내지 말고 '이것부터 확인' 한 가지로만 짚어. [오늘 날짜]를 기준으로 남은 기간을 계산해서(사용자가 '올해 안에'라고 하면 올해 남은 날수로 바꿔서) 결정 마감과 목표 시점에 연결해. 비현실적인 기한이면 먼저 짚고 현실적인 시점을 숫자로 제안해. 같은 날짜 사실('올해 12일 남음')은 리포트 전체에서 한 번만 써.
 7. 사용자가 숫자(금액, 기간, 연차, 거리)를 줬으면 그 숫자로 계산해서 판단에 써. 단순 뺄셈에서 멈추지 말고 '그래서 어떻게 하면 몇 개월에 된다'까지 역산해. 사용자가 안 준 숫자는 '예를 들어'로 표시한 경우만 써.
 
 [전문성]
@@ -415,6 +419,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+21. 같은 핵심 구절(예: 왕복 3시간, 1:1 면담)은 리포트 전체에서 3번까지만. 해몽 근거 상자 문장을 본문에 다시 쓰지 말고, 꿈 장면 하나를 고민 속 사실 하나에 정확히 대응시켜(예: 말없이 웃음 ↔ 이별 이유였던 연락 부족). 칸끼리 모순 금지: 하지 말라고 한 행동을 다른 칸에서 시키지 마.
 20. 오해를 부르는 말 금지: 가족 사이에 '동거', 관계에 '마무리·정리'(관계를 끝낸다는 뜻으로 읽힘), 몸 상태를 단정하는 말('몸이 망가졌다는 신호'). 몸이 힘들다는 말에는 계속되면 쉬거나 도움받을 경로를 한 줄로만. 학교·회사마다 다른 일정은 '대체로 ~에 끝나'처럼 일반화하지 말고 확인할 곳을 알려줘. 흔히 쓰는 경험칙 수치는 '흔히 쓰는 기준'이라고 한 번만 밝혀.
 19. 해석은 중립이거나 긍정. '흉몽', '불길', '나쁜 징조', '액운', '불운', '경고', '조심해야', '좋지 않은 꿈' 금지.
 
@@ -462,8 +467,8 @@ export function sajuFocus(f, cat){
   const now = collect([[f.day.branchGod,'일지'],[f.year.stemGod,f.year.label+' 세운 천간'],[f.year.branchGod,f.year.label+' 세운 지지'],[f.month.stemGod,'이번 달 천간'],[f.month.branchGod,'이번 달 지지']]);
   const nxt = collect([[f.day.branchGod,'일지'],[f.next.stemGod,f.next.label+' 세운 천간'],[f.next.branchGod,f.next.label+' 세운 지지']]);
   const focus = w => (FOCUS[cat]||[]).map(g => `${g}(${GROUP_MEAN[g]}): ${w[g]?w[g].join(', '):'없음'}`).join(' / ');
-  const rels = w => { const r = RELS.filter(([pair]) => pair.every(g => w[g]) && pair.some(g => w[g].some(x=>!x.startsWith('일지'))) && pair.some(g => (FOCUS[cat]||[]).includes(g))).slice(0,3).map(([pair, t]) => `${t} [${pair.map(g=>w[g].join('·')).join(' + ')}]`); return r.length ? r.join(' / ') : '뚜렷한 관계 없음'; };
-  return `[지금, ${f.year.label} 세운과 이번 달] 핵심 십성 → ${focus(now)}\n  같은 시기 안에서 계산된 관계 → ${rels(now)}\n[다음 해, ${f.next.label} 세운] 핵심 십성 → ${focus(nxt)}\n  같은 시기 안에서 계산된 관계 → ${rels(nxt)}\n(관계는 같은 시기 안의 기둥끼리만 성립해. 지금 기둥과 다음 해 기둥을 섞어 관계를 만들지 마. 위 목록에 있는 관계명만 써. 관계끼리 엇갈리면(예: 재극인이 인성을 눌러 인성극식상이 약해짐) 함께 따져서 한 방향으로 정리해.)`;
+  const rels = w => { const r = RELS.filter(([pair]) => pair.every(g => w[g]) && pair.some(g => w[g].some(x=>!x.startsWith('일지'))) && pair.some(g => (FOCUS[cat]||[]).includes(g)) && (!['love','breakup'].includes(cat) || pair.includes('관성'))).map(x => [x, x[0].reduce((a,g)=>a+((FOCUS[cat]||[]).indexOf(g)<0?5:(FOCUS[cat]||[]).indexOf(g)),0)]).sort((a,b)=>a[1]-b[1]).slice(0,1).map(([x])=>x).map(([pair, t]) => `${t} [${pair.map(g=>w[g].join('·')).join(' + ')}]`); return r.length ? r.join(' / ') : '뚜렷한 관계 없음'; };
+  return `[지금, ${f.year.label} 세운과 이번 달] 핵심 십성 → ${focus(now)}\n  같은 시기 안에서 계산된 관계 → ${rels(now)}\n[다음 해, ${f.next.label} 세운] 핵심 십성 → ${focus(nxt)}\n  같은 시기 안에서 계산된 관계 → ${rels(nxt)}\n(관계는 같은 시기 안의 기둥끼리만 성립해. 지금 기둥과 다음 해 기둥을 섞어 관계를 만들지 마. 관계명은 시기마다 위에 계산된 1개만 써(다른 관계명 추가 금지). 그 관계가 어느 기둥과 어느 기둥 사이인지 밝히고, 고민 속 어느 선택지에 힘을 싣는지로 끝내.)`;
 }
 function todayText(){
   const k = new Date(Date.now() + 9*3600000), y = k.getUTCFullYear(), m = k.getUTCMonth()+1, d = k.getUTCDate();
@@ -516,7 +521,7 @@ const JUDGE_SYSTEM = `너는 꿈 해몽 리포트 심사위원이야. 같은 설
 note에는 두 안의 가장 큰 차이를 한 문장으로.`;
 
 const HARD = /(반드시|무조건|100\s*%|틀림없이|죽게\s*될|죽을\s*거|사고가\s*날|병에\s*걸릴|임신하게\s*될|임신할\s*거|당첨될\s*거|로또\s*번호)/;
-const CLICHE = /(적혀\s*있지\s*않|나오지\s*않았|단정할\s*수\s*없|보장하지\s*않|자신을\s*믿어|스스로를\s*믿어|긍정적으로\s*생각|시간이\s*해결|다\s*잘\s*될\s*거|응원할게|힘내|화이팅|파이팅|자연스러운\s*고민|충분히\s*그럴\s*수|부족해서가\s*아니라|잘하고\s*있어|힘들었겠|마음이\s*복잡|움직이고\s*있다는\s*뜻|메모장에|생각을\s*정리해|산출|타당|성립|관건|실익|시나리오|합리적|예컨대|편이\s*낫|구조야|다른\s*상징이\s*없|기운\s*단계|설계된|[가-힣](?:한다|이다|있다|없다|된다|만든다|낫다|크다|가깝다)\.)/g;
+const CLICHE = /(적혀\s*있지\s*않|나오지\s*않았|단정할\s*수\s*없|보장하지\s*않|자신을\s*믿어|스스로를\s*믿어|긍정적으로\s*생각|시간이\s*해결|다\s*잘\s*될\s*거|응원할게|힘내|화이팅|파이팅|자연스러운\s*고민|충분히\s*그럴\s*수|부족해서가\s*아니라|잘하고\s*있어|힘들었겠|마음이\s*복잡|움직이고\s*있다는\s*뜻|메모장에|생각을\s*정리해|산출|타당|성립|관건|실익|시나리오|합리적|예컨대|편이\s*낫|구조야|다른\s*상징이\s*없|기운\s*단계|설계된|역산해|계산해\s*봐|계산해봐|계산해\s*두|따져\s*계산|;|[가-힣](?:한다|이다|있다|없다|된다|만든다|낫다|크다|가깝다)\.)/g;
 const PARTICLE = /(이랑|에서|으로|한테|에게|께서|이라|라고|하고|까지|부터|보다|처럼|은|는|이|가|을|를|에|랑|도|만|의|로|와|과|요)$/;
 function userWords(inp){
   const text = [inp.concern, ...inp.answers].join(' ');
@@ -589,7 +594,7 @@ async function reviewReport(inp, choice, bp, draft, msLeft){
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'medium', ms:60000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const t0 = Date.now();
