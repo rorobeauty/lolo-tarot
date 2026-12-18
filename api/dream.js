@@ -214,7 +214,7 @@ export function blueprint(c){
     others,
     action: ACT[c.action].n, emotion: EMO[c.emotion].n, ending: END[c.ending].n,
     open: T.open[c.emotion], end: T.end[c.ending],
-    hint: T.hint, catHint: T.cat[c.cat], catName: CAT[c.cat].n,
+    hint: T.hint, catHint: T.cat[c.cat], catName: CAT[c.cat].n, cat: c.cat,
     twoWeeks: T.twoWeeks, avoid: T.avoid, letter: T.letter,
     stuck: {id:stuck.id, n:stuck.n, d:stuck.d, fix:stuck.fix},
     dm: dm ? {id:dm.id, h:dm.h, img:dm.img, nat:dm.nat, str:dm.str, caution:dm.caution} : null,
@@ -315,6 +315,34 @@ const EXTRACT_SYSTEM = `너는 꿈 해몽 서비스의 '요소 기록원'이야.
 8. distress: 꿈 줄거리 말고 현실의 본인이 죽고 싶다, 사라지고 싶다, 스스로 해치고 싶다는 마음을 드러내면 crisis. 많이 지쳤다, 우울하다, 외롭다, 버티기 힘들다 같은 표현이면 low. 그 밖에는 none.
 9. short: 고민을 15자 이내 명사형으로 요약 (예: '이직 고민 3개월째').`;
 
+// 코드 보정: AI가 가장 흐린 값(그냥 봄/덤덤함)을 골랐는데 꽈 글에 분명한 단서가 있으면 글의 단서를 따른다.
+// 같은 꽈 글이면 언제나 같은 결론이 나오게 하는 장치. 여러 단서가 있으면 글에서 가장 나중에 나온 것(=마지막 장면)을 고른다.
+const ACT_CUE = [
+  ['chased', /(쫓아오|쫓아왔|쫓겨|쫓기|도망쳐|도망쳤|도망가|도망갔|숨었|숨어)/g],
+  ['lost', /(못\s*풀|못\s*찾|헤매|헤맸|길을\s*잃|늦었|늦어서|지각|갇혀|갇혔|못\s*나가|못\s*타|놓쳤|놓쳤어)/g],
+  ['fall', /(떨어졌|떨어지|추락|무너졌|무너지|가라앉)/g],
+  ['rise', /(날아|날았|날고|하늘을\s*날|올라갔|올라가)/g],
+  ['lose', /(잃어버|잃었|빠졌|빠져|도둑맞|뺺겼|뺺기)/g],
+  ['confront', /(싸워서\s*이|이겼|잡았|물리쳤|구해\s*줬|구했)/g],
+  ['get', /(받았|주셨|줬어|주더라|주었|주더라고|주는\s*거야|얻었|주웠|먹었|들어왔|들어오)/g]
+];
+const EMO_CUE = [
+  ['scared', /(무서|무섭|식은땀|겁나|겁이|들러|소름|까무러|불안)/],
+  ['sad', /(슬폐|슬퍼|슬들|울었|울면서|눈물|서러|서운|허무)/],
+  ['good', /(좋았|행복|기뻐|신났|신나|설렘|따뜻했|편안했|반가웠|반가워)/]
+];
+export function cueGuard(choice, dream){
+  const t = String(dream||'');
+  if (choice.action === 'watch') {
+    let best = null;
+    for (const [id, re] of ACT_CUE) for (const m of t.matchAll(re)) if (!best || m.index > best.i) best = {id, i:m.index};
+    if (best) choice.action = best.id;
+  }
+  if (choice.emotion === 'calm') { const e = EMO_CUE.find(([,re])=>re.test(t)); if (e) choice.emotion = e[0]; }
+  if (/(깼|깨버렸|깨어났|깨고|깨서)/.test(t) && choice.ending === 'unresolved') choice.ending = 'woke';
+  return choice;
+}
+
 function mergeExtract(a, b){
   // 두 번 읽은 결과를 비교. 다르면 기준서의 고정 순서로 하나를 기본값으로 두고, 사용자에게 다르게 읽힌 칸을 알린다.
   const runs = [a,b].filter(Boolean);
@@ -364,36 +392,66 @@ const WRITE_SCHEMA = obj({
 });
 const VOICE = `너는 '로로'야. 꿈 해몽과 명리학을 오래 공부했고, 2030 여성의 진로·일·연애·돈·관계 고민을 수천 건 상담해 온 사람이야. 말은 반말이지만 내용은 전문 상담가처럼 쓴다. 위로보다 분석과 판단이 먼저고, 모든 해석에는 근거가 붙는다. 듣기 좋은 말 대신 그 분야를 아는 사람만 해줄 수 있는 정보와 기준을 준다. 이모지, ㅋㅋ, 영어 남발 금지.`;
 const WRITE_RULES = `반드시 지킬 것
-1. [해석 설계도]의 결론(꿈 유형, 사자성어, 기운 단계, 상징의 전통 뜻, 결말 풀이, 막힌 곳, 사주 계산값)을 바꾸거나 반대로 말하지 마. 설계도에 없는 상징 뜻, 간지, 십성, 신살을 새로 지어내지 마. 같은 꿈이면 누가 읽어도 같은 결론이어야 해.
-2. 해석 문단은 '근거 → 해석 → 네 상황 적용' 순서로 써. 근거는 설계도의 전통 해몽 뜻, 꿈 속 구체적 장면, 사주 계산값, 사용자가 쓴 사실 중 무엇인지 문장 안에서 드러나게 해. ("해몽에서 시험은 ~로 봐. 그런데 네 꿈은 ~했지. 그래서 ~")
-3. 고민 분야 전문가가 실제로 따지는 현실 기준을 최소 3개 넣어. 예) 대학원: 전공 분야에서 석사가 채용·연봉에 실제로 반영되는지, 연구실 인건비와 등록금 지원, 지도교수 연구실의 평균 졸업 기간과 졸업생 취업처, 학부연구생으로 먼저 겪어보기, 산학 장학이나 채용 연계 과정. 이직: 연봉 외 총보상, 경력 연차의 시장 가치, 퇴사 전 오퍼 확보. 연애: 연락 빈도보다 약속 제안 여부, 관계 정의 대화. 돈: 고정비와 변동비 분리, 자동이체 선저축. 이건 예시일 뿐이고 실제 고민에 맞는 기준을 골라. 통계 수치나 출처를 지어내지 말고 '분야마다 다르니 ~로 확인해'처럼 확인 방법을 줘.
-4. 판단을 피하지 마. 사용자가 둘 중에 고민하면 '이런 조건이면 A, 이런 조건이면 B'로 기준을 나눠서 분명히 말하고, 꿈과 사주가 지금 어느 쪽 흐름을 받쳐 주는지도 근거와 함께 말해. 다만 '그만둬', '가', '헤어져' 같은 대신 결정하는 명령은 하지 마.
-5. 사용자가 쓴 구체적인 말(사람, 기간, 장소, 상황)을 정확히 가져와 쓰되, 사용자 말을 그대로 다시 읊는 요약은 하지 마. 그 말을 분석의 재료로 써.
-6. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '작은 확인', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'. 감정 언급은 분석에 필요한 한 문장까지만.
-7. 뻔한 행동 금지: '메모장에 적어봐', '생각을 정리해봐', '기준을 세워봐', '스스로에게 물어봐'처럼 누구에게나 할 수 있는 말은 실패야. 누구에게, 무엇을, 어떤 질문으로, 언제까지가 보이게 써.
-8. 예언 금지: '반드시', '무조건', '100%', '틀림없이' 같은 단정, 합격·당첨·죽음·병·사고·임신 예측, 의학·법률·투자 판단을 하지 마.
-9. 해석은 중립이거나 긍정적인 방향이야. '흉몽', '불길하다', '나쁜 징조', '액운', '불운', '경고', '조심해야 한다', '좋지 않은 꿈'은 쓰지 마. 무서운 꿈도 그 장면이 가리키는 과제와 힘으로 풀어. 근거 없는 장밋빛 예언은 하지 마.
-10. 사용자가 쓰지 않은 사실(전공, 성적, 집안 형편, 상대 마음)을 지어내지 마. 모르면 '만약 ~라면'으로 나눠.
-11. '설계도', '기준서', '고정', '규칙' 같은 내부 용어는 절대 쓰지 마. 사주 용어(일주, 세운, 월운, 겁재 같은 십성)는 써도 되지만 처음 나올 때 괄호나 쉬운 말로 뜻을 붙여.
-13. '기운 단계', '2/5', 점수, 유형 이름 나열처럼 화면 위쪽에 이미 나온 분류값을 본문에서 읊지 마.
-12. 설계도에 (고정)이라고 표시된 문장은 화면에 따로 나가. 베껴서 반복하지 말고 그 다음 단계의 분석을 써.
+[근거와 정확성]
+1. [해석 설계도]의 결론(꿈 유형, 사자성어, 기운, 상징의 전통 뜻, 결말 풀이, 사주 계산값)을 바꾸지 마. 설계도에 없는 상징 뜻, 간지, 십성, 신살을 지어내지 마.
+2. 꿈 글을 정확히 읽어. 누가 무엇을 했는지 주어를 바꾸지 말고(전 남친만 웃었으면 '둘이 웃었다'고 쓰지 마), 꿈 글에 없는 장면·대사·감정을 사실처럼 쓰지 마. 꿈 글의 고유한 디테일(크기, 장소, 물건, 몸의 반응)은 빠뜨리지 말고 해석에 써.
+3. 설계도 문장(전통 뜻, 결말 풀이, 꿈 힌트, 해결 원칙, 분야 힌트)은 화면에 따로 나오거나 내부 참고용이야. 그 문장을 옮겨 쓰거나 살짝 바꿔 쓰지 말고, 그 다음 단계의 해석을 네 말로 써. 결말 풀이가 이 꿈과 딱 맞지 않는 부분이 있으면 그 부분은 언급하지 마.
+4. 내부 정보를 읊지 마: '다른 상징이 없어서', '막힌 곳은 ~야', '기운 단계', '2/5', '설계', '분류', '유형상' 같은 말은 금지. 화면 위쪽의 꿈 유형 이름도 본문에서 반복하지 마.
+5. 사용자가 쓰지 않은 사실(전공, 성적, 금액, 횟수, 상대 마음, 감정)을 지어내지 마. 모르면 '만약 ~라면'으로 나눠.
+6. [오늘 날짜]를 기준으로 써. '올해 안에', '이번 학기', 마감 같은 시간 표현은 남은 기간으로 다시 계산하고, 비현실적이면 먼저 짚고 현실적인 목표 시점을 제안해. 연말이면 사주도 끝나 가는 해보다 다음 해 세운에 무게를 둬.
+7. 사용자가 숫자(금액, 기간, 연차, 거리)를 줬으면 그 숫자로 간단한 계산을 최소 1번 해서 판단에 써. 예) 월급 260만 원에 카드값 200만 원이면 남는 돈은 최대 60만 원. 사용자가 안 준 숫자는 만들지 마.
+
+[전문성]
+8. 해석 문단은 '근거 → 해석 → 네 상황'으로 써. 근거가 해몽인지, 사주 계산값인지, 사용자가 쓴 사실인지 문장 안에서 드러나게.
+9. [분야 체크리스트]에서 이 고민에 맞는 항목을 골라 그 분야 전문가처럼 구체적으로 다뤄. 체크리스트에 없어도 그 분야 전문가라면 반드시 짚을 핵심이 있으면 넣어. 통계 수치나 출처는 지어내지 말고 확인 방법을 줘.
+10. 사주는 [십성이 가리키는 대상]을 이용해 고민 속 사람·일·돈과 직접 짝지어. 일지 십성은 꼭 쓰고, 세운·월운 중 이 고민에 직결되는 1~2개에 집중해. 운을 성격 변화로 단정하거나('성격이 강해져') 논리 비약을 하지 마. 생일 날짜만 봤다는 한계는 한 번만 짧게.
+11. 판단을 피하지 마. '이런 조건이면 A, 이런 조건이면 B'로 나누고 꿈과 사주가 어느 쪽 흐름을 받쳐 주는지 말해. 대신 결정하는 명령('그만둬', '헤어져')은 하지 마.
+12. options의 두 선택지는 서로 겹치지 않는 실제로 다른 길이어야 해(둘 다 '남기'의 변형이면 실패). 고민에 흔히 빠지는 제3의 길(예: 이직이냐 버티기냐면 사내 이동이나 업무 범위 조정)이 더 중요하면 그걸 선택지로 써도 돼.
+
+[역할 나누기와 반복 금지]
+13. 칸마다 역할이 달라. dreamRead=꿈 해석만(행동 지시 금지). saju=명리 해석만(행동 지시 금지). diagnosis=결론. issues=따질 기준과 확인할 정보. options=길별 조건·비용·첫 확인 질문. stuckText=왜 멈췄는지의 구조. hintText=꿈과 사주를 합친 판단. today/week/month=시간이 붙은 행동은 여기에만.
+14. 같은 행동이나 같은 확인 항목은 리포트 전체에서 한 번만 써. 사용자의 같은 사실(예: '왕복 3시간')은 3번까지만 언급해.
+15. today는 오늘 끝낼 수 있는 일, week는 7일 안, month는 30일 안. 각 칸에 다른 기간 표현('이번 주 안에', '2주 안에')을 섞지 마. 셋은 서로 다른 행동이고 순서대로 이어져야 해.
+
+[문체]
+16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). '~다.', '~이다.', '~한다.'로 끝나는 문장(해라체) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다.
+17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'. 감정 언급은 분석에 필요한 한 문장까지만.
+18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+19. 해석은 중립이거나 긍정. '흉몽', '불길', '나쁜 징조', '액운', '불운', '경고', '조심해야', '좋지 않은 꿈' 금지. 무서운 꿈은 그 장면이 가리키는 과제와 힘으로 풀어.
 
 항목별 분량과 내용
-- summary: 리포트 맨 위 한 줄, 35자 이내. 꿈과 고민을 꿰는 판단 한 줄.
-- comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 판단하지 않고 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마, 따로 붙어).
-- dreamRead: 꿈 해몽 본문 450~650자. ①주인공 상징의 전통 뜻과 왜 그렇게 보는지 ②꾸밈말·다른 상징이 뜻을 어떻게 바꾸는지 ③마지막 장면 행동과 감정이 어떤 과제를 가리키는지 ④결말(깼는지, 해결했는지)이 지금 단계에 대해 말하는 것 ⑤이 꿈 전체를 고민에 대입한 해석. 문단마다 근거를 먼저.
-- saju: 설계도에 사주가 없으면 빈 문자열. 있으면 350~500자. 일주와 일간 성향, 올해와 다음 해 세운의 십성, 이번 달 월운의 십성을 이 고민의 선택지와 시기에 연결해. 예) 올해는 겁재라 비교와 경쟁이 붙는 해, 내년은 식신이 들어와 결과물을 쌓기 좋은 흐름이면 그게 대학원과 취업 중 무엇에 더 맞는지. 생일 날짜만 봤으니 태어난 시간·월주를 본 정밀 풀이가 아니라는 걸 한 번만 짧게 밝혀.
-- diagnosis: 한눈 진단 2~3문장. 이 고민의 진짜 쟁점이 무엇이고 꿈과 사주로 보면 지금 어떤 흐름인지 결론부터.
-- issues: 이 고민에서 따져야 할 쟁점 3개. title은 12~22자 쟁점 이름, body는 120~200자로 왜 중요한지 + 이 분야에서 실제로 보는 기준 + 이 사람이 구체적으로 확인할 것.
-- options: 실제로 다른 선택지 2개 비교. name은 선택지 이름(예: 석사 진학, 바로 취업). fit은 이 길이 맞는 조건 2문장, cost는 이 길에서 감수할 비용·위험 2문장, next는 이 길을 검토할 다음 행동 1~2문장. 선택지가 둘로 안 나뉘는 고민이면 접근 방법 두 가지를 비교해.
-- stuckText: 설계도의 '막힌 곳'을 분석적으로 짚어. 왜 거기서 멈췄는지 구조를 설명하고 그 매듭을 푸는 방법. 160~250자.
-- hintText: 꿈 해몽과 사주를 합쳐서 본 종합 판단. 두 근거가 같은 쪽을 가리키는지, 어떤 조건에서 어느 선택이 흐름을 타는지. 160~250자.
-- today / week / month: 오늘 할 일 1개, 이번 주 1개, 한 달 안에 1개. 각 1~2문장. 구체적인 사람·질문·자료·마감이 보이게.
-- sentence: 그대로 써먹는 한 문장. 상대에게 보낼 메시지나 물어볼 질문. 따옴표 없이.
-- branches: 앞으로 생길 갈림길 2개. when은 조건만 '만약 ~면'으로 40자 이내 한 문장(행동을 넣지 마). then은 그때 할 판단과 행동 1~2문장. when과 then에 같은 말을 반복하지 마.
-- avoidText: 이번 고민에서 내려놓을 판단 습관 1개, 1~2문장.
-- closing: 로로의 한마디 2~3문장. 위로가 아니라 결론. 사자성어를 이 사람 상황에 맞게 한 번 풀어 쓰고, 지금 가장 먼저 할 판단을 말해.`;
+- summary: 35자 이내. 꿈과 고민을 꿰는 판단 한 줄.
+- comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마).
+- dreamRead: 350~500자. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일과 다른 상징이 뜻을 어떻게 바꾸는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민에 대해 말하는 것.
+- saju: 사주가 없으면 빈 문자열. 있으면 280~400자.
+- diagnosis: 2~3문장. 진짜 쟁점과 지금 흐름, 결론부터.
+- issues: 3개. title은 12~22자, body는 100~170자(왜 중요한지 + 전문가가 보는 기준 + 이 사람이 확인할 정보).
+- options: 2개. name(짧은 선택지 이름), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 검토할 때 첫 번째로 확인할 질문 1문장, 오늘·이번 주 행동과 겹치지 않게).
+- stuckText: 130~200자. 왜 멈췄는지 구조와 푸는 원리.
+- hintText: 130~200자. 꿈과 사주를 합쳐 어떤 조건에서 어느 쪽이 흐름을 타는지.
+- today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료나 질문으로.
+- sentence: 실제로 보낼 말 한 문장 또는 두 문장. 받는 사람을 정하고 그 관계의 자연스러운 말투로(교수님께는 존댓말, 친구·애인·가족에게는 반말). 오랜만의 첫 연락이면 가벼운 인사와 용건을 넣어. 사용자가 아직 정하지 않은 결정(재회 의사, 퇴사, 독립 확정)을 전제하지 마. 상대가 없는 고민이면 오늘 실제로 설정할 문구(예: 자동이체 메모, 알람 이름)로 써. 따옴표 없이.
+- branches: 2개. when은 조건만 '만약 ~면'으로 40자 이내, then은 그때의 판단과 행동 1~2문장. when과 then에 같은 말 반복 금지.
+- avoidText: 내려놓을 판단 습관 1개, 1~2문장.
+- closing: 2~3문장. 위로가 아니라 결론. 사자성어를 이 사람 상황에 맞게 한 번 풀고, 지금 가장 먼저 할 판단을 말해.`;
 
+const CHECKLIST = {
+  love: '관계 정의 대화를 했는지, 연락 빈도보다 상대가 먼저 만남을 제안하고 일정을 확정하는지, 상대 행동으로 확인되는 사실과 내 해석 구분, 내가 원하는 관계의 기준과 기다릴 기한',
+  breakup: '헤어진 원인이 지금 바뀌었는지(같은 원인이면 재회해도 반복), 연락 목적 분리(사과·안부·재회·마무리), 첫 연락은 짧게 답을 요구하지 않는 형식, 무응답일 때 추가 연락 안 하는 규칙, SNS 확인이 판단을 흐리는지와 확인 중단 기간, 재회한다면 먼저 합의할 조건',
+  work: '불만의 원인 분류(사람·업무·보상·성장), 이직 공고의 경력 연차 요건을 지금 채웠는지와 그 시점, 성과를 수치로 정리한 포트폴리오, 퇴사 전 오퍼 확보, 사내 이동이나 업무 범위 조정 가능성, 상사와 평가 기준을 미리 합의하는 방법, 출근 전 신체 증상 같은 소진 신호는 휴가·회복 계획이나 필요시 전문 상담',
+  study: '목표 일정(원서 마감, 시험일, 졸업 시기)에서 거꾸로 계산한 준비 기간, 그 진로에서 학위·자격이 필수인지 우대인지(채용 공고로 확인), 학부연구생·인턴으로 먼저 겪어보기, 연구실 조건(인건비, 등록금 지원, 평균 졸업 기간, 졸업생 진로), 비용과 기회비용, 플랜 B',
+  money: '월 실수령에서 고정비·변동비를 뺀 남는 돈 계산, 목표 금액을 남은 개월 수로 나눈 월 목표, 월급날 선저축 자동이체, 지출 상위 1~2개 항목의 주간 상한, 신용카드 대신 체크카드·결제일 조정, 비상금 분리 통장',
+  people: '갈등이 반복되는 상황과 패턴, 내 경계선을 한 문장으로 정하기, 나를 주어로 한 요청 문장, 거리두기의 단계(빈도 줄이기→역할 줄이기), 이 관계를 유지하는 비용과 얻는 것',
+  family: '자주 싸우는 장면의 반복 패턴, 상대 감정 밑의 욕구(서운함 뒤의 걱정이나 관계를 잃을 두려움), 통보가 아니라 계획 공유(시기·예산·집 조건), 독립 후 관계를 지키는 장치(정기 방문·연락 약속), 대화하기 좋은 시간과 장소',
+  self: '수면·식사·일상 기능이 무너졌는지, 감정이 커지는 계기 찾기, 하루 단위로 할 수 있는 회복 습관, 2주 넘게 이어지면 전문 상담을 선택지로 두기'
+};
+const TEN_TARGET = '비견·겁재=나와 같은 처지의 사람, 친구, 형제, 경쟁자 / 식신·상관=표현, 기술, 결과물, 내가 만드는 것 / 편재·정재=돈, 현실 수입과 지출, 아버지 / 편관·정관=직장, 상사, 평가, 규칙, (여성에게) 남자 인연 / 편인·정인=어머니, 학업, 자격, 문서, 도와주는 윗사람';
+
+function todayText(){
+  const k = new Date(Date.now() + 9*3600000), y = k.getUTCFullYear(), m = k.getUTCMonth()+1, d = k.getUTCDate();
+  const left = Math.round((Date.UTC(y,11,31) - Date.UTC(y,m-1,d))/86400000);
+  return `${y}년 ${m}월 ${d}일 (올해 남은 날 ${left}일, 다음 해 세운은 ${(m<2||(m===2&&d<4))?y:y+1}년 2월 4일경 입춘부터)`;
+}
 function bpText(bp, choice){
   const f = bp.flow;
   const saju = f ? `일주 ${f.day.gz}(${f.day.h}) / 일간 ${bp.dm.id}(${bp.dm.h}) ${bp.dm.img}, 오행 ${f.day.el} - ${bp.dm.nat}. 강점: ${bp.dm.str}. 주의: ${bp.dm.caution}. 일지 십성: ${f.day.branchGod}
@@ -419,6 +477,9 @@ function bpText(bp, choice){
 피할 것: ${bp.avoid}
 사주: ${saju}
 장면 요약: ${(choice.scenes||[]).join(' → ')||'없음'}
+[오늘 날짜] ${todayText()}
+[분야 체크리스트] ${CHECKLIST[bp.cat]||''}
+[십성이 가리키는 대상] ${TEN_TARGET}
 마음 상태: ${choice.distress}
 고민 요약: ${choice.short||'없음'}`;
 }
@@ -437,7 +498,7 @@ const JUDGE_SYSTEM = `너는 꿈 해몽 리포트 심사위원이야. 같은 설
 note에는 두 안의 가장 큰 차이를 한 문장으로.`;
 
 const HARD = /(반드시|무조건|100\s*%|틀림없이|죽게\s*될|죽을\s*거|사고가\s*날|병에\s*걸릴|임신하게\s*될|임신할\s*거|당첨될\s*거|로또\s*번호)/;
-const CLICHE = /(자신을\s*믿어|스스로를\s*믿어|긍정적으로\s*생각|시간이\s*해결|다\s*잘\s*될\s*거|응원할게|힘내|화이팅|파이팅|자연스러운\s*고민|충분히\s*그럴\s*수|부족해서가\s*아니라|잘하고\s*있어|힘들었겠|마음이\s*복잡|움직이고\s*있다는\s*뜻|메모장에|생각을\s*정리해)/g;
+const CLICHE = /(자신을\s*믿어|스스로를\s*믿어|긍정적으로\s*생각|시간이\s*해결|다\s*잘\s*될\s*거|응원할게|힘내|화이팅|파이팅|자연스러운\s*고민|충분히\s*그럴\s*수|부족해서가\s*아니라|잘하고\s*있어|힘들었겠|마음이\s*복잡|움직이고\s*있다는\s*뜻|메모장에|생각을\s*정리해|산출|타당|성립|관건|실익|시나리오|합리적|예컨대|편이\s*낫|구조야|다른\s*상징이\s*없|기운\s*단계|설계된|[가-힣](?:한다|이다|있다|없다|된다|만든다|낫다|크다|가깝다)\.)/g;
 const PARTICLE = /(이랑|에서|으로|한테|에게|께서|이라|라고|하고|까지|부터|보다|처럼|은|는|이|가|을|를|에|랑|도|만|의|로|와|과|요)$/;
 function userWords(inp){
   const text = [inp.concern, ...inp.answers].join(' ');
@@ -461,16 +522,23 @@ function scrub(s){
 }
 const SPLIT = /(?<=[.!?。])\s+/;
 const norm = x => String(x).replace(/[\s.,!?~'"“”‘’()·…]/g,'');
-function dedupe(s, fixed){
+const shingles = x => { const t = norm(x), o = new Set(); for (let i=0;i<t.length-2;i++) o.add(t.slice(i,i+3)); return o; };
+function nearCopy(sent, fixedSh){
+  const a = shingles(sent); if (a.size < 8) return false;
+  for (const b of fixedSh) { let hit = 0; for (const g of a) if (b.has(g)) hit++; if (hit / a.size >= 0.6) return true; }
+  return false;
+}
+function dedupe(s, fixed, fixedSh = []){
   // 화면에 따로 나가는 고정 문장을 AI 글이 그대로 베낀 문장은 뺀다
   if (typeof s !== 'string') return s;
-  return s.split(SPLIT).filter(x=>{ const n = norm(x); return !(n.length>=12 && fixed.some(f=>f.includes(n)||n.includes(f))); }).join(' ');
+  return s.split(SPLIT).filter(x=>{ const n = norm(x); return !(n.length>=12 && fixed.some(f=>f.includes(n)||n.includes(f))) && !nearCopy(x, fixedSh); }).join(' ');
 }
 function finalize(r, bp){
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
+  const fixedSh = [bp.hint,bp.catHint,bp.stuck.fix,bp.stuck.d,bp.symbol.m,bp.symbol.t,bp.open,bp.end,bp.typeMeaning,bp.twoWeeks,bp.avoid,...bp.others.map(o=>o.t)].flatMap(t=>String(t).split(SPLIT)).filter(t=>norm(t).length>=10).map(shingles);
   const out = {};
-  for (const [k,v] of Object.entries(r)) out[k] = Array.isArray(v) ? v.map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,scrub(vv)]))) : dedupe(scrub(v), fixed);
+  for (const [k,v] of Object.entries(r)) out[k] = Array.isArray(v) ? v.map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,scrub(vv)]))) : (k==='sentence'||k==='summary' ? scrub(v) : dedupe(scrub(v), fixed, fixedSh));
   // 금지 표현을 빼고 나서 빈 칸이 되면 기준서의 고정 문장으로 채운다
   const fb = {avoidText:bp.avoid, hintText:bp.catHint, closing:`${bp.idiom}, ${bp.idiomMeaning}. 이번 꿈은 그 말을 너한테 해주러 온 거야.`, today:bp.twoWeeks, week:bp.stuck.fix, month:bp.twoWeeks, summary:bp.line, dreamRead:`${bp.symbol.t} ${bp.end}`, diagnosis:`${bp.line}. ${bp.catHint}`};
   for (const [k,v] of Object.entries(fb)) if (!out[k] || !String(out[k]).trim()) out[k] = v;
@@ -480,14 +548,15 @@ function finalize(r, bp){
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:12000, effort:'low', ms:62000};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'medium', ms:48000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
+  const t0 = Date.now();
   const A = await callModel(opts);
   if (!A.data) return {error:A.error||'upstream'};
   const drafts = [{k:'A', r:A.data, usage:A.usage, chk:codeCheck(A.data, inp)}];
   // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
-  if (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need) {
+  if (Date.now() - t0 < 38000 && (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need)) {
     const B = await callModel({...opts, system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
     if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
@@ -562,6 +631,7 @@ export default async function handler(req, res){
     const ok = x => x && Array.isArray(x.scenes) && x.scenes.length;
     if (!ok(a.data)) return res.status(a.error==='paused'||a.error==='busy'?503:502).json({error:a.error||'upstream'});
     const m = mergeExtract(a.data, null);
+    cueGuard(m.choice, inp.dream);
     console.log(JSON.stringify({event:'dream_extract',version:VERSION,distress:m.choice.distress,usage:a.usage}));
     return res.status(200).json({version:VERSION, ...m, ticket:newTicket(inp)});
   }
