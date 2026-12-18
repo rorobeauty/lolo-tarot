@@ -574,7 +574,7 @@ function finalize(r, bp){
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'medium', ms:48000};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const t0 = Date.now();
@@ -582,8 +582,8 @@ async function writeReport(inp, choice, bp){
   if (!A.data) return {error:A.error||'upstream'};
   const drafts = [{k:'A', r:A.data, usage:A.usage, chk:codeCheck(A.data, inp)}];
   // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
-  if (Date.now() - t0 < 38000 && (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need)) {
-    const B = await callModel({...opts, system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
+  if (Date.now() - t0 < 28000 && (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need)) {
+    const B = await callModel({...opts, ms: Math.max(20000, 84000 - (Date.now() - t0)), system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
     if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
   for (const d of drafts) d.total = 100 - d.chk.hard*8 - d.chk.cliche*3 + Math.min(d.chk.used,8);
