@@ -404,7 +404,7 @@ function NEW(b,r,H){const f=b.flow;const fl=x=>`<div class="fl"><b>${esc(x.label
   </div>
   <div class="paper">${H('로로 처방')}
     <div class="steps"><div><b>오늘</b><p>${P(r.today)}</p></div><div><b>이번 주</b><p>${P(r.week)}</p></div><div><b>한 달 안에</b><p>${P(r.month)}</p></div></div>
-    <div class="quote"><div class="t">${P(r.sentence)}</div><button id="cp">복사</button></div>
+    ${r.sendTo?`<div class="h" style="margin-top:14px">${r.sendTo.trim()==='나에게'?'휴대폰 메모에 붙여 둘 한 줄':esc(r.sendTo)+'에게 보낼 문장'}</div>`:''}<div class="quote"><div class="t">${P(r.sentence)}</div><button id="cp">복사</button></div>
     ${(r.branches||[]).length?`<div class="branch">${r.branches.map(x=>`<div><b>${esc(x.when)}</b><br>${esc(x.then)}</div>`).join('')}</div>`:''}
     ${r.avoidText?`<div class="rx"><div class="h">이번엔 내려놓을 것</div><p>${P(r.avoidText)}</p></div>`:''}
     <div class="fixed"><b>2주 해몽 숙제</b> · ${esc(r.homework||b.twoWeeks)}</div></div>
