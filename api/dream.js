@@ -419,6 +419,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+22. diagnosis와 closing에서 꿈 해석·사주 해석을 다시 요약하지 마(그건 앞 칸 몫). 가장 급한 확인(마감이 걸린 일)은 today나 week에 둬. 입력에 나온 사실(나이, 기간, 금액, 사람)은 빠짐없이 한 번은 판단에 써.
 21. 같은 핵심 구절(예: 왕복 3시간, 1:1 면담)은 리포트 전체에서 3번까지만. 해몽 근거 상자 문장을 본문에 다시 쓰지 말고, 꿈 장면 하나를 고민 속 사실 하나에 정확히 대응시켜(예: 말없이 웃음 ↔ 이별 이유였던 연락 부족). 칸끼리 모순 금지: 하지 말라고 한 행동을 다른 칸에서 시키지 마.
 20. 오해를 부르는 말 금지: 가족 사이에 '동거', 관계에 '마무리·정리'(관계를 끝낸다는 뜻으로 읽힘), 몸 상태를 단정하는 말('몸이 망가졌다는 신호'). 몸이 힘들다는 말에는 계속되면 쉬거나 도움받을 경로를 한 줄로만. 학교·회사마다 다른 일정은 '대체로 ~에 끝나'처럼 일반화하지 말고 확인할 곳을 알려줘. 흔히 쓰는 경험칙 수치는 '흔히 쓰는 기준'이라고 한 번만 밝혀.
 19. 해석은 중립이거나 긍정. '흉몽', '불길', '나쁜 징조', '액운', '불운', '경고', '조심해야', '좋지 않은 꿈' 금지.
@@ -461,14 +462,29 @@ const RELS = [
   [['인성','식상'],'인성극식상(인성이 식상을 누름): 생각·준비가 많아 실행과 표현이 늦어지기 쉬운 흐름'],
   [['관성','비겁'],'관성극비겁(관성이 비겁을 누름): 조직·규칙이 내 고집과 속도를 다듬는 흐름']
 ];
+const CHUNG = ['子午','丑未','寅申','卯酉','辰戌','巳亥'], HAP = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
+function branchLinks(list){
+  const out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i+1; j < list.length; j++) {
+    const [a, an] = list[i], [b, bn] = list[j];
+    if (a === b || (i !== 0)) continue; // 모두에게 같은 세운·월운끼리 충합은 빼고, 내 일지와 닿는 것만
+    const p = [a+b, b+a];
+    if (CHUNG.some(x=>p.includes(x))) out.push(`${an}(${a})와 ${bn}(${b})의 충(沖): 두 자리가 부딪혀 자리 이동·변화·결정이 생기기 쉬운 흐름`);
+    if (HAP.some(x=>p.includes(x))) out.push(`${an}(${a})와 ${bn}(${b})의 합(合): 두 자리가 서로 끌어당겨 묶이는 흐름(인연·협력이 붙기 쉬움)`);
+  }
+  return out;
+}
 export function sajuFocus(f, cat){
   if (!f) return '';
+  const dB = f.day.h[1], yB = f.year.h[1], mB = f.month.h[1], nB = f.next.h[1];
+  const linkNow = branchLinks([[dB,'일지(나와 생활 기반 자리)'],[yB,f.year.label+' 세운 지지'],[mB,'이번 달 월지']]);
+  const linkNext = branchLinks([[dB,'일지(나와 생활 기반 자리)'],[nB,f.next.label+' 세운 지지']]);
   const collect = (list) => { const w = {}; for (const [god, at] of list) { const g = GROUP[god]; (w[g] = w[g] || []).push(`${at} ${god}`); } return w; };
   const now = collect([[f.day.branchGod,'일지'],[f.year.stemGod,f.year.label+' 세운 천간'],[f.year.branchGod,f.year.label+' 세운 지지'],[f.month.stemGod,'이번 달 천간'],[f.month.branchGod,'이번 달 지지']]);
   const nxt = collect([[f.day.branchGod,'일지'],[f.next.stemGod,f.next.label+' 세운 천간'],[f.next.branchGod,f.next.label+' 세운 지지']]);
   const focus = w => (FOCUS[cat]||[]).map(g => `${g}(${GROUP_MEAN[g]}): ${w[g]?w[g].join(', '):'없음'}`).join(' / ');
-  const rels = w => { const r = RELS.filter(([pair]) => pair.every(g => w[g]) && pair.some(g => w[g].some(x=>!x.startsWith('일지'))) && pair.some(g => (FOCUS[cat]||[]).includes(g)) && (!['love','breakup'].includes(cat) || pair.includes('관성'))).map(x => [x, x[0].reduce((a,g)=>a+((FOCUS[cat]||[]).indexOf(g)<0?5:(FOCUS[cat]||[]).indexOf(g)),0)]).sort((a,b)=>a[1]-b[1]).slice(0,1).map(([x])=>x).map(([pair, t]) => `${t} [${pair.map(g=>w[g].join('·')).join(' + ')}]`); return r.length ? r.join(' / ') : '뚜렷한 관계 없음'; };
-  return `[지금, ${f.year.label} 세운과 이번 달] 핵심 십성 → ${focus(now)}\n  같은 시기 안에서 계산된 관계 → ${rels(now)}\n[다음 해, ${f.next.label} 세운] 핵심 십성 → ${focus(nxt)}\n  같은 시기 안에서 계산된 관계 → ${rels(nxt)}\n(관계는 같은 시기 안의 기둥끼리만 성립해. 지금 기둥과 다음 해 기둥을 섞어 관계를 만들지 마. 관계명은 시기마다 위에 계산된 1개만 써(다른 관계명 추가 금지). 그 관계가 어느 기둥과 어느 기둥 사이인지 밝히고, 고민 속 어느 선택지에 힘을 싣는지로 끝내.)`;
+  const rels = w => { const base = RELS.filter(([pair]) => pair.every(g => w[g]) && pair.some(g => w[g].some(x=>!x.startsWith('일지'))) && pair.some(g => (FOCUS[cat]||[]).includes(g))); const LP = ['재생관','식상극관','관성극비겁','관인상생','인성극식상','식신생재','비겁극재','재극인']; const r = (['love','breakup'].includes(cat) ? base.slice().sort((a,b)=>LP.findIndex(x=>a[1].startsWith(x))-LP.findIndex(x=>b[1].startsWith(x))).map(x=>[x,0]) : base.map(x => [x, x[0].reduce((a,g)=>a+((FOCUS[cat]||[]).indexOf(g)<0?5:(FOCUS[cat]||[]).indexOf(g)),0)]).sort((a,b)=>a[1]-b[1])).slice(0,1).map(([x])=>x).map(([pair, t]) => `${t} [${pair.map(g=>w[g].join('·')).join(' + ')}]`); return r.length ? r.join(' / ') : '(이 시기엔 고를 관계 없음. 이 시기 십성 의미만 쓰고, 관계가 없다는 말은 하지 마)'; };
+  return `[지금, ${f.year.label} 세운과 이번 달] 핵심 십성 → ${focus(now)}\n  같은 시기 안에서 계산된 관계 → ${rels(now)}${linkNow.length?'\n  지지 충·합 → '+linkNow.join(' / '):''}\n[다음 해, ${f.next.label} 세운] 핵심 십성 → ${focus(nxt)}\n  같은 시기 안에서 계산된 관계 → ${rels(nxt)}${linkNext.length?'\n  지지 충·합 → '+linkNext.join(' / '):''}\n(충은 나쁜 일이 아니라 움직임과 변화의 신호로만 풀어. 충·합이 있으면 시기 판단에 한 번 써. 관계는 같은 시기 안의 기둥끼리만 성립해. 지금 기둥과 다음 해 기둥을 섞어 관계를 만들지 마. 관계명은 시기마다 위에 계산된 1개만 써(다른 관계명 추가 금지). 그 관계가 어느 기둥과 어느 기둥 사이인지 밝히고, 고민 속 어느 선택지에 힘을 싣는지로 끝내.)`;
 }
 function todayText(){
   const k = new Date(Date.now() + 9*3600000), y = k.getUTCFullYear(), m = k.getUTCMonth()+1, d = k.getUTCDate();
@@ -594,7 +610,7 @@ async function reviewReport(inp, choice, bp, draft, msLeft){
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'medium', ms:60000};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const t0 = Date.now();
