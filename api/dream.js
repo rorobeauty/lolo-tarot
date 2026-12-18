@@ -328,9 +328,18 @@ function scrub(s){
   if (typeof s !== 'string' || !(HARD.test(s) || META_WORD.test(s))) return s;
   return s.split(/(?<=[.!?。])\s+/).filter(x=>!HARD.test(x) && !META_WORD.test(x)).join(' ');
 }
+const SPLIT = /(?<=[.!?。])\s+/;
+const norm = x => String(x).replace(/[\s.,!?~'"“”‘’()·…]/g,'');
+function dedupe(s, fixed){
+  // 화면에 따로 나가는 고정 문장을 AI 글이 그대로 베낀 문장은 뺀다
+  if (typeof s !== 'string') return s;
+  return s.split(SPLIT).filter(x=>{ const n = norm(x); return !(n.length>=12 && fixed.some(f=>f.includes(n)||n.includes(f))); }).join(' ');
+}
 function finalize(r, bp){
+  const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
+    .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
   const out = {};
-  for (const [k,v] of Object.entries(r)) out[k] = Array.isArray(v) ? v.map(b=>({when:scrub(b.when),then:scrub(b.then)})) : scrub(v);
+  for (const [k,v] of Object.entries(r)) out[k] = Array.isArray(v) ? v.map(b=>({when:scrub(b.when),then:scrub(b.then)})) : dedupe(scrub(v), fixed);
   // 금지 표현을 빼고 나서 빈 칸이 되면 기준서의 고정 문장으로 채운다
   const fb = {avoidText:bp.avoid, hintText:bp.catHint, closing:`${bp.idiom}, ${bp.idiomMeaning}. 이번 꿈은 그 말을 너한테 해주러 온 거야.`, today:bp.twoWeeks, week:bp.stuck.fix, month:bp.twoWeeks, summary:bp.line, dreamRead:`${bp.symbol.t} ${bp.end}`, mind:`${bp.open} ${bp.symbol.m}`};
   for (const [k,v] of Object.entries(fb)) if (!out[k] || !String(out[k]).trim()) out[k] = v;
