@@ -249,11 +249,13 @@ const WRITE_RULES = `반드시 지킬 것
 5. 예언 금지: '반드시', '무조건', '100%' 같은 단정, 죽음·병·사고·임신·당첨 예측, 의학·법률·투자 판단을 하지 마. 꿈은 지금 마음과 할 일을 읽는 도구로만 써.
 6. 사용자가 쓰지 않은 사실을 지어내지 마. 모르는 건 '만약 ~라면'으로 써.
 7. 사용자가 고민을 적었다면 그 고민이 주인공이야. 꿈 설명보다 고민 해결에 더 많은 분량을 써.
+8. '설계도', '기준서', '고정', '규칙', 'A안' 같은 내부 용어는 절대 쓰지 마. 사용자는 그런 게 있는 줄 몰라.
+9. 설계도에 (고정)이라고 표시된 문장(감정 첫마디, 결말 풀이, 꿈 힌트, 분야 힌트, 2주 행동, 피할 것)은 화면에 따로 그대로 나가. 그 문장을 복사해서 반복하지 말고, 같은 뜻을 이 사람 상황의 말로 바꿔서 이어가.
 
 항목별 분량과 내용
 - summary: 리포트 맨 위 한 줄, 35자 이내. 꿈과 고민을 한 번에 꿰는 말.
 - comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 판단하지 않고 지금 마음을 그대로 알아주는 위로 3~5문장(상담전화 안내는 쓰지 마, 따로 붙어).
-- dreamRead: 장면 흐름을 따라 꿈을 풀어줘. 설계도의 상징 뜻, 감정 첫마디, 결말 풀이를 자연스럽게 녹여. 250~400자.
+- dreamRead: 첫 장면부터 순서대로 꿈을 다시 그려주듯 풀어줘. 상징의 전통 뜻과 마지막 장면의 의미를 이 사람 말로 녹여. 250~400자.
 - mind: 마음 해몽. 감정과 행동으로 본 지금 마음 상태를 사용자의 고민과 연결. 200~320자.
 - saju: 설계도에 일간이 없으면 빈 문자열. 있으면 그 일간의 성향·강점·주의점을 이 꿈과 고민에 연결해 150~250자.
 - story: 네 얘기 정리. 사용자 말을 인용하며 지금 상황을 3문장으로 다시 말해줘. 평가하지 말고 정확하게.
@@ -312,16 +314,17 @@ function userWords(inp){
 const textOf = r => [r.story,r.stuckText,r.hintText,r.today,r.week,r.month,r.sentence,...r.branches.flatMap(b=>[b.when,b.then]),r.avoidText].join(' ');
 function codeCheck(r, inp){
   const all = Object.values(r).flatMap(v=>Array.isArray(v)?v.flatMap(b=>Object.values(b)):[v]).join(' ');
-  const hard = (all.match(new RegExp(HARD.source,'g'))||[]).length;
+  const hard = (all.match(new RegExp(HARD.source,'g'))||[]).length + (all.match(new RegExp(META_WORD.source,'g'))||[]).length;
   const cliche = (all.match(CLICHE)||[]).length;
   const words = userWords(inp);
   const used = words.filter(w=>textOf(r).includes(w)).length;
   return {hard, cliche, used, words: words.length};
 }
+const META_WORD = /(설계도|기준서|A안|B안|\(고정\))/;
 function scrub(s){
-  // 금지 표현이 든 문장만 빼낸다 (결론에는 영향 없음)
-  if (typeof s !== 'string' || !HARD.test(s)) return s;
-  return s.split(/(?<=[.!?。])\s+/).filter(x=>!HARD.test(x)).join(' ');
+  // 금지 표현·내부 용어가 든 문장만 빼낸다 (결론에는 영향 없음)
+  if (typeof s !== 'string' || !(HARD.test(s) || META_WORD.test(s))) return s;
+  return s.split(/(?<=[.!?。])\s+/).filter(x=>!HARD.test(x) && !META_WORD.test(x)).join(' ');
 }
 function finalize(r, bp){
   const out = {};
