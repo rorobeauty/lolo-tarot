@@ -208,7 +208,7 @@ export function blueprint(c){
   const stuck = STK[c.stuck];
   return {
     version: VERSION,
-    type, typeName: T.n, idiom: T.idiom, hanja: T.hanja, idiomMeaning: T.im, line: T.line, typeMeaning: T.meaning,
+    type, typeName: T.n, ...((type === 'get' && c.cat === 'family') ? {idiom:'가화만사성', hanja:'家和萬事成', idiomMeaning:'집안이 화목하면 모든 일이 잘 풀린다'} : {idiom: T.idiom, hanja: T.hanja, idiomMeaning: T.im}), line: T.line, typeMeaning: T.meaning,
     level, levelName: LEVELS[level].n, levelDesc: LEVELS[level].d, score,
     symbol: {id:s.id, n:s.n, field:s.f, t:s.t, m:s.m, mods:c.mods.map(m=>MOD[m].n)},
     others,
@@ -658,7 +658,7 @@ export function finalize(r, bp){
     const miss = names.filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i && !r.saju.includes(x.n));
     if (miss.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; for (const x of miss.slice(0,1)) ps.push(`${x.per}에는 ${x.n}도 걸려 있는데, ${x.d}이야.`); if (last) ps.push(last); r.saju = ps.join(' '); }
   }
-  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|[해묘오]와\s*미)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; if (!/(일간|오행)/.test(String(r.saju))) ps.splice(hi+1, 0, ...pl); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
+  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|합은|합해|합하|합,|[해묘오]와\s*미|[해묘오]의\s*합)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; const near = ps.slice(hi, hi+3).join(' '); if (!/(일간|오행)/.test(String(r.saju)) && !(g && near.includes(g))) ps.splice(hi+1, 0, ...pl.filter(x => !/보조 근거/.test(x) || !/근거/.test(String(r.saju)))); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
@@ -812,7 +812,12 @@ async function writeReport(inp, choice, bp, lab=null){
   const drafts = [];
   for (const [k, X] of [['A', A], ['A2', A2]]) if (X.data) {
     const pre = finalize(JSON.parse(JSON.stringify(X.data)), bp);
-    drafts.push({k, r:X.data, usage:X.usage, chk:{...codeCheck(X.data, inp), probs: polishProblems(pre, inp).length + whenIssues(X.data, inp).length}});
+    drafts.push({k, r:X.data, usage:X.usage, chk:{...codeCheck(X.data, inp), probs: polishProblems(pre, inp).length + whenIssues(X.data, inp).length + (bp.dm && String(X.data.saju||'').trim().length < 120 ? 5 : 0)}});
+  }
+  // 생년월일이 있는데 사주 칸이 빈 초안만 있으면 한 번 다시 쓴다.
+  if (bp.dm && drafts.every(d => String(d.r.saju||'').trim().length < 120) && Date.now() - t0 < 45000) {
+    const S = await callModel({...opts, ms: Math.max(20000, 84000 - (Date.now() - t0)), system: sys + `\n\n(앞선 글에서 saju 칸이 비었어. 설계도의 사주 재료로 saju 칸을 반드시 채워.)`});
+    if (S.data) { const pre = finalize(JSON.parse(JSON.stringify(S.data)), bp); drafts.push({k:'S', r:S.data, usage:S.usage, chk:{...codeCheck(S.data, inp), probs: polishProblems(pre, inp).length + whenIssues(S.data, inp).length + (String(S.data.saju||'').trim().length < 120 ? 5 : 0)}}); }
   }
   // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
   if (REVIEW_ON && Date.now() - t0 < 40000) {
