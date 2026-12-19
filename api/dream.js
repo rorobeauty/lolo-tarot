@@ -256,7 +256,7 @@ function validChoice(x){
 const MODEL = 'gpt-6-luna';
 // 품질 실험용: 비밀 헤더가 맞을 때만 상위 모델로 리포트 작성(일반 사용자는 항상 MODEL)
 const LAB_HASH = 'c8a2c8b51beec688506b7444678ccd7e64666f42b24a15792517a84fa723ded2';
-const LAB_MODELS = ['gpt-6.1-terra','gpt-6.2-sol'];
+const LAB_MODELS = ['gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'];
 function labModel(req){ const v = String(req.headers['x-dream-lab']||''); const [tok, m] = v.split(':'); if (!tok || !LAB_MODELS.includes(m)) return null; return crypto.createHash('sha256').update(tok).digest('hex') === LAB_HASH ? m : null; }
 async function callModel({name, system, user, schema, maxOut, effort='low', ms=55000, model=MODEL}){
   const key = process.env.LOLO_OPENAI_API_KEY?.trim();
@@ -646,7 +646,7 @@ export function finalize(r, bp){
     const ok = o0.w && o1.w && /면$/.test(o0.w) && /면$/.test(o1.w) && o0.n && o1.n;
     const jo = (w, a, b) => { const c = w.charCodeAt(w.length-1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b; };
     const mentions = p => [o0.n, o1.n].some(n => n.length >= 2 && p.includes(n)) || /(결론은|쪽이\s*맞아|하는\s*쪽으로\s*판단|중\s*하나를\s*정)/.test(p);
-    { const ps = String(r.diagnosis||'').split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter((p,i) => i < 2 || !mentions(p)).filter((p,i) => !(i >= 1 && mentions(p))); r.diagnosis = (kp.length ? kp : ps).slice(0,2).join(' '); if (bp.moneyCalc && !r.diagnosis.includes(bp.moneyCalc.key)) r.diagnosis += ' ' + bp.moneyCalc.text; }
+    { const ps = String(r.diagnosis||'').split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter((p,i) => i < 2 || !mentions(p)).filter((p,i) => !(i >= 1 && mentions(p))); r.diagnosis = (kp.length ? kp : ps).slice(0,2).join(' '); if (bp.moneyCalc) { const L = bp.moneyCalc.nums[3], n = bp.moneyCalc.nums[4]; const all = r.diagnosis + ' ' + (r.issues||[]).map(x=>x&&x.body||'').join(' '); if (!all.includes(`${n}개월`)) r.diagnosis += ' ' + (r.diagnosis.includes(`${L}만`) ? `지금부터 새로 모으면 목표액까지 최소 ${n}개월이 걸려.` : bp.moneyCalc.text); } }
     if (r.month) { const ps = String(r.month).split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter(p => !mentions(p) && !/(연락(해|하거나|하고|을\s*해)|메시지를\s*보내|보내\.|신청을?\s*시작|선택한\s*길|계약해|이사해|퇴사해|사직서)/.test(p)); if (!kp.length) kp.push('30일 동안 오늘과 이번 주에 모은 기록과 확인 결과를 한 장에 정리해 위 조건에 맞는지 표시해.'); if (kp.length) r.month = kp.join(' '); }
     for (const o of r.options) { const ps = String(o.fit||'').split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter(p => overlap(p, String(r.options[0].when||'')) < 0.5 && !/이\s*길이야\.?$/.test(p)); if (kp.length) o.fit = kp.join(' '); }
     const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${multi ? '그중 하나라도 안 되면' : '아니면'} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
@@ -732,7 +732,8 @@ const WHEN_EASY = /(나누면|정하면|말하면|해\s*보면|시작하면|이�
 export function whenIssues(r, inp){
   const p = []; const w = String(r.options?.[0]?.when||'').trim();
   if (/(않고|않으면|못하고|안\s*되고)/.test(w)) p.push(`options.0.when '${w}'에 부정이 엮여 있어. options[0]은 무게를 더 지는 길이고 when은 그 길을 고를 긍정 조건(~가 줄면, ~가 합의되면)이어야 해. 필요하면 options[0]과 options[1]의 name·fit·cost·next를 서로 맞게 다시 써.`);
-  if (w && !/\d/.test(w) && !/(절반|이상|이하|이내|미만|넘|없|합의|차단|언팔|답장)/.test(w)) p.push(`options.0.when '${w}'에 판정 기준이 없어. 숫자나 '절반 이상', '~보다 줄면'처럼 맞는지 아닌지 바로 가릴 수 있는 기준으로 다시 써(diagnosis·issues에서 쓴 숫자를 활용).`);
+  const axes = w.split(/(?<=[가-힣](?:고|며|이고|하고))\s+/).filter(Boolean);
+  if (w && axes.some(a => !/\d/.test(a) && !/(절반|이상|이하|이내|미만|넘|없|합의|차단|언팔|답장|배|분의)/.test(a))) p.push(`options.0.when '${w}'에 판정 기준이 없어. 숫자나 '절반 이상', '~보다 줄면'처럼 맞는지 아닌지 바로 가릴 수 있는 기준으로 다시 써(diagnosis·issues에서 쓴 숫자를 활용).`);
   if (/확인되면$/.test(w) && !/(이상|이하|안이|넘|줄|늘|절반|없|충당|합의|\d)/.test(w)) p.push(`options.0.when '${w}'은 결과와 상관없이 참이 돼. 확인 결과가 어떤지(~가 절반 이상이면, ~로 충당되면)로 다시 써.`);
   const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
   if (!w || !/면$/.test(w)) p.push("options.0.when이 '~면'으로 끝나는 조건이 아니야.");
