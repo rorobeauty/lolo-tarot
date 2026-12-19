@@ -254,12 +254,16 @@ function validChoice(x){
 
 // ── 모델 호출 (OpenAI Responses API, 저장 안 함) ──
 const MODEL = 'gpt-6-luna';
-async function callModel({name, system, user, schema, maxOut, effort='low', ms=55000}){
+// 품질 실험용: 비밀 헤더가 맞을 때만 상위 모델로 리포트 작성(일반 사용자는 항상 MODEL)
+const LAB_HASH = 'c8a2c8b51beec688506b7444678ccd7e64666f42b24a15792517a84fa723ded2';
+const LAB_MODELS = ['gpt-6.1-terra','gpt-6.2-sol'];
+function labModel(req){ const v = String(req.headers['x-dream-lab']||''); const [tok, m] = v.split(':'); if (!tok || !LAB_MODELS.includes(m)) return null; return crypto.createHash('sha256').update(tok).digest('hex') === LAB_HASH ? m : null; }
+async function callModel({name, system, user, schema, maxOut, effort='low', ms=55000, model=MODEL}){
   const key = process.env.LOLO_OPENAI_API_KEY?.trim();
   if (!key) return {error:'paused'};
   if (!_budgetOk()) { console.warn(JSON.stringify({event:'dream_busy',inflight:_inflight,calls:_calls.length})); return {error:'busy'}; }
   _inflight++; _calls.push(Date.now());
-  const body = {model:MODEL, store:false, max_output_tokens:maxOut,
+  const body = {model, store:false, max_output_tokens:maxOut,
     input:[{role:'system',content:system},{role:'user',content:user}],
     text:{format:{type:'json_schema',name,strict:true,schema}}};
   const send = async eff => fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',
@@ -795,15 +799,15 @@ export function moneyCalc(inp){
   const n = Math.ceil(G / L);
   return {key: `최소 ${n}개월`, text: `카드값을 빼면 한 달에 모을 수 있는 돈은 많아야 ${L}만 원이라, 지금부터 새로 모으면 목표액까지 최소 ${n}개월이 걸려.`, goal: `${G}만 원`, nums: [S, C, G, L, n]};
 }
-async function writeReport(inp, choice, bp){
+async function writeReport(inp, choice, bp, lab=null){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   Object.assign(bp, deadlineInfo(inp), {moneyCalc: moneyCalc(inp), inpText: [inp.dream, inp.concern, ...(inp.answers||[])].join(' ')});
   const user = `${bpText(bp, choice, inp.dream)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000, ...(lab?{model:lab}:{})};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const t0 = Date.now();
-  const [A, A2] = await Promise.all([callModel(opts), DRAFTS > 1 ? callModel(opts) : Promise.resolve({})]);
+  const [A, A2] = await Promise.all([callModel(opts), DRAFTS > 1 && !lab ? callModel(opts) : Promise.resolve({})]);
   if (!A.data && !A2.data) return {error:A.error||A2.error||'upstream'};
   const drafts = [];
   for (const [k, X] of [['A', A], ['A2', A2]]) if (X.data) {
@@ -919,11 +923,12 @@ export default async function handler(req, res){
     const choice = validChoice(b.choice);
     if (!choice) return res.status(400).json({error:'bad_choice'});
     const bp = blueprint({...choice, cat:inp.cat, birth:inp.birth});
-    const r = await writeReport(inp, choice, bp);
+    const lab = labModel(req);
+    const r = await writeReport(inp, choice, bp, lab);
     if (r.error) return res.status(r.error==='paused'||r.error==='busy'?503:502).json({error:r.error});
     if (choice.distress === 'none') r.report.comfort = '';
     if (!bp.dm) r.report.saju = '';
-    console.log(JSON.stringify({event:'dream_read',version:VERSION,type:bp.type,level:bp.level,cat:inp.cat,pick:r.pick.chosen,totals:r.pick.totals.map(t=>t.total),used:r.pick.totals.map(t=>t.chk.used),usage:r.usage}));
+    console.log(JSON.stringify({event:'dream_read',version:VERSION,lab:lab||undefined,type:bp.type,level:bp.level,cat:inp.cat,pick:r.pick.chosen,totals:r.pick.totals.map(t=>t.total),used:r.pick.totals.map(t=>t.chk.used),usage:r.usage}));
     return res.status(200).json({blueprint:bp, choice, report:r.report, pick:{chosen:r.pick.chosen, note:r.pick.note}});
   }
   return res.status(400).json({error:'bad_step'});
