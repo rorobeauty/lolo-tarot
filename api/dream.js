@@ -653,7 +653,7 @@ export function finalize(r, bp){
     const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${multi ? '그중 하나라도 안 되면' : '아니면'} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
     if (!String(r.diagnosis||'').includes('결론은')) r.diagnosis = (String(r.diagnosis||'').trim() + ' ' + conc).trim();
     const decide = `이 결과로 '${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나를 정해.`;
-    const hasDecide = t => /(중\s*하나를\s*(정|골)|하나로\s*정|어느\s*쪽으로\s*갈지\s*정|(이면|넘으면|되면)[^.]{0,40}(아니면|못\s*미치면|안\s*되면))/.test(String(t||'')) || (String(t||'').includes(o0.n) && String(t||'').includes(o1.n));
+    const hasDecide = t => /(중\s*하나를\s*(정|골)|하나로\s*정|어느\s*쪽으로\s*갈지\s*정|(이면|넘으면|되면|충분하면)[^.]{0,60}(아니면|못\s*미치면|안\s*되면|모자라면|부족하면|적으면|낮으면|그렇지\s*않으면))/.test(String(t||'')) || (String(t||'').includes(o0.n) && String(t||'').includes(o1.n));
     if (bp.soonDeadline) { if (r.week && !hasDecide(r.week)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
     else if (r.month && !/30일째/.test(r.month) && !hasDecide(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
   }
@@ -664,7 +664,7 @@ export function finalize(r, bp){
     const miss = names.filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i && !r.saju.includes(x.n));
     if (miss.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; for (const x of miss.slice(0,1)) ps.push(`${x.per}에는 ${x.n}도 걸려 있는데, ${x.d}이야.`); if (last) ps.push(last); r.saju = ps.join(' '); }
   }
-  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const BR = {자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'}; const pair = ((pl[0]||'').match(/([子丑寅卯辰巳午未申酉戌亥]).*?([子丑寅卯辰巳午未申酉戌亥])/)||[]).slice(1); const hasPair = p => pair.length === 2 && pair.every(h => p.includes(h) || Object.entries(BR).some(([k,v]) => v===h && new RegExp(`(^|[^가-힣])${k}(와|과|는|은|가|이|의|\\s|,)`).test(p)));
+  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const BR = {자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'}; const pair = ((pl[0]||'').match(/([子丑寅卯辰巳午未申酉戌亥]).*?([子丑寅卯辰巳午未申酉戌亥])/)||[]).slice(1); const hasPair = p => pair.length === 2 && pair.every(h => p.includes(h) || Object.entries(BR).some(([k,v]) => v===h && new RegExp(`(^|[^가-힣])${k}(와|과|는|은|가|이|의|\\s|,|·|\\)|$)`).test(p)));
         const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|합은|합해|합하|합,|[해묘오]와\s*미|[해묘오]의\s*합)/.test(p) || (hasPair(p) && /(묶|합)/.test(p))); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; const near = ps.slice(hi, hi+3).join(' '); if (!/(일간|오행)/.test(String(r.saju)) && !(g && near.includes(g))) ps.splice(hi+1, 0, ...pl.filter(x => !/보조 근거/.test(x) || !/근거/.test(String(r.saju)))); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
@@ -752,6 +752,7 @@ export function polishProblems(r, inp){
   const PERSON = src.match(/(전\s*남친|전\s*여친|전\s*애인|교수님|팀장님|엄마|아빠|남친|여친|친구)/);
   if ((r.sendTo||'').trim()==='나에게' && PERSON) p.push(`고민 글에 '${PERSON[1]}'이 있는데 sendTo가 '나에게'야. sendTo를 '${PERSON[1]}'로 바꾸고 sentence도 그 사람에게 보낼 말로 다시 써(답을 요구하지 않는 서술형).`);
   { const nums = (String(r.sentence||'').match(/\d+/g)||[]); const okN = new Set([...(src.match(/\d+/g)||[]), ...fieldList(r).filter(x=>!/^sentence$/.test(x[0])).flatMap(x=>x[1].match(/\d+/g)||[])]); const bad = nums.filter(n => !okN.has(n)); if (bad.length) p.push(`sentence의 숫자(${bad.join(', ')})가 리포트 어디에도 근거가 없어. 리포트에 나온 숫자만 쓰거나 숫자를 빼고 다시 써.`); }
+  if (String(r.dreamRead||'').length < 330) p.push(`dreamRead가 ${String(r.dreamRead||'').length}자로 짧아. 350~450자로, 꿈 글의 장면 하나하나가 무엇을 뜻하는지 더 풀어서 다시 써(한 문장 90자 이내).`);
   if (String(r.closing||'').split(/(?<=[.!?])\s+/).filter(Boolean).length > 2) p.push('closing이 3문장 이상이야. 사자성어 뜻을 상황에 잇는 문장 하나와 먼저 세울 기준 한 문장, 딱 2문장으로 다시 써.');
   if ((r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 40) p.push('sentence가 40자를 넘어. 공백 포함 40자 이내, 숫자가 든 지킬 규칙 한 줄로 줄여.');
   if (/(모아\s*둔|저축(액|한\s*돈)?(이|은)?\s*(거의\s*)?없|잔고가\s*없|보유액)/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(모아\s*둔|잔고|통장에)/.test(src)) p.push('사용자는 모아 둔 돈(보유액)을 말한 적이 없어. 보유액이 없다고 전제한 문장을 고쳐(확인할 대상으로만 써).');
@@ -786,6 +787,7 @@ async function polishReport(inp, r, msLeft, lab=null){
     const old = seg.length === 1 ? out[seg[0]] : out[seg[0]]?.[+seg[1]]?.[seg[2]];
     if (typeof old !== 'string' || (f.path !== 'sendTo' && f.path !== 'sentence' && (f.text.length < old.length * 0.55 || f.text.length > old.length * 1.6))) continue;
     if (f.path === 'sendTo' && !probs.some(x => x.includes('sendTo를'))) continue;
+    if (/^(diagnosis|summary|issues\.\d\.body|dreamRead)$/.test(f.path)) { const uw = userWords(inp); const hit = t => uw.filter(w => String(t).includes(w)).length + (String(t).match(/\d+/g)||[]).length; if (hit(f.text) < hit(old)) continue; if (f.path === 'diagnosis' && /두\s*가지로\s*판단/.test(f.text) && !/(첫째|하나는|①)/.test(f.text)) continue; }
     if (f.path === 'sentence' && (r.sendTo||'').trim()==='나에게' && f.text.length > 40) continue;
     if (seg.length === 1) out[seg[0]] = f.text; else out[seg[0]][+seg[1]][seg[2]] = f.text;
     n++;
