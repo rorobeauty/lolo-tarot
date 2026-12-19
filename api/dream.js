@@ -266,13 +266,15 @@ async function callModel({name, system, user, schema, maxOut, effort='low', ms=5
   if (!_budgetOk()) { console.warn(JSON.stringify({event:'dream_busy',inflight:_inflight,calls:_calls.length})); return {error:'busy'}; }
   _inflight++; _calls.push(Date.now());
   const body = {model, store:false, max_output_tokens:maxOut,
-    input:[{role:'system',content:system},{role:'user',content:user}],
+    input:[{role:'developer',content:[{type:'input_text',text:system,prompt_cache_breakpoint:{mode:'explicit'}}]},{role:'user',content:user}],
+    prompt_cache_options:{mode:'explicit', ttl:'12h'},
     text:{format:{type:'json_schema',name,strict:true,schema}}};
   const send = async eff => fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
     body:JSON.stringify({...body,reasoning:{effort:eff}}),signal:AbortSignal.timeout(ms)});
   try {
     let r = await send(effort);
+    if (r.status === 400) { console.warn(JSON.stringify({event:'dream_cache_off',name})); delete body.prompt_cache_options; body.input = [{role:'system',content:system},{role:'user',content:user}]; r = await send(effort); }
     if (r.status === 400 && effort !== 'none') r = await send('none');
     if (!r.ok) { console.warn(JSON.stringify({event:'dream_model_fail',name,status:r.status})); return {error:r.status===429?'rate_limited':'upstream'}; }
     const raw = await r.json();
@@ -282,7 +284,7 @@ async function callModel({name, system, user, schema, maxOut, effort='low', ms=5
     if (!Array.isArray(parts)||!parts.length||parts.some(p=>p.type!=='output_text')) return {error:'refused'};
     const data = JSON.parse(parts.map(p=>p.text).join(''));
     const u = raw.usage||{};
-    return {data, usage:{in:u.input_tokens, out:u.output_tokens, think:u.output_tokens_details?.reasoning_tokens||0}};
+    return {data, usage:{in:u.input_tokens, out:u.output_tokens, think:u.output_tokens_details?.reasoning_tokens||0, cached:u.input_tokens_details?.cached_tokens||0, write:u.input_tokens_details?.cache_write_tokens||0}};
   } catch(e) {
     console.warn(JSON.stringify({event:'dream_model_error',name,err:e?.name}));
     return {error: e?.name==='TimeoutError'?'timeout':'upstream'};
@@ -682,7 +684,8 @@ export function finalize(r, bp){
   return out;
 }
 
-const DRAFTS = 2; // 초안 동시 생성 수(1이면 비용 절반)
+const DRAFTS = 1; // 2026-12-19 로로: 1회 2원 상한 → 1개 // 초안 동시 생성 수(1이면 비용 절반)
+const EXTRA_CALLS = false; // 재작성 호출 끔(2원 상한)
 const REVIEW_ON = false; // 검수 단계 켜기/끄기 (r8)
 const REVIEW_RULES = `너는 꿈 해몽 리포트의 편집장이야. 초안 JSON을 받아서 같은 구조의 완성본 JSON을 돌려줘. 좋은 내용은 살리고 아래 문제만 고쳐. 새 정보를 지어내지 마.
 점검 순서
@@ -706,7 +709,7 @@ async function reviewReport(inp, choice, bp, draft, msLeft){
 }
 
 // ── 부분 교정: 코드가 찾은 문제가 있는 칸만 다시 쓴다(전체 재작성 금지) ──
-const POLISH_ON = true;
+const POLISH_ON = false; // 2원 상한으로 끔(교정 1회 약 1원)
 const BAD_CHARS = /[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]/;
 const POLISH_META = /(꿈에\s*(나오지|없)[^.]*(않을게|보태지|빼겠|뺄게)|보태진\s*않|교정|수정했|고쳤어|점검 결과|원문)/;
 const POLISH_SCHEMA = obj({fixes: arr(obj({path:str, text:str}),0,6)});
@@ -832,7 +835,7 @@ async function writeReport(inp, choice, bp, lab=null){
     drafts.push({k, r:X.data, usage:X.usage, chk:{...codeCheck(X.data, inp), probs: polishProblems(pre, inp).length + whenIssues(X.data, inp).length + (bp.dm && String(X.data.saju||'').trim().length < 120 ? 5 : 0)}});
   }
   // 생년월일이 있는데 사주 칸이 빈 초안만 있으면 한 번 다시 쓴다.
-  if (bp.dm && drafts.every(d => String(d.r.saju||'').trim().length < 120) && Date.now() - t0 < 45000) {
+  if (EXTRA_CALLS && bp.dm && drafts.every(d => String(d.r.saju||'').trim().length < 120) && Date.now() - t0 < 45000) {
     const S = await callModel({...opts, ms: Math.max(20000, 84000 - (Date.now() - t0)), system: sys + `\n\n(앞선 글에서 saju 칸이 비었어. 설계도의 사주 재료로 saju 칸을 반드시 채워.)`});
     if (S.data) { const pre = finalize(JSON.parse(JSON.stringify(S.data)), bp); drafts.push({k:'S', r:S.data, usage:S.usage, chk:{...codeCheck(S.data, inp), probs: polishProblems(pre, inp).length + whenIssues(S.data, inp).length + (String(S.data.saju||'').trim().length < 120 ? 5 : 0)}}); }
   }
@@ -842,7 +845,7 @@ async function writeReport(inp, choice, bp, lab=null){
     if (C.data) { const chk = codeCheck(C.data, inp); return {report: finalize(C.data, bp), pick:{chosen:'R', totals:[{k:'A',total:0,chk:drafts[0].chk},{k:'R',total:0,chk}], note:''}, usage:[A.usage, C.usage]}; }
   }
   drafts.sort((x,y)=>(x.chk.hard*8+x.chk.cliche*3+x.chk.probs*4)-(y.chk.hard*8+y.chk.cliche*3+y.chk.probs*4));
-  if (!REVIEW_ON && Date.now() - t0 < 28000 && (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need)) {
+  if (EXTRA_CALLS && !REVIEW_ON && Date.now() - t0 < 28000 && (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need)) {
     const B = await callModel({...opts, ms: Math.max(20000, 84000 - (Date.now() - t0)), system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
     if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
