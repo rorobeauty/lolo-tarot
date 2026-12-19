@@ -436,7 +436,7 @@ const WRITE_RULES = `반드시 지킬 것
 - diagnosis: 정확히 2문장(90~160자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만). 결론 문장은 쓰지 마(options의 when으로 화면에서 자동으로 붙어). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
 - [이 분야 전문가 체크]에서 이 고민에 맞는 것을 최소 2개 골라 사용자 숫자·날짜에 대입한 판단으로 써(issues나 options 안에).
-- options: 2개. 두 번째 when은 첫 번째 when이 아닌 모든 경우를 덮어야 해(예: '둘 중 하나라도 안 되면'). 고민에 몸의 신호(숨 막힘, 잠 못 잠 등)가 있으면 버티는 쪽 when에 그 신호가 줄었는지를 꼭 넣어. 이별·연애 고민이면 연락하는 쪽 when에 상대 신호(차단·언팔이 없는지)를 꼭 넣어. when에 나오는 말은 무엇을 뜻하는지 분명하게(예: '연구실 인건비·등록금 지원'). when은 오늘~30일 안에 실제로 확인할 수 있는 사실이어야 해(남은 기간에 불가능한 목표 달성 여부 금지). when(이 길을 고를 조건, '~면'으로 끝나는 30자 이내 절. 두 when은 같은 확인 항목의 두 결과여야 해. 예: '연구실 인건비·등록금 지원이 확인되면' / '지원이 없거나 석사가 우대에 그치면'), name(짧은 선택지 이름, 명사형 예: 대학원 진학, 바로 취업), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
+- options: 2개. 첫 번째 when이 핵심이야(두 번째 when은 화면에서 '위 조건 중 하나라도 안 되면'으로 자동 처리되니 아무렇게나 써도 돼). 첫 번째 when은 하기만 하면 참이 되는 행동(나누면, 정하면)이 아니라 확인 결과(~가 줄면, ~가 지원되면)여야 하고, diagnosis ①의 쟁점 핵심어를 1~2개 넣어. 고민에 몸의 신호(숨 막힘, 잠 못 잠 등)가 있으면 버티는 쪽 when에 그 신호가 줄었는지를 꼭 넣어. 이별·연애 고민이면 연락하는 쪽 when에 상대 신호(차단·언팔이 없는지)를 꼭 넣어. when에 나오는 말은 무엇을 뜻하는지 분명하게(예: '연구실 인건비·등록금 지원'). when은 오늘~30일 안에 실제로 확인할 수 있는 사실이어야 해(남은 기간에 불가능한 목표 달성 여부 금지). when(이 길을 고를 조건, '~면'으로 끝나는 30자 이내 절. 두 when은 같은 확인 항목의 두 결과여야 해. 예: '연구실 인건비·등록금 지원이 확인되면' / '지원이 없거나 석사가 우대에 그치면'), name(짧은 선택지 이름, 명사형 예: 대학원 진학, 바로 취업), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
 - today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료·질문·도구로. issues에서 꼽은 가장 싸고 중요한 확인 하나는 today나 week에 반드시 넣어. month는 30일 안에 할 행동만 써(결정 문장은 화면에서 자동으로 붙어). month에서 판단할 재료는 today·week·homework 중 하나가 미리 만들어 둬야 해(기록·확인 행동).
 - sendTo: 받는 사람 호칭 하나(예: 교수님, 팀장님, 엄마, 전 남친). 고민 글에 상대가 없으면 정확히 '나에게'.
 - sentence: sendTo에게 보낼 말. 고민 글에 나온 실제 인물(교수님, 팀장님, 엄마, 전 남친 등) 한 명에게 보낼 메시지 1~2문장, 마침표까지. 그 관계의 말투로(윗사람에게는 존댓말, 애인·가족에게는 반말). 고민의 핵심 원인을 한 구절은 담아. 오랜만의 첫 연락이면 가벼운 인사로 시작하고, 목적은 하나만 담아(사과면 사과, 안부면 안부). 앞에서 리포트가 정한 원칙과 어긋나면 안 돼. 사용자가 아직 정하지 않은 결정을 전제하지 마. '친구야'처럼 입력에 없는 사람에게 보내는 말 금지. 보내는 이유(사과·안부·요청 중 하나)가 분명해야 하고, 상대가 받아서 답할 수 있는 말이어야 해. 고민 글에 상대가 없으면 휴대폰 메모에 붙여 둘 공백 포함 40자 이내 규칙 한 줄로 써(계획 요약 말고 지킬 규칙만, 숫자 포함)(예: 매달 25일 선저축 40만 원, 배달은 주 1회). 따옴표 없이.
@@ -614,21 +614,27 @@ function dropRecap(t){
 const NO_SAJU = /(사주|명리|생년월일|세운|일주)/;
 const PRESCRIBE = /(할\s*때라|해야|선명해진다|정해야|확인해야|확인할\s*때|세워야|고를\s*때|필요하다는|필요해|해야\s*한다는|하라는|하는\s*게\s*(맞|좋|낫)|확인하라|정하라|먼저\s*[가-힣]+\s*(해|하라))/;
 function endDot(v){ return typeof v === 'string' && v.trim() && !/[.!?)」』'"]$/.test(v.trim()) ? v.trim() + '.' : v; }
-function cleanChars(v){ return typeof v === 'string' ? v.replace(/선택지\s*[12](인|은|는|로|의)?\s*/g,'').replace(/계산된\s*/g,'').replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
+function cleanChars(v){ return typeof v === 'string' ? v.replace(/[①②③④⑤]\s*/g,'').replace(/선택지\s*[12](인|은|는|로|의)?\s*/g,'').replace(/계산된\s*/g,'').replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
 export function finalize(r, bp){
   if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = ['sendTo','summary'].includes(k) ? cleanChars(r[k]) : endDot(cleanChars(r[k])); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
-  if (r && r.dreamRead) { const ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) r.dreamRead = ps.slice(0,-1).join(' '); }
+  if (r && r.dreamRead) { let ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) ps = ps.slice(0,-1);
+    const srcAll = [bp.inpText||''].join(' ');
+    const kept = ps.filter(p => !(bp.cat !== 'money' && /(재물|태몽|금전운|돈복)/.test(p)) && !(/다면/.test(p) && /(덤덤|이상했|서러|서운했|슬펐|무서웠|불안했|편안했)/.test(p) && !/(덤덤|이상|서러|서운|슬프|슬펐|무서|불안|편안)/.test(srcAll)));
+    if (kept.length >= 3) ps = kept; r.dreamRead = ps.join(' '); }
   if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|비견|겁재|식신|상관|정재|편재|정관|편관|정인|편인|세운|월운|일지)/.test(p)); const kp2 = kp.filter(p => !/\d+\s*만\s*원/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|세운|월운|일지)/.test(p)); if (kp2.length >= 3) r.saju = kp2.join(' '); }
+  if (r && (r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 45) { const c = String(r.sentence).split(/(?<=[.!?,])\s+/)[0]; if (c.length <= 45) r.sentence = c.replace(/,$/,'.'); }
   if (r && r.diagnosis) r.diagnosis = dropRecap(r.diagnosis);
   if (r && Array.isArray(r.options) && r.options.length === 2) {
+    const multi = /(와|과|고|·|,|및|그리고)\s*\S/.test(String(r.options[0].when||'').replace(/면$/,''));
+    r.options[1].when = multi ? '위 조건 중 하나라도 안 되면' : '위 조건이 안 되면';
     const [o0, o1] = r.options.map(o => ({w: String(o.when||'').trim().replace(/[.,]$/,''), n: String(o.name||'').trim().replace(/[.,]$/,'')}));
     const ok = o0.w && o1.w && /면$/.test(o0.w) && /면$/.test(o1.w) && o0.n && o1.n;
     const jo = (w, a, b) => { const c = w.charCodeAt(w.length-1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b; };
     const mentions = p => [o0.n, o1.n].some(n => n.length >= 2 && p.includes(n)) || /(결론은|쪽이\s*맞아|하는\s*쪽으로\s*판단|중\s*하나를\s*정)/.test(p);
     { const ps = String(r.diagnosis||'').split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter((p,i) => i < 2 || !mentions(p)).filter((p,i) => !(i >= 1 && mentions(p))); r.diagnosis = (kp.length ? kp : ps).slice(0,2).join(' '); if (bp.moneyCalc && !r.diagnosis.includes(bp.moneyCalc.key)) r.diagnosis += ' ' + bp.moneyCalc.text; }
     if (r.month) { const ps = String(r.month).split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter(p => !mentions(p)); if (kp.length) r.month = kp.join(' '); }
-    const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${o1.w} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
+    const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${multi ? '그중 하나라도 안 되면' : '아니면'} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
     if (!String(r.diagnosis||'').includes('결론은')) r.diagnosis = (String(r.diagnosis||'').trim() + ' ' + conc).trim();
     const decide = `이 결과로 '${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나를 정해.`;
     if (bp.soonDeadline) { if (r.week && !r.week.includes(decide)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
@@ -648,6 +654,7 @@ export function finalize(r, bp){
   return out;
 }
 
+const DRAFTS = 2; // 초안 동시 생성 수(1이면 비용 절반)
 const REVIEW_ON = false; // 검수 단계 켜기/끄기 (r8)
 const REVIEW_RULES = `너는 꿈 해몽 리포트의 편집장이야. 초안 JSON을 받아서 같은 구조의 완성본 JSON을 돌려줘. 좋은 내용은 살리고 아래 문제만 고쳐. 새 정보를 지어내지 마.
 점검 순서
@@ -675,7 +682,7 @@ const POLISH_ON = true;
 const BAD_CHARS = /[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]/;
 const POLISH_META = /(꿈에\s*(나오지|없)[^.]*(않을게|보태지|빼겠|뺄게)|보태진\s*않|교정|수정했|고쳤어|점검 결과|원문)/;
 const POLISH_SCHEMA = obj({fixes: arr(obj({path:str, text:str}),0,6)});
-const POLISH_PATHS = /^(sendTo|summary|dreamRead|saju|diagnosis|today|week|month|homework|sentence|closing|issues\.[0-2]\.body|options\.[01]\.(fit|cost|next))$/;
+const POLISH_PATHS = /^(options\.0\.when|sendTo|summary|dreamRead|saju|diagnosis|today|week|month|homework|sentence|closing|issues\.[0-2]\.body|options\.[01]\.(fit|cost|next))$/;
 function fieldList(r){
   const out = [];
   for (const [k,v] of Object.entries(r)) { if (Array.isArray(v)) v.forEach((b,i)=>Object.entries(b).forEach(([kk,vv])=>out.push([`${k}.${i}.${kk}`, String(vv)]))); else if (typeof v==='string' && !['sendTo','comfort'].includes(k)) out.push([k, v]); }
@@ -697,8 +704,17 @@ function optMismatch(r){
   const tgt = [r.diagnosis, r.month, r.summary].join(' ');
   return (r.options||[]).map(o => String(o.name||'')).filter(n => { const w = n.replace(/[^가-힣0-9 ]/g,' ').split(/\s+/).map(x=>x.replace(/(하기|기|을|를|에|의|로|으로)$/,'')).filter(x=>x.length>=2 && !OPT_STOP.test(x)); return w.length && !w.some(x => tgt.includes(x)); });
 }
+const WHEN_EASY = /(나누면|정하면|말하면|해\s*보면|시작하면|이야기하면|공유하면|확인하면)$/;
+export function whenIssues(r, inp){
+  const p = []; const w = String(r.options?.[0]?.when||'').trim();
+  const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
+  if (!w || !/면$/.test(w)) p.push("options.0.when이 '~면'으로 끝나는 조건이 아니야.");
+  else if (WHEN_EASY.test(w)) p.push(`options.0.when '${w}'은 하기만 하면 참이 되는 조건이야. 확인 결과가 어떤지(예: ~가 줄면, ~가 지원되면, ~가 없으면)로 다시 써.`);
+  if (/(숨이?\s*막|잠을?\s*못|두근|불면|체해|아파)/.test(src) && /(재직|버티|남|머무|유지|계속)/.test(String(r.options?.[0]?.name||'')) && !/(숨|잠|몸|증상|두근)/.test(w)) p.push("버티는 쪽 options.0.when에 몸 신호(숨 막힘 등)가 줄었는지가 빠졌어. 넣어서 다시 써.");
+  return p;
+}
 export function polishProblems(r, inp){
-  const p = [];
+  const p = [...whenIssues(r, inp)];
   const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
   for (const n of optMismatch(r)) p.push(`선택지 '${n}'이 diagnosis의 조건부 결론과 month 어디에도 안 나와. diagnosis ③을 'A가 확인되면 (선택지1), 아니면 (선택지2)'처럼 두 선택지에 1:1로 대응하게 고치고, month의 30일째 결정 기준도 두 선택지 중 하나를 고르는 기준으로 맞춰.`);
   if (/(전\s*남친|전\s*여친|전\s*애인|그\s*사람)/.test(r.sendTo||'') && /\?/.test(r.sentence||'')) p.push('sentence가 답을 요구해(물음표). 첫 연락은 답을 요구하지 않는다는 원칙대로, 물음 없이 하고 싶은 말 하나만 담아 다시 써.');
@@ -763,25 +779,30 @@ export function moneyCalc(inp){
 }
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
-  Object.assign(bp, deadlineInfo(inp), {moneyCalc: moneyCalc(inp)});
+  Object.assign(bp, deadlineInfo(inp), {moneyCalc: moneyCalc(inp), inpText: [inp.dream, inp.concern, ...(inp.answers||[])].join(' ')});
   const user = `${bpText(bp, choice, inp.dream)}\n\n${userBlock(inp)}`;
   const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const t0 = Date.now();
-  const A = await callModel(opts);
-  if (!A.data) return {error:A.error||'upstream'};
-  const drafts = [{k:'A', r:A.data, usage:A.usage, chk:codeCheck(A.data, inp)}];
+  const [A, A2] = await Promise.all([callModel(opts), DRAFTS > 1 ? callModel(opts) : Promise.resolve({})]);
+  if (!A.data && !A2.data) return {error:A.error||A2.error||'upstream'};
+  const drafts = [];
+  for (const [k, X] of [['A', A], ['A2', A2]]) if (X.data) {
+    const pre = finalize(JSON.parse(JSON.stringify(X.data)), bp);
+    drafts.push({k, r:X.data, usage:X.usage, chk:{...codeCheck(X.data, inp), probs: polishProblems(pre, inp).length + whenIssues(X.data, inp).length}});
+  }
   // 비용을 아끼려고 기본은 1번만 쓴다. 금지 표현이 있거나 사용자 말을 너무 적게 썼을 때만 1번 다시 쓴다.
   if (REVIEW_ON && Date.now() - t0 < 40000) {
     const C = await reviewReport(inp, choice, bp, A.data, Math.max(20000, 84000 - (Date.now() - t0)));
     if (C.data) { const chk = codeCheck(C.data, inp); return {report: finalize(C.data, bp), pick:{chosen:'R', totals:[{k:'A',total:0,chk:drafts[0].chk},{k:'R',total:0,chk}], note:''}, usage:[A.usage, C.usage]}; }
   }
+  drafts.sort((x,y)=>(x.chk.hard*8+x.chk.cliche*3+x.chk.probs*4)-(y.chk.hard*8+y.chk.cliche*3+y.chk.probs*4));
   if (!REVIEW_ON && Date.now() - t0 < 28000 && (drafts[0].chk.hard >= 2 || drafts[0].chk.cliche >= 3 || drafts[0].chk.used < need)) {
     const B = await callModel({...opts, ms: Math.max(20000, 84000 - (Date.now() - t0)), system: sys + `\n\n(앞선 글이 기준에 못 미쳤어. 위로 상투어와 단정을 빼고, 근거와 그 분야 현실 기준을 더 구체적으로, 사용자가 쓴 사실을 분석 재료로 더 많이 써서 다시 써.)`});
     if (B.data) drafts.push({k:'B', r:B.data, usage:B.usage, chk:codeCheck(B.data, inp)});
   }
-  for (const d of drafts) d.total = 100 - d.chk.hard*8 - d.chk.cliche*3 + Math.min(d.chk.used,8);
+  for (const d of drafts) d.total = 100 - d.chk.hard*8 - d.chk.cliche*3 - (d.chk.probs||0)*4 + Math.min(d.chk.used,8);
   drafts.sort((x,y)=>y.total-x.total);
   const best = drafts[0];
   const usage = drafts.map(d=>d.usage);
