@@ -388,7 +388,7 @@ function userBlock(inp){
 const WRITE_SCHEMA = obj({
   summary: str, comfort: str, dreamRead: str, saju: str, diagnosis: str,
   issues: arr(obj({title:str, body:str}),3,3),
-  options: arr(obj({name:str, fit:str, cost:str, next:str}),2,2),
+  options: arr(obj({when:str, name:str, fit:str, cost:str, next:str}),2,2),
     today: str, week: str, month: str, sendTo: str, sentence: str,
   homework: str, closing: str
 });
@@ -431,11 +431,11 @@ const WRITE_RULES = `반드시 지킬 것
 - comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마).
 - dreamRead: 350~480자. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일이 뜻을 어떻게 구체화하는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민 속 어떤 사실과 맞닿아 있는지(꿈 장면 하나 ↔ 고민 사실 하나). 마지막 문장은 '~로 읽혀/~에 가까워'로 끝나는 해석이고, 해야 할 일·때·방법을 담지 마. [막힌 곳]·[감정] 같은 분류값은 꿈 해석에 쓰지 마(사용자가 쓴 말만).
 - saju: 사주가 없으면 빈 문자열. 있으면 280~400자. 반합·합을 쓸 때는 설계도에 적힌 원리 한 줄(어떤 오행으로 묶이고 그게 이 일간에게 왜 그 십성인지)을 같이 써. 사주 흐름이 고민의 핵심 방향과 어긋나면 억지로 잇지 말고 '이번 고민의 핵심 근거는 아니야'라고 낮춰. 십성에서 행동을 끌어내지 마('비견이니 직접 분류해' 금지). 사주 칸은 시기의 흐름과 어느 길에 힘이 실리는지만 말해. 합은 '묶여서 지금 자리·관계에 머무르게 하는 힘', 충은 '자리를 움직이게 하는 힘'이라는 원리대로 풀어.
-- diagnosis: 정확히 3문장(130~210자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만) ③조건부 결론('A가 확인되면 X, 아니면 Y'). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
+- diagnosis: 정확히 2문장(90~160자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만). 결론 문장은 쓰지 마(options의 when으로 화면에서 자동으로 붙어). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
 - [이 분야 전문가 체크]에서 이 고민에 맞는 것을 최소 2개 골라 사용자 숫자·날짜에 대입한 판단으로 써(issues나 options 안에).
-- options: 2개. name(짧은 선택지 이름), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
-- today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료·질문·도구로. issues에서 꼽은 가장 싸고 중요한 확인 하나는 today나 week에 반드시 넣어. month는 30일째에 무엇을 기준으로 어떤 결정을 내릴지까지 써.
+- options: 2개. when(이 길을 고를 조건, '~면'으로 끝나는 30자 이내 절. 두 when은 같은 확인 항목의 두 결과여야 해. 예: '연구실 인건비·등록금 지원이 확인되면' / '지원이 없거나 석사가 우대에 그치면'), name(짧은 선택지 이름, 명사형 예: 대학원 진학, 바로 취업), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
+- today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료·질문·도구로. issues에서 꼽은 가장 싸고 중요한 확인 하나는 today나 week에 반드시 넣어. month는 30일 안에 할 행동만 써(결정 문장은 화면에서 자동으로 붙어). month에서 판단할 재료는 today·week·homework 중 하나가 미리 만들어 둬야 해(기록·확인 행동).
 - sendTo: 받는 사람 호칭 하나(예: 교수님, 팀장님, 엄마, 전 남친). 고민 글에 상대가 없으면 정확히 '나에게'.
 - sentence: sendTo에게 보낼 말. 고민 글에 나온 실제 인물(교수님, 팀장님, 엄마, 전 남친 등) 한 명에게 보낼 메시지 1~2문장, 마침표까지. 그 관계의 말투로(윗사람에게는 존댓말, 애인·가족에게는 반말). 고민의 핵심 원인을 한 구절은 담아. 오랜만의 첫 연락이면 가벼운 인사로 시작하고, 목적은 하나만 담아(사과면 사과, 안부면 안부). 앞에서 리포트가 정한 원칙과 어긋나면 안 돼. 사용자가 아직 정하지 않은 결정을 전제하지 마. '친구야'처럼 입력에 없는 사람에게 보내는 말 금지. 보내는 이유(사과·안부·요청 중 하나)가 분명해야 하고, 상대가 받아서 답할 수 있는 말이어야 해. 고민 글에 상대가 없으면 휴대폰 메모에 붙여 둘 공백 포함 40자 이내 규칙 한 줄로 써(계획 요약 말고 지킬 규칙만, 숫자 포함)(예: 매달 25일 선저축 40만 원, 배달은 주 1회). 따옴표 없이.
 - homework: 2주 숙제 한 문장. 끝났는지 확인할 수 있게 횟수·기록·숫자를 넣어('태도를 반복해'처럼 확인 못 하는 행동 금지). today와 같은 행동 금지, 한 달 칸에서 정할 것을 전제하지 마. 진단에서 끌어낸, today/week/month와 겹치지 않는 습관형 행동(2주 동안 반복하거나 지켜볼 것). 설계도의 '2주 행동'은 꿈 유형의 취지일 뿐이니 이 고민과 어긋나면 버려. 꿈 속 인물(돌아가신 분 등)에게 편지 쓰기처럼 고민과 직접 상관없는 숙제는 금지.
@@ -483,6 +483,20 @@ function branchLinks(list, ds){
   }
   return out;
 }
+export function principleLines(f){
+  const ds = STEMS.indexOf(f.day.stem), dB = f.day.h[1], out = [];
+  const pairs = [[f.year.h[1], f.year.label], [f.next.h[1], f.next.label]];
+  const josa = e => '목금'.includes(e) ? '은' : '는';
+  for (const [b, lab] of pairs) {
+    if (b === dB) continue;
+    const p = [dB+b, b+dB];
+    const hk = HAP.find(x=>p.includes(x));
+    if (hk) { const e = EL[HAP_EL[hk]], g = GROUP[tenGod(ds, HAP_EL[hk])]; out.push(`원리로 보면 일지 ${dB}와 ${lab} ${b}는 육합으로 ${e} 기운에 묶이고, ${EL[ds]} 일간에게 ${e}${josa(e)} ${REL_WORD[g]}이라 ${g}이야.`); continue; }
+    const sh = SAMHAP.find(([g]) => g.includes(dB) && g.includes(b));
+    if (sh && !CHUNG.some(x=>p.includes(x))) { const e = EL[sh[1]], g = GROUP[tenGod(ds, sh[1])], weak = !(dB===sh[0][1] || b===sh[0][1]); out.push(`원리로 보면 일지 ${dB}와 ${lab} ${b}는 ${weak?'중심 글자가 빠진 약한 반합':'반합'}으로 ${e} 기운에 묶이고, ${EL[ds]} 일간에게 ${e}${josa(e)} ${REL_WORD[g]}이라 ${g}이야.`); }
+  }
+  return out.slice(0,1);
+}
 export function sajuFocus(f, cat){
   if (!f) return '';
   const dB = f.day.h[1], yB = f.year.h[1], mB = f.month.h[1], nB = f.next.h[1];
@@ -501,7 +515,11 @@ function todayText(){
   const left = Math.round((Date.UTC(y,11,31) - Date.UTC(y,m-1,d))/86400000);
   return `${y}년 ${m}월 ${d}일 (올해 남은 날 ${left}일, 다음 해 세운은 ${(m<2||(m===2&&d<4))?y:y+1}년 2월 4일경 입춘부터)`;
 }
-function bpText(bp, choice){
+function condFilter(t, dream){
+  if (!dream) return t;
+  return String(t).split(/(?<=[.!?])\s+/).filter(x => { const m = x.match(/([가-힣]+)(으면|이면|하면|라면)(?=[\s,])/); if (!m) return true; const stem = m[1].slice(0, Math.max(1, m[1].length)); return dream.includes(stem) || dream.includes(stem.slice(0,1)+(stem[1]||'')); }).join(' ');
+}
+function bpText(bp, choice, dream=''){
   const f = bp.flow;
   const saju = f ? `일주 ${f.day.gz}(${f.day.h}) / 일간 ${bp.dm.id}(${bp.dm.h}) ${bp.dm.img}, 오행 ${f.day.el} - ${bp.dm.nat}. 강점: ${bp.dm.str}. 주의: ${bp.dm.caution}. 일지 십성: ${f.day.branchGod}
 올해 세운 ${f.year.label} ${f.year.gz}(${f.year.h}): 천간 ${f.year.stemGod}(${f.year.stemMeaning}) / 지지 ${f.year.branchGod}(${f.year.branchMeaning})
@@ -513,9 +531,9 @@ function bpText(bp, choice){
 유형 뜻(고정): ${bp.typeMeaning} / 한 줄: ${bp.line}
 기운 단계: ${bp.level}/5 ${bp.levelName} (${bp.levelDesc})
 주인공 상징: ${bp.symbol.n}${bp.symbol.mods.length?` (꾸밈: ${bp.symbol.mods.join(', ')})`:''}
- - 전통 해몽 뜻(고정): ${bp.symbol.t}
+ - 전통 해몽 뜻(고정): ${condFilter(bp.symbol.t, dream)}
  - 심리적 뜻: ${bp.symbol.m}
-다른 상징: ${bp.others.length?bp.others.map(o=>`${o.n}: ${o.t}`).join(' / '):'없음'}
+다른 상징: ${bp.others.length?bp.others.map(o=>`${o.n}: ${condFilter(o.t, dream)}`).join(' / '):'없음'}
 마지막 장면 행동: ${bp.action} / 감정: ${bp.emotion} / 결말: ${bp.ending}
 감정 풀이: ${bp.open}
 결말 풀이(고정): ${bp.end}
@@ -593,13 +611,21 @@ function dropRecap(t){
 }
 const NO_SAJU = /(사주|명리|생년월일|세운|일주)/;
 const PRESCRIBE = /(할\s*때라|해야|선명해진다|정해야|확인해야|확인할\s*때|세워야|고를\s*때|필요하다는|필요해|해야\s*한다는|하라는|하는\s*게\s*(맞|좋|낫)|확인하라|정하라|먼저\s*[가-힣]+\s*(해|하라))/;
-function cleanChars(v){ return typeof v === 'string' ? v.replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
+function cleanChars(v){ return typeof v === 'string' ? v.replace(/선택지\s*[12](인|은|는|로|의)?\s*/g,'').replace(/계산된\s*/g,'').replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
 export function finalize(r, bp){
   if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = cleanChars(r[k]); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
   if (r && r.dreamRead) { const ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) r.dreamRead = ps.slice(0,-1).join(' '); }
   if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p)); if (kp.length >= 3) r.saju = kp.join(' '); }
   if (r && r.diagnosis) r.diagnosis = dropRecap(r.diagnosis);
+  if (r && Array.isArray(r.options) && r.options.length === 2) {
+    const [o0, o1] = r.options.map(o => ({w: String(o.when||'').trim().replace(/[.,]$/,''), n: String(o.name||'').trim().replace(/[.,]$/,'')}));
+    const ok = o0.w && o1.w && /면$/.test(o0.w) && /면$/.test(o1.w) && o0.n && o1.n;
+    const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${o1.w} ${o1.n} 쪽이야.` : `'${o0.n}'과 '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
+    if (!String(r.diagnosis||'').includes('결론은')) r.diagnosis = (String(r.diagnosis||'').trim() + ' ' + conc).trim();
+    if (r.month && !/30일째/.test(r.month)) r.month = String(r.month).trim() + ` 30일째에는 이 결과로 '${o0.n}'과 '${o1.n}' 중 하나를 정해.`;
+  }
+  if (r && bp.flow && r.saju && !/일간에게/.test(r.saju)) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, ...(last?[last]:[])].join(' '); } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
@@ -668,7 +694,7 @@ export function polishProblems(r, inp){
   for (const n of optMismatch(r)) p.push(`선택지 '${n}'이 diagnosis의 조건부 결론과 month 어디에도 안 나와. diagnosis ③을 'A가 확인되면 (선택지1), 아니면 (선택지2)'처럼 두 선택지에 1:1로 대응하게 고치고, month의 30일째 결정 기준도 두 선택지 중 하나를 고르는 기준으로 맞춰.`);
   if ((r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 40) p.push('sentence가 40자를 넘어. 공백 포함 40자 이내, 숫자가 든 지킬 규칙 한 줄로 줄여.');
   if (/(모아\s*둔|저축(액|한\s*돈)?(이|은)?\s*(거의\s*)?없|잔고가\s*없|보유액)/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(모아\s*둔|잔고|통장에)/.test(src)) p.push('사용자는 모아 둔 돈(보유액)을 말한 적이 없어. 보유액이 없다고 전제한 문장을 고쳐(확인할 대상으로만 써).');
-  for (const x of repeats(r).filter(x=>x.n>=5)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
+  for (const x of repeats(r).filter(x=>x.n>=4)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
   if (overlap(r.homework||'', r.today||'') >= 0.35) p.push('homework가 today와 같은 행동이야. homework를 2주 동안 반복하는, 횟수·기록이 있는 다른 습관 행동으로 바꿔.');
   if (/흔히\s*쓰는\s*기준|흔한\s*기준/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(30\s*%|주거비)/.test(fieldList(r).map(x=>x[1]).join(' '))) p.push("'흔히 쓰는 기준'은 경험칙 수치에만 쓰는 말이야. 단순 계산 앞에 붙은 곳은 그 말만 빼.");
   return p;
@@ -681,8 +707,9 @@ const POLISH_RULES = `너는 꿈 해몽 리포트의 교정자야. 리포트 전
 - 고칠 게 없으면 fixes를 빈 배열로.
 점검할 것(아래 [코드가 찾은 문제]를 먼저, 그다음 1~3을 확인)
 고친 문장 안에 '꿈에 나오지 않았으니', '고쳤어' 같은 점검 메모를 쓰지 마. 한국어만 써.
-1. 결론 일치: diagnosis의 조건부 결론, month의 30일째 결정 기준, options 두 길, summary가 같은 판단인지. diagnosis나 month에 options에 없는 길이 나오거나 서로 다른 결론이면 diagnosis나 month를 고쳐. 남은 기간으로 불가능한 경로를 결론에 두지 마.
+1. 결론 일치: options 두 when 조건과 summary·today·week가 같은 판단인지. 남은 기간으로 불가능한 경로를 when에 두지 마(when은 고치지 말고 다른 칸을 맞춰).
 2. 사실: dreamRead에 꿈 글에 없는 장면(표정, 대사, 행동, 사람)이 있으면 그 부분만 빼. 어느 칸이든 고민 글에 없는 사실(보유액, 일정, 이미 한 일)을 전제했으면 빼거나 '만약 ~라면'으로.
+4. 칸끼리 모순: 한 칸은 어떤 자료를 쓰라고 하고 다른 칸은 그 자료로 판단하지 말라고 하면 하나로 맞춰. 계산식은 (목표액 - 이미 모은 돈) ÷ 한 달에 모을 수 있는 돈처럼 맞게.
 3. 시점: today/week에 아직 일어나지 않은 일(다음 회의 후 수정본 등)을 이미 있는 것처럼 쓴 곳.`;
 async function polishReport(inp, r, msLeft){
   const probs = polishProblems(r, inp);
@@ -705,7 +732,7 @@ async function polishReport(inp, r, msLeft){
 
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
-  const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
+  const user = `${bpText(bp, choice, inp.dream)}\n\n${userBlock(inp)}`;
   const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
