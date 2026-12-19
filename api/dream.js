@@ -336,6 +336,7 @@ const EMO_CUE = [
   ['good', /(좋았|행복|기뻐|신났|신나|설렘|따뜻했|편안했|반가웠|반가워)/]
 ];
 export function cueGuard(choice, dream){
+  { const t0 = String(dream||''); if (choice && choice.action === 'lose' && /(찾|되찾|돌려받)/.test(t0) && /(더\s*많|늘어|불어|두\s*배)/.test(t0)) choice.action = 'get'; }
   const t = String(dream||'');
   if (choice.action === 'watch') {
     let best = null;
@@ -424,6 +425,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+29. saju는 흐름을 풀이할 뿐 options 중 어느 쪽을 고르라고 하지 마('명리로는 ~쪽과 가까워', '~하는 게 맞는 흐름' 금지). 결정은 diagnosis의 조건이 해. '예를 들어'는 리포트 전체에서 한 번만.
 28. 설계도의 결말 풀이는 '~했다면'으로 쓰인 일반 문구야. 실제 꿈의 결말(언제 깼는지, 깬 뒤 어땠는지)과 맞을 때만 쓰고 사실처럼 옮기지 마. options의 cost는 그 길을 골랐을 때 생길 수 있는 일만(연락을 안 하는 길에 '답이 안 오면' 같은 말 금지).
 27. 사용자가 쓴 사실의 방향을 뒤집지 마(서운하다고 말한 뒤 침묵 ↔ 서운하다고 말하지 않음 금지). 꿈 속 행동의 주어를 넓히지 마(그 사람만 웃었으면 '둘은 웃었고' 금지).
 26. 고민 글에 상대(전 애인, 교수님, 팀장님, 엄마 등)가 있으면 sendTo는 반드시 그 사람이야. when에는 diagnosis ①에서 쟁점으로 든 핵심 말(예: 주거비, 상대 신호, 숨 막힘)을 넣어. 코드나 설계도가 준 계산값 숫자는 원래 뜻으로만 써(저축 최대치를 쇼핑 한도로 바꾸지 마). dreamRead에서 결말(깼다 등)을 반드시 해석하고, 같은 해석을 두 번 쓰지 마. 사용자가 쓰지 않은 감정(서러움 등)을 넣지 마.
@@ -438,7 +440,7 @@ const WRITE_RULES = `반드시 지킬 것
 항목별 분량과 내용
 - summary: 35자 이내 판단 한 줄. 사용자가 아직 정하지 않은 결정은 대신 내리지 말고 판단 기준을 말해.
 - comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마).
-- dreamRead: 350~480자. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일이 뜻을 어떻게 구체화하는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민 속 어떤 사실과 맞닿아 있는지(꿈 장면 하나 ↔ 고민 사실 하나). 마지막 문장은 '~로 읽혀/~에 가까워'로 끝나는 해석이고, 해야 할 일·때·방법을 담지 마. [막힌 곳]·[감정] 같은 분류값은 꿈 해석에 쓰지 마(사용자가 쓴 말만).
+- dreamRead: 350~480자, 5문장 이내. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일이 뜻을 어떻게 구체화하는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민 속 어떤 사실과 맞닿아 있는지(꿈 장면 하나 ↔ 고민 사실 하나). 마지막 문장은 '~로 읽혀/~에 가까워'로 끝나는 해석이고, 해야 할 일·때·방법을 담지 마. [막힌 곳]·[감정] 같은 분류값은 꿈 해석에 쓰지 마(사용자가 쓴 말만).
 - saju: 사주가 없으면 빈 문자열. 있으면 280~400자. 반합·합을 쓸 때는 설계도에 적힌 원리 한 줄(어떤 오행으로 묶이고 그게 이 일간에게 왜 그 십성인지)을 같이 써. 사주 흐름이 고민의 핵심 방향과 어긋나면 억지로 잇지 말고 '이번 고민의 핵심 근거는 아니야'라고 낮춰. 십성에서 행동을 끌어내지 마('비견이니 직접 분류해' 금지). 사주 칸은 시기의 흐름과 어느 길에 힘이 실리는지만 말해. 합은 '묶여서 지금 자리·관계에 머무르게 하는 힘', 충은 '자리를 움직이게 하는 힘'이라는 원리대로 풀어.
 - diagnosis: 정확히 2문장(90~160자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만). 결론 문장은 쓰지 마(options의 when으로 화면에서 자동으로 붙어). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
@@ -931,10 +933,11 @@ export default async function handler(req, res){
     const lab = labModel(req);
     const r = await writeReport(inp, choice, bp, lab);
     if (r.error) return res.status(r.error==='paused'||r.error==='busy'?503:502).json({error:r.error});
+    { let seen = 0; const dd = v => typeof v === 'string' ? v.replace(/예를\s*들(어|면)\s*,?\s*/g, m => (++seen <= 1 ? m : '')) : Array.isArray(v) ? v.map(dd) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, dd(x)])) : v; for (const k of ['summary','dreamRead','saju','diagnosis','issues','options','today','week','month','homework','closing']) r.report[k] = dd(r.report[k]); }
     if (choice.distress === 'none') r.report.comfort = '';
     if (!bp.dm) r.report.saju = '';
     console.log(JSON.stringify({event:'dream_read',version:VERSION,lab:lab||undefined,type:bp.type,level:bp.level,cat:inp.cat,pick:r.pick.chosen,totals:r.pick.totals.map(t=>t.total),used:r.pick.totals.map(t=>t.chk.used),usage:r.usage}));
-    return res.status(200).json({blueprint:bp, choice, report:r.report, pick:{chosen:r.pick.chosen, note:r.pick.note}});
+    return res.status(200).json({blueprint:bp, choice, report:r.report, pick:{chosen:r.pick.chosen, note:r.pick.note}, ...(lab?{usage:r.usage}:{})});
   }
   return res.status(400).json({error:'bad_step'});
 }
