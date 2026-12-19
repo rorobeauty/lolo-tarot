@@ -254,6 +254,8 @@ function validChoice(x){
 
 // ── 모델 호출 (OpenAI Responses API, 저장 안 함) ──
 const MODEL = 'gpt-6-luna';
+// 리포트 작성·교정 모델(2026-12-19 로로 승인: 평균 92점 구성)
+const REPORT_MODEL = 'gpt-6.2-sol';
 // 품질 실험용: 비밀 헤더가 맞을 때만 상위 모델로 리포트 작성(일반 사용자는 항상 MODEL)
 const LAB_HASH = 'c8a2c8b51beec688506b7444678ccd7e64666f42b24a15792517a84fa723ded2';
 const LAB_MODELS = ['gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'];
@@ -814,6 +816,7 @@ export function moneyCalc(inp){
   return {key: `최소 ${n}개월`, text: `카드값을 빼면 한 달에 모을 수 있는 돈은 많아야 ${L}만 원이라, 지금부터 새로 모으면 목표액까지 최소 ${n}개월이 걸려.`, goal: `${G}만 원`, nums: [S, C, G, L, n]};
 }
 async function writeReport(inp, choice, bp, lab=null){
+  lab = lab || REPORT_MODEL;
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   Object.assign(bp, deadlineInfo(inp), {moneyCalc: moneyCalc(inp), inpText: [inp.dream, inp.concern, ...(inp.answers||[])].join(' ')});
   const user = `${bpText(bp, choice, inp.dream)}\n\n${userBlock(inp)}`;
