@@ -823,7 +823,7 @@ async function writeReport(inp, choice, bp, lab=null){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   Object.assign(bp, deadlineInfo(inp), {moneyCalc: moneyCalc(inp), inpText: [inp.dream, inp.concern, ...(inp.answers||[])].join(' ')});
   const user = `${bpText(bp, choice, inp.dream)}\n\n${userBlock(inp)}`;
-  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:14000, effort:'low', ms:60000, ...(lab?{model:lab}:{})};
+  const opts = {name:'dream_report', system:sys, user, schema:WRITE_SCHEMA, maxOut:5000, effort:'none', ms:60000, ...(lab?{model:lab}:{})};
   const words = userWords(inp).length;
   const need = Math.min(4, Math.max(1, Math.floor(words/3)));
   const t0 = Date.now();
@@ -921,7 +921,7 @@ export default async function handler(req, res){
   if (b.step === 'extract' || b.step === 'renew') {
     if (!checkPow(b.pow)) return res.status(428).json({error:'pow'});
     if (b.step === 'renew') return res.status(200).json({ticket:newTicket(inp)}); // 모델 호출 없이 티켓만 새로
-    const opts = {name:'dream_extract', system:EXTRACT_SYSTEM, user:userBlock(inp), schema:EXTRACT_SCHEMA, maxOut:4000, effort:'low', ms:30000};
+    const opts = {name:'dream_extract', system:EXTRACT_SYSTEM, user:userBlock(inp), schema:EXTRACT_SCHEMA, maxOut:2000, effort:'none', ms:30000};
     const a = await callModel(opts);
     const ok = x => x && Array.isArray(x.scenes) && x.scenes.length;
     if (!ok(a.data)) return res.status(a.error==='paused'||a.error==='busy'?503:502).json({error:a.error||'upstream'});
