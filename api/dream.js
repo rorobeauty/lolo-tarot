@@ -419,6 +419,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+26. 고민 글에 상대(전 애인, 교수님, 팀장님, 엄마 등)가 있으면 sendTo는 반드시 그 사람이야. when에는 diagnosis ①에서 쟁점으로 든 핵심 말(예: 주거비, 상대 신호, 숨 막힘)을 넣어. 코드나 설계도가 준 계산값 숫자는 원래 뜻으로만 써(저축 최대치를 쇼핑 한도로 바꾸지 마). dreamRead에서 결말(깼다 등)을 반드시 해석하고, 같은 해석을 두 번 쓰지 마. 사용자가 쓰지 않은 감정(서러움 등)을 넣지 마.
 25. 고민 분야와 상관없는 전통 뜻(직장 고민에 태몽 등)은 꿈 해석에 쓰지 마. dreamRead에서 꿈 장면 하나를 반드시 고민 속 사람·상황과 이어(가족 고민이면 그 가족과).
 24. 사용자가 쓴 표현 그대로(29살을 '만 29세'로, '저축을 거의 못 해'를 '모아 둔 돈이 없어'로 바꾸지 마). 꿈 속 행동의 주어도 그대로(상대만 웃었으면 '너희는 웃었고' 금지). sentence가 윗사람에게 가면 불만이 아니라 요청으로 시작해('~를 여쭤보고 싶습니다'). 독립·이직 같은 결정을 가족에게 알리는 sentence에는 그 이유(예: 통근 왕복 3시간) 한 구절을 꼭 넣어.
 23. 사주 해석은 고민 속 구체 행동(예: 월급날 자동이체, 교수님 면담)과 시점(이번 달, 2027년 입춘 이후)으로 연결해. 두 해에 같은 관계가 나오면 두 번째는 '그 흐름이 다음 해에도 이어진다' 한 줄로 줄여. 생년월일이 없으면 사주·명리 이야기를 어느 칸에서도 하지 마('사주는 제공되지 않아' 같은 말도 금지). 세미콜론(;) 쓰지 마.
@@ -612,12 +613,13 @@ function dropRecap(t){
 }
 const NO_SAJU = /(사주|명리|생년월일|세운|일주)/;
 const PRESCRIBE = /(할\s*때라|해야|선명해진다|정해야|확인해야|확인할\s*때|세워야|고를\s*때|필요하다는|필요해|해야\s*한다는|하라는|하는\s*게\s*(맞|좋|낫)|확인하라|정하라|먼저\s*[가-힣]+\s*(해|하라))/;
+function endDot(v){ return typeof v === 'string' && v.trim() && !/[.!?)」』'"]$/.test(v.trim()) ? v.trim() + '.' : v; }
 function cleanChars(v){ return typeof v === 'string' ? v.replace(/선택지\s*[12](인|은|는|로|의)?\s*/g,'').replace(/계산된\s*/g,'').replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
 export function finalize(r, bp){
-  if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = cleanChars(r[k]); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
+  if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = ['sendTo','summary'].includes(k) ? cleanChars(r[k]) : endDot(cleanChars(r[k])); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
   if (r && r.dreamRead) { const ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) r.dreamRead = ps.slice(0,-1).join(' '); }
-  if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p) && !/\d+\s*만\s*원|쪽이\s*맞아|하는\s*일과\s*맞/.test(p)); if (kp.length >= 3) r.saju = kp.join(' '); }
+  if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|비견|겁재|식신|상관|정재|편재|정관|편관|정인|편인|세운|월운|일지)/.test(p)); const kp2 = kp.filter(p => !/\d+\s*만\s*원/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|세운|월운|일지)/.test(p)); if (kp2.length >= 3) r.saju = kp2.join(' '); }
   if (r && r.diagnosis) r.diagnosis = dropRecap(r.diagnosis);
   if (r && Array.isArray(r.options) && r.options.length === 2) {
     const [o0, o1] = r.options.map(o => ({w: String(o.when||'').trim().replace(/[.,]$/,''), n: String(o.name||'').trim().replace(/[.,]$/,'')}));
@@ -632,7 +634,7 @@ export function finalize(r, bp){
     if (bp.soonDeadline) { if (r.week && !r.week.includes(decide)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
     else if (r.month && !/30일째/.test(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
   }
-  if (r && bp.flow && r.saju) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/).filter(p => !/(반합|육합|오미합|해미|묘미|[해묘오]와\s*미|일간에게)/.test(p)); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, ...(last?[last]:[])].join(' '); } }
+  if (r && bp.flow && r.saju && !/(일간에게|오행이라|오행이어서)/.test(r.saju)) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|[해묘오]와\s*미)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; if (!(g && ps[hi].includes(g))) ps.splice(hi+1, 0, ...pl); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
@@ -673,7 +675,7 @@ const POLISH_ON = true;
 const BAD_CHARS = /[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]/;
 const POLISH_META = /(꿈에\s*(나오지|없)[^.]*(않을게|보태지|빼겠|뺄게)|보태진\s*않|교정|수정했|고쳤어|점검 결과|원문)/;
 const POLISH_SCHEMA = obj({fixes: arr(obj({path:str, text:str}),0,6)});
-const POLISH_PATHS = /^(summary|dreamRead|saju|diagnosis|today|week|month|homework|sentence|closing|issues\.[0-2]\.body|options\.[01]\.(fit|cost|next))$/;
+const POLISH_PATHS = /^(sendTo|summary|dreamRead|saju|diagnosis|today|week|month|homework|sentence|closing|issues\.[0-2]\.body|options\.[01]\.(fit|cost|next))$/;
 function fieldList(r){
   const out = [];
   for (const [k,v] of Object.entries(r)) { if (Array.isArray(v)) v.forEach((b,i)=>Object.entries(b).forEach(([kk,vv])=>out.push([`${k}.${i}.${kk}`, String(vv)]))); else if (typeof v==='string' && !['sendTo','comfort'].includes(k)) out.push([k, v]); }
@@ -701,6 +703,8 @@ export function polishProblems(r, inp){
   for (const n of optMismatch(r)) p.push(`선택지 '${n}'이 diagnosis의 조건부 결론과 month 어디에도 안 나와. diagnosis ③을 'A가 확인되면 (선택지1), 아니면 (선택지2)'처럼 두 선택지에 1:1로 대응하게 고치고, month의 30일째 결정 기준도 두 선택지 중 하나를 고르는 기준으로 맞춰.`);
   if (/(전\s*남친|전\s*여친|전\s*애인|그\s*사람)/.test(r.sendTo||'') && /\?/.test(r.sentence||'')) p.push('sentence가 답을 요구해(물음표). 첫 연락은 답을 요구하지 않는다는 원칙대로, 물음 없이 하고 싶은 말 하나만 담아 다시 써.');
   if (/님$/.test((r.sendTo||'').trim()) && !/(여쭤|부탁|요청|드려도|주실|해 주시|가능할지|괜찮으시)/.test(String(r.sentence||'').split(/(?<=[.!?])\s+/)[0]||'')) p.push('윗사람에게 보내는 sentence가 요청으로 시작하지 않아. 첫 문장을 요청(예: ~를 여쭤보고 싶습니다)으로 시작하게 다시 써.');
+  const PERSON = src.match(/(전\s*남친|전\s*여친|전\s*애인|교수님|팀장님|엄마|아빠|남친|여친|친구)/);
+  if ((r.sendTo||'').trim()==='나에게' && PERSON) p.push(`고민 글에 '${PERSON[1]}'이 있는데 sendTo가 '나에게'야. sendTo를 '${PERSON[1]}'로 바꾸고 sentence도 그 사람에게 보낼 말로 다시 써(답을 요구하지 않는 서술형).`);
   if ((r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 40) p.push('sentence가 40자를 넘어. 공백 포함 40자 이내, 숫자가 든 지킬 규칙 한 줄로 줄여.');
   if (/(모아\s*둔|저축(액|한\s*돈)?(이|은)?\s*(거의\s*)?없|잔고가\s*없|보유액)/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(모아\s*둔|잔고|통장에)/.test(src)) p.push('사용자는 모아 둔 돈(보유액)을 말한 적이 없어. 보유액이 없다고 전제한 문장을 고쳐(확인할 대상으로만 써).');
   for (const x of repeats(r).filter(x=>x.n>=4)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
@@ -712,7 +716,8 @@ const POLISH_RULES = `너는 꿈 해몽 리포트의 교정자야. 리포트 전
 반드시 지킬 것
 - 고친 칸도 원래 분량과 비슷하게. 원래 있던 숫자 계산, 날짜, 체크 항목, 조건부 판단은 사실 오류가 아니면 그대로 살려.
 - 말투는 원문과 같은 자연스러운 반말. 새 정보를 지어내지 마.
-- path는 summary, dreamRead, saju, diagnosis, today, week, month, homework, sentence, closing, issues.0.body~issues.2.body, options.0.fit/cost/next, options.1.fit/cost/next 중 하나.
+- 받는 사람(sendTo)은 [코드가 찾은 문제]가 바꾸라고 할 때만 바꿔. 전 애인에게 보내는 문장은 물음 없이 서술형으로.
+- path는 sendTo, summary, dreamRead, saju, diagnosis, today, week, month, homework, sentence, closing, issues.0.body~issues.2.body, options.0.fit/cost/next, options.1.fit/cost/next 중 하나.
 - 고칠 게 없으면 fixes를 빈 배열로.
 점검할 것(아래 [코드가 찾은 문제]를 먼저, 그다음 1~3을 확인)
 고친 문장 안에 '꿈에 나오지 않았으니', '고쳤어' 같은 점검 메모를 쓰지 마. 한국어만 써.
@@ -731,7 +736,8 @@ async function polishReport(inp, r, msLeft){
     if (!POLISH_PATHS.test(f.path) || !f.text || HARD.test(f.text) || META_WORD.test(f.text) || BAD_CHARS.test(f.text) || POLISH_META.test(f.text)) continue;
     const seg = f.path.split('.');
     const old = seg.length === 1 ? out[seg[0]] : out[seg[0]]?.[+seg[1]]?.[seg[2]];
-    if (typeof old !== 'string' || f.text.length < old.length * 0.55 || f.text.length > old.length * 1.6) continue;
+    if (typeof old !== 'string' || (f.path !== 'sendTo' && f.path !== 'sentence' && (f.text.length < old.length * 0.55 || f.text.length > old.length * 1.6))) continue;
+    if (f.path === 'sendTo' && !probs.some(x => x.includes('sendTo를'))) continue;
     if (f.path === 'sentence' && (r.sendTo||'').trim()==='나에게' && f.text.length > 40) continue;
     if (seg.length === 1) out[seg[0]] = f.text; else out[seg[0]][+seg[1]][seg[2]] = f.text;
     n++;
@@ -780,7 +786,8 @@ async function writeReport(inp, choice, bp){
   const best = drafts[0];
   const usage = drafts.map(d=>d.usage);
   if (POLISH_ON && Date.now() - t0 < 45000) {
-    const Pz = await polishReport(inp, best.r, Math.min(30000, Math.max(12000, 80000 - (Date.now() - t0))));
+    const pre = finalize(JSON.parse(JSON.stringify(best.r)), bp);
+    const Pz = await polishReport(inp, pre, Math.min(30000, Math.max(12000, 80000 - (Date.now() - t0))));
     if (Pz.usage) { usage.push(Pz.usage); best.r = Pz.r; best.polished = Pz.n; }
   }
   return {report: finalize(best.r, bp), pick:{chosen:best.k, totals:drafts.map(d=>({k:d.k,total:d.total,chk:d.chk})), note:''},
