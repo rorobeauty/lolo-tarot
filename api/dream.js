@@ -429,7 +429,7 @@ const WRITE_RULES = `반드시 지킬 것
 - summary: 35자 이내 판단 한 줄. 사용자가 아직 정하지 않은 결정은 대신 내리지 말고 판단 기준을 말해.
 - comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마).
 - dreamRead: 350~480자. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일이 뜻을 어떻게 구체화하는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민 속 어떤 사실과 맞닿아 있는지(꿈 장면 하나 ↔ 고민 사실 하나). 마지막 문장은 '~로 읽혀/~에 가까워'로 끝나는 해석이고, 해야 할 일·때·방법을 담지 마. [막힌 곳]·[감정] 같은 분류값은 꿈 해석에 쓰지 마(사용자가 쓴 말만).
-- saju: 사주가 없으면 빈 문자열. 있으면 280~400자. 십성에서 행동을 끌어내지 마('비견이니 직접 분류해' 금지). 사주 칸은 시기의 흐름과 어느 길에 힘이 실리는지만 말해. 합은 '묶여서 지금 자리·관계에 머무르게 하는 힘', 충은 '자리를 움직이게 하는 힘'이라는 원리대로 풀어.
+- saju: 사주가 없으면 빈 문자열. 있으면 280~400자. 반합·합을 쓸 때는 설계도에 적힌 원리 한 줄(어떤 오행으로 묶이고 그게 이 일간에게 왜 그 십성인지)을 같이 써. 사주 흐름이 고민의 핵심 방향과 어긋나면 억지로 잇지 말고 '이번 고민의 핵심 근거는 아니야'라고 낮춰. 십성에서 행동을 끌어내지 마('비견이니 직접 분류해' 금지). 사주 칸은 시기의 흐름과 어느 길에 힘이 실리는지만 말해. 합은 '묶여서 지금 자리·관계에 머무르게 하는 힘', 충은 '자리를 움직이게 하는 힘'이라는 원리대로 풀어.
 - diagnosis: 정확히 3문장(130~210자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만) ③조건부 결론('A가 확인되면 X, 아니면 Y'). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
 - [이 분야 전문가 체크]에서 이 고민에 맞는 것을 최소 2개 골라 사용자 숫자·날짜에 대입한 판단으로 써(issues나 options 안에).
@@ -447,7 +447,7 @@ const CHECKLIST = {
   study: '12월 하순이면 많은 학교의 전기(3월 입학) 1·2차 모집은 끝났고 남은 길은 일부 학교의 추가 모집이나 봄에 열리는 후기(9월 입학) 모집이라는 시즌 판단(학교마다 달라서 지원할 학교 입학처 공지로 바로 확인), 그래서 올해 대학원을 간다면 이번 주가 가장 급한 확인 시점, 전공과 관심 직무가 무엇인지(입력에 없으면 이것부터 확인), 졸업 시기와 겹치는 공채·인턴 일정, 학부연구생처럼 둘을 병행해 보는 경로, 그 직무에서 석사·자격이 필수인지 우대인지(채용 공고 10건 이상으로 확인), 학부연구생·인턴으로 먼저 겪어보기, 현직자·졸업생 면담, 연구실 조건(인건비, 등록금 지원, 평균 졸업 기간, 졸업생 진로), 비용과 기회비용, 플랜 B',
   money: '카드값에 월세·통신·보험·구독 같은 고정비가 들어 있는지(입력에 없으면 이것부터 확인), 월급에서 카드값을 뺀 남는 돈의 상한(이게 한 달에 모을 수 있는 최대치), 목표 금액을 그 상한으로 나눈 최소 기간, 목표 금액을 원하는 개월 수로 나눈 월 저축액, 그래서 줄여야 할 카드값 금액, 월급날 선저축 자동이체, 카드값은 지난달 지출이라는 시차, 할부·리볼빙 잔액 확인, 신용카드 대신 체크카드나 한도 낮추기, 지출 상위 1~2개 항목의 금액 상한(장바구니 48시간 뒤 결제, 배달앱 저장 결제수단 삭제 같은 구체적 규칙), 비상금 통장 분리',
   people: '갈등이 반복되는 상황과 패턴, 내 경계선을 한 문장으로 정하기, 나를 주어로 한 요청 문장, 거리두기 단계(만나는 빈도→맡는 역할 줄이기), 이 관계를 유지하는 비용과 얻는 것',
-  family: '자주 싸우는 장면의 반복 패턴, 상대 감정 밑의 욕구(서운함 뒤의 걱정이나 멀어질까 하는 두려움), 통보가 아니라 계획 공유(시기·예산·집 조건), 주거비는 실수령의 30% 안팎을 넘지 않게 잡는 흔한 기준, 청년 월세·전세 지원은 보통 만 19~34세가 대상이라 나이가 맞으면 정부·지자체 공고로 소득 요건 확인, 통근이 이유라면 회사에 시차 출퇴근·재택 가능 여부를 먼저 물어보는 중간 대안, 회사 근처 단기 거주(한두 달 살아보기)로 먼저 시험하는 방법, 독립 후 관계를 지키는 약속(정기 방문·통화)을 내가 먼저 제안',
+  family: '자주 싸우는 장면의 반복 패턴, 상대 감정 밑의 욕구(서운함 뒤의 걱정이나 멀어질까 하는 두려움), 통보가 아니라 계획 공유(시기·예산·집 조건), 주거비는 실수령의 30% 안팎을 넘지 않게 잡는 경험칙(이 수치에만 「흔히 쓰는 기준」이라고 밝혀), 청년 월세·전세 지원은 보통 만 19~34세가 대상이라 나이가 맞으면 정부·지자체 공고로 소득 요건 확인, 통근이 이유라면 회사에 시차 출퇴근·재택 가능 여부를 먼저 물어보는 중간 대안, 회사 근처 단기 거주(한두 달 살아보기)로 먼저 시험하는 방법, 독립 후 관계를 지키는 약속(정기 방문·통화)을 내가 먼저 제안',
   self: '수면·식사·일상 기능이 무너졌는지, 감정이 커지는 계기 찾기, 하루 단위로 할 수 있는 회복 습관, 2주 넘게 이어지면 전문 상담을 선택지로 두기'
 };
 const TEN_TARGET = '비견·겁재=나와 같은 처지의 사람, 친구, 형제, 경쟁자 / 식신·상관=표현, 기술, 결과물, 내가 만드는 것 / 편재·정재=돈, 현실 수입과 지출, 아버지 / 편관·정관=직장, 상사, 평가, 규칙, (여성에게) 남자 인연 / 편인·정인=어머니, 학업, 자격, 문서, 도와주는 윗사람';
@@ -465,6 +465,7 @@ const RELS = [
   [['인성','식상'],'인성극식상(인성이 식상을 누름): 생각·준비가 많아 실행과 표현이 늦어지기 쉬운 흐름'],
   [['관성','비겁'],'관성극비겁(관성이 비겁을 누름): 조직·규칙이 내 고집과 속도를 다듬는 흐름']
 ];
+const REL_WORD = {비겁:'나와 같은 오행', 식상:'내가 낳는 오행', 재성:'내가 이기는 오행', 관성:'나를 이기는 오행', 인성:'나를 낳는 오행'};
 const SAMHAP = [['申子辰',8],['亥卯未',0],['寅午戌',2],['巳酉丑',6]];
 const CHUNG = ['子午','丑未','寅申','卯酉','辰戌','巳亥'], HAP = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
 function branchLinks(list, ds){
@@ -475,7 +476,7 @@ function branchLinks(list, ds){
     const p = [a+b, b+a];
     if (CHUNG.some(x=>p.includes(x))) out.push(`${an}(${a})와 ${bn}(${b})의 충(沖): 두 자리가 부딪혀 자리 이동·변화·결정이 생기기 쉬운 흐름`);
     const sh = SAMHAP.find(([g]) => g.includes(a) && g.includes(b));
-    if (sh && !CHUNG.some(x=>p.includes(x))) { const god = tenGod(ds, sh[1]); { const weak = !(a===sh[0][1] || b===sh[0][1]); out.push(`${an}(${a})와 ${bn}(${b})의 ${weak?`약한 반합(중심 글자 ${sh[0][1]}가 빠진 조합이라 약하게 봐)`:'반합(半合)'}: ${sh[0]} 삼합의 ${EL[sh[1]]} 기운으로 묶여 ${GROUP[god]}(${GROUP_MEAN[GROUP[god]]}) 쪽 힘이 ${weak?'조금 ':''}커지는 흐름${weak?'. 판단의 보조 근거로만 써':''}`); } }
+    if (sh && !CHUNG.some(x=>p.includes(x))) { const god = tenGod(ds, sh[1]); { const weak = !(a===sh[0][1] || b===sh[0][1]); out.push(`${an}(${a})와 ${bn}(${b})의 ${weak?`약한 반합(중심 글자 ${sh[0][1]}가 빠진 조합이라 약하게 봐)`:'반합(半合)'}: ${sh[0]} 삼합의 ${EL[sh[1]]} 기운으로 묶여(${EL[ds]} 일간에게 ${EL[sh[1]]}은 ${REL_WORD[GROUP[god]]}이라서 ${GROUP[god]}) ${GROUP[god]}(${GROUP_MEAN[GROUP[god]]}) 쪽 힘이 ${weak?'조금 ':''}커지는 흐름${weak?'. 판단의 보조 근거로만 써':''}`); } }
     if (HAP.some(x=>p.includes(x))) out.push(`${an}(${a})와 ${bn}(${b})의 합(合): 두 자리가 묶여 쉽게 떨어지지 않는 흐름(지금 자리·관계에 머무르게 하는 힘, 협력과 인연)`);
   }
   return out;
@@ -630,6 +631,60 @@ async function reviewReport(inp, choice, bp, draft, msLeft){
   return callModel({name:'dream_report', system: REVIEW_RULES, user, schema: WRITE_SCHEMA, maxOut: 12000, effort:'low', ms: msLeft});
 }
 
+// ── 부분 교정: 코드가 찾은 문제가 있는 칸만 다시 쓴다(전체 재작성 금지) ──
+const POLISH_ON = true;
+const POLISH_SCHEMA = obj({fixes: arr(obj({path:str, text:str}),0,6)});
+const POLISH_PATHS = /^(summary|dreamRead|saju|diagnosis|today|week|month|homework|sentence|closing|issues\.[0-2]\.body|options\.[01]\.(fit|cost|next))$/;
+function fieldList(r){
+  const out = [];
+  for (const [k,v] of Object.entries(r)) { if (Array.isArray(v)) v.forEach((b,i)=>Object.entries(b).forEach(([kk,vv])=>out.push([`${k}.${i}.${kk}`, String(vv)]))); else if (typeof v==='string' && !['sendTo','comfort'].includes(k)) out.push([k, v]); }
+  return out;
+}
+export function repeats(r){
+  const cnt = new Map();
+  const add = (p, f) => { const e = cnt.get(p) || {n:0, f:new Set()}; e.n++; e.f.add(f); cnt.set(p, e); };
+  for (const [f, t] of fieldList(r)) {
+    for (const m of t.matchAll(/\d[\d,.]*\s*(?:만\s*원|천\s*원|원|시간|년차|개월|주|일|살|%|번|건)/g)) add(m[0].replace(/\s+/g,' '), f);
+    const w = t.replace(/[^가-힣0-9a-zA-Z ]/g,' ').split(/\s+/).filter(Boolean);
+    for (let i=0;i<w.length-1;i++){ const a=w[i].replace(/(은|는|이|가|을|를|에|의|과|와|도|로|으로|에서)$/,''), b=w[i+1].replace(/(은|는|이|가|을|를|에|의|과|와|도|로|으로|에서|이야|야)$/,''); if (a.length>=2 && b.length>=2) add(a+' '+b, f); }
+  }
+  return [...cnt.entries()].filter(([p,e]) => e.n >= 4 && e.f.size >= 3).map(([p,e]) => ({p, n:e.n, f:[...e.f]})).sort((a,b)=>b.n-a.n).slice(0,4);
+}
+function overlap(a, b){ const A = shingles(a), B = shingles(b); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.min(A.size, B.size); }
+function polishProblems(r){
+  const p = [];
+  for (const x of repeats(r)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
+  if (overlap(r.homework||'', r.today||'') >= 0.3) p.push('homework가 today와 같은 행동이야. homework를 2주 동안 반복하는, 횟수·기록이 있는 다른 습관 행동으로 바꿔.');
+  if (/흔히\s*쓰는\s*기준|흔한\s*기준/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(30\s*%|주거비)/.test(fieldList(r).map(x=>x[1]).join(' '))) p.push("'흔히 쓰는 기준'은 경험칙 수치에만 쓰는 말이야. 단순 계산 앞에 붙은 곳은 그 말만 빼.");
+  return p;
+}
+const POLISH_RULES = `너는 꿈 해몽 리포트의 교정자야. 리포트 전체를 다시 쓰지 말고, 문제가 있는 칸만 골라 그 칸의 완성된 새 문장을 돌려줘.
+반드시 지킬 것
+- 고친 칸도 원래 분량과 비슷하게. 원래 있던 숫자 계산, 날짜, 체크 항목, 조건부 판단은 사실 오류가 아니면 그대로 살려.
+- 말투는 원문과 같은 자연스러운 반말. 새 정보를 지어내지 마.
+- path는 summary, dreamRead, saju, diagnosis, today, week, month, homework, sentence, closing, issues.0.body~issues.2.body, options.0.fit/cost/next, options.1.fit/cost/next 중 하나.
+- 고칠 게 없으면 fixes를 빈 배열로.
+점검할 것(아래 [코드가 찾은 문제]를 먼저, 그다음 1~3을 확인)
+1. 결론 일치: diagnosis의 조건부 결론, month의 30일째 결정 기준, options 두 길, summary가 같은 판단인지. diagnosis나 month에 options에 없는 길이 나오거나 서로 다른 결론이면 diagnosis나 month를 고쳐. 남은 기간으로 불가능한 경로를 결론에 두지 마.
+2. 사실: dreamRead에 꿈 글에 없는 장면(표정, 대사, 행동, 사람)이 있으면 그 부분만 빼. 어느 칸이든 고민 글에 없는 사실(보유액, 일정, 이미 한 일)을 전제했으면 빼거나 '만약 ~라면'으로.
+3. 시점: today/week에 아직 일어나지 않은 일(다음 회의 후 수정본 등)을 이미 있는 것처럼 쓴 곳.`;
+async function polishReport(inp, r, msLeft){
+  const probs = polishProblems(r);
+  const user = `${userBlock(inp)}\n\n[코드가 찾은 문제]\n${probs.length ? probs.map((x,i)=>`${i+1}. ${x}`).join('\n') : '없음'}\n\n[리포트 JSON]\n${JSON.stringify(r)}`;
+  const P = await callModel({name:'dream_polish', system: POLISH_RULES, user, schema: POLISH_SCHEMA, maxOut: 5000, effort:'low', ms: msLeft});
+  if (!P.data) return {r, usage:null, n:0};
+  const out = JSON.parse(JSON.stringify(r)); let n = 0;
+  for (const f of (P.data.fixes||[])) {
+    if (!POLISH_PATHS.test(f.path) || !f.text || HARD.test(f.text) || META_WORD.test(f.text)) continue;
+    const seg = f.path.split('.');
+    const old = seg.length === 1 ? out[seg[0]] : out[seg[0]]?.[+seg[1]]?.[seg[2]];
+    if (typeof old !== 'string' || f.text.length < old.length * 0.55) continue;
+    if (seg.length === 1) out[seg[0]] = f.text; else out[seg[0]][+seg[1]][seg[2]] = f.text;
+    n++;
+  }
+  return {r: out, usage: P.usage, n, probs: probs.length};
+}
+
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
   const user = `${bpText(bp, choice)}\n\n${userBlock(inp)}`;
@@ -652,8 +707,13 @@ async function writeReport(inp, choice, bp){
   for (const d of drafts) d.total = 100 - d.chk.hard*8 - d.chk.cliche*3 + Math.min(d.chk.used,8);
   drafts.sort((x,y)=>y.total-x.total);
   const best = drafts[0];
+  const usage = drafts.map(d=>d.usage);
+  if (POLISH_ON && Date.now() - t0 < 45000) {
+    const Pz = await polishReport(inp, best.r, Math.min(30000, Math.max(12000, 80000 - (Date.now() - t0))));
+    if (Pz.usage) { usage.push(Pz.usage); best.r = Pz.r; best.polished = Pz.n; }
+  }
   return {report: finalize(best.r, bp), pick:{chosen:best.k, totals:drafts.map(d=>({k:d.k,total:d.total,chk:d.chk})), note:''},
-    usage: drafts.map(d=>d.usage)};
+    usage};
 }
 // ── 위로 편지 ──
 const COMFORT_SCHEMA = obj({letter: str});
