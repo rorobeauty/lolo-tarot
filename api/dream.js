@@ -630,6 +630,7 @@ function cleanChars(v){ return typeof v === 'string' ? v.replace(/\b(options|iss
 export function finalize(r, bp){
   if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = ['sendTo','summary'].includes(k) ? cleanChars(r[k]) : endDot(cleanChars(r[k])); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
+  if (r && r.closing) { let ps = String(r.closing).split(/(?<=[.!?])\s+/).filter(Boolean); if (ps.length > 2 && /(뜻|말)이야\.$/.test(ps[0])) { ps = [ps[0].replace(/(뜻|말)이야\.$/, '$1이니,') + ' ' + ps[1], ...ps.slice(2)]; } if (ps.length > 2) ps = [ps[0], ps[ps.length-1]]; r.closing = ps.join(' '); }
   if (r && r.dreamRead) { let ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) ps = ps.slice(0,-1);
     const srcAll = [bp.inpText||''].join(' ');
     const JO = {이:'가',가:'가',을:'를',를:'를',은:'는',는:'는',과:'와',와:'와',으로:'로',로:'로',의:'의',이나:'나',이라:'라',이란:'란','':''};
@@ -653,7 +654,7 @@ export function finalize(r, bp){
     const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${multi ? '그중 하나라도 안 되면' : '아니면'} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
     if (!String(r.diagnosis||'').includes('결론은')) r.diagnosis = (String(r.diagnosis||'').trim() + ' ' + conc).trim();
     const decide = `이 결과로 '${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나를 정해.`;
-    const hasDecide = t => /(중\s*하나를\s*(정|골)|하나로\s*정|어느\s*쪽으로\s*갈지\s*정|(이면|넘으면|되면|충분하면)[^.]{0,60}(아니면|못\s*미치면|안\s*되면|모자라면|부족하면|적으면|낮으면|그렇지\s*않으면))/.test(String(t||'')) || (String(t||'').includes(o0.n) && String(t||'').includes(o1.n));
+    const hasDecide = t => /\d[^.]{0,40}(이면|면\s|넘으면|적으면|많으면)/.test(String(t||'')) || /(중\s*하나를\s*(정|골)|하나로\s*정|어느\s*쪽으로\s*갈지\s*정|(이면|넘으면|되면|충분하면)[^.]{0,60}(아니면|못\s*미치면|안\s*되면|모자라면|부족하면|적으면|낮으면|그렇지\s*않으면))/.test(String(t||'')) || (String(t||'').includes(o0.n) && String(t||'').includes(o1.n));
     if (bp.soonDeadline) { if (r.week && !hasDecide(r.week)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
     else if (r.month && !/30일째/.test(r.month) && !hasDecide(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
   }
@@ -735,6 +736,7 @@ export function whenIssues(r, inp){
   if (/(않고|않으면|못하고|안\s*되고)/.test(w)) p.push(`options.0.when '${w}'에 부정이 엮여 있어. options[0]은 무게를 더 지는 길이고 when은 그 길을 고를 긍정 조건(~가 줄면, ~가 합의되면)이어야 해. 필요하면 options[0]과 options[1]의 name·fit·cost·next를 서로 맞게 다시 써.`);
   const axes = w.split(/(?<=[가-힣](?:고|며|이고|하고))\s+/).filter(Boolean);
   if (w && axes.some(a => !/\d/.test(a) && !/(절반|이상|이하|이내|미만|넘|없|합의|차단|언팔|답장|배|분의)/.test(a))) p.push(`options.0.when '${w}'에 판정 기준이 없어. 숫자나 '절반 이상', '~보다 줄면'처럼 맞는지 아닌지 바로 가릴 수 있는 기준으로 다시 써(diagnosis·issues에서 쓴 숫자를 활용).`);
+  if (/한\s*번\s*(이상|이라도)/.test(w)) p.push(`options.0.when '${w}'은 한 번 있었던 일로 판정해. '2주 중 절반 이상'처럼 기간과 비율로 다시 써.`);
   if (/확인되면$/.test(w) && !/(이상|이하|안이|넘|줄|늘|절반|없|충당|합의|\d)/.test(w)) p.push(`options.0.when '${w}'은 결과와 상관없이 참이 돼. 확인 결과가 어떤지(~가 절반 이상이면, ~로 충당되면)로 다시 써.`);
   const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
   if (!w || !/면$/.test(w)) p.push("options.0.when이 '~면'으로 끝나는 조건이 아니야.");
