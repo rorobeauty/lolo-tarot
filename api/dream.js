@@ -425,6 +425,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+30. 고민 속에 갈등이나 서운함이 있는 상대(엄마, 교수님, 팀장님 등)가 있으면 today·week·month 중 한 칸에 그 사람과 나눌 대화를 넣어(언제, 무엇을 먼저 말할지). 화면 배치를 가정한 말('아래 문장', '위 문장') 금지, 대신 '보낼 문장'이라고 써.
 29. saju는 흐름을 풀이할 뿐 options 중 어느 쪽을 고르라고 하지 마('명리로는 ~쪽과 가까워', '~하는 게 맞는 흐름' 금지). 결정은 diagnosis의 조건이 해. '예를 들어'는 리포트 전체에서 한 번만.
 28. 설계도의 결말 풀이는 '~했다면'으로 쓰인 일반 문구야. 실제 꿈의 결말(언제 깼는지, 깬 뒤 어땠는지)과 맞을 때만 쓰고 사실처럼 옮기지 마. options의 cost는 그 길을 골랐을 때 생길 수 있는 일만(연락을 안 하는 길에 '답이 안 오면' 같은 말 금지).
 27. 사용자가 쓴 사실의 방향을 뒤집지 마(서운하다고 말한 뒤 침묵 ↔ 서운하다고 말하지 않음 금지). 꿈 속 행동의 주어를 넓히지 마(그 사람만 웃었으면 '둘은 웃었고' 금지).
@@ -656,7 +657,8 @@ export function finalize(r, bp){
     else if (r.month && !/30일째/.test(r.month) && !hasDecide(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
   }
   if (r && bp.flow && r.saju) {
-    r.saju = String(r.saju).replace(/[해인사신][묘오유자][미술축진]\s*삼합의\s*([목화토금수])\s*(기운)?(으로|로)/g, '반합해 $1 기운으로').replace(/[해인사신][묘오유자][미술축진]\s*삼합/g, '반합').replace(/삼합/g, '반합').replace(/월지/g,'이번 달 지지').replace(/월간(?!\s*·)/g,'이번 달 천간').replace(/쪽이\s*맞아/g,'쪽에 힘이 실려');
+    if (bp.flow && /삼합/.test(String(r.saju))) { const pl0 = principleLines(bp.flow); if (pl0.length) { const ps0 = String(r.saju).split(/(?<=[.!?])\s+/); let used = false; r.saju = ps0.map(p => /삼합/.test(p) ? (used ? '' : (used = true, pl0[0])) : p).filter(Boolean).join(' '); } }
+  r.saju = String(r.saju).replace(/[해인사신][묘오유자][미술축진]\s*삼합의\s*([목화토금수])\s*(기운)?(으로|로)/g, '반합해 $1 기운으로').replace(/[해인사신][묘오유자][미술축진]\s*삼합/g, '반합').replace(/삼합/g, '반합').replace(/반합해\s*([목화토금수])\s*기운으로\s*반합해/g, '반합해 $1 기운으로 묶여').replace(/월지/g,'이번 달 지지').replace(/월간(?!\s*·)/g,'이번 달 천간').replace(/쪽이\s*맞아/g,'쪽에 힘이 실려');
     const fx = sajuFocus(bp.flow, bp.cat); const names = []; let per = ''; for (const line of fx.split('\n')) { const h = line.match(/^\[(지금|다음 해), ([^\]]+)\]/); if (h) per = h[1] === '지금' ? `${bp.flow.year.label} 세운과 이번 달 사이` : `${bp.flow.next.label} 세운`; const mm = line.match(/관계 → ([가-힣]+)\(([^)]*)\): ([^\[]+)\[/); if (mm) names.push({n:mm[1], d:mm[3].trim(), per}); }
     const miss = names.filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i && !r.saju.includes(x.n));
     if (miss.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; for (const x of miss.slice(0,1)) ps.push(`${x.per}에는 ${x.n}도 걸려 있는데, ${x.d}이야.`); if (last) ps.push(last); r.saju = ps.join(' '); }
@@ -730,6 +732,7 @@ const WHEN_EASY = /(나누면|정하면|말하면|해\s*보면|시작하면|이�
 export function whenIssues(r, inp){
   const p = []; const w = String(r.options?.[0]?.when||'').trim();
   if (/(않고|않으면|못하고|안\s*되고)/.test(w)) p.push(`options.0.when '${w}'에 부정이 엮여 있어. options[0]은 무게를 더 지는 길이고 when은 그 길을 고를 긍정 조건(~가 줄면, ~가 합의되면)이어야 해. 필요하면 options[0]과 options[1]의 name·fit·cost·next를 서로 맞게 다시 써.`);
+  if (w && !/\d/.test(w) && !/(절반|이상|이하|이내|미만|넘|없|합의|차단|언팔|답장)/.test(w)) p.push(`options.0.when '${w}'에 판정 기준이 없어. 숫자나 '절반 이상', '~보다 줄면'처럼 맞는지 아닌지 바로 가릴 수 있는 기준으로 다시 써(diagnosis·issues에서 쓴 숫자를 활용).`);
   if (/확인되면$/.test(w) && !/(이상|이하|안이|넘|줄|늘|절반|없|충당|합의|\d)/.test(w)) p.push(`options.0.when '${w}'은 결과와 상관없이 참이 돼. 확인 결과가 어떤지(~가 절반 이상이면, ~로 충당되면)로 다시 써.`);
   const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
   if (!w || !/면$/.test(w)) p.push("options.0.when이 '~면'으로 끝나는 조건이 아니야.");
@@ -767,11 +770,11 @@ const POLISH_RULES = `너는 꿈 해몽 리포트의 교정자야. 리포트 전
 2. 사실: dreamRead에 꿈 글에 없는 장면(표정, 대사, 행동, 사람)이 있으면 그 부분만 빼. 어느 칸이든 고민 글에 없는 사실(보유액, 일정, 이미 한 일)을 전제했으면 빼거나 '만약 ~라면'으로.
 4. 칸끼리 모순: 한 칸은 어떤 자료를 쓰라고 하고 다른 칸은 그 자료로 판단하지 말라고 하면 하나로 맞춰. 계산식은 (목표액 - 이미 모은 돈) ÷ 한 달에 모을 수 있는 돈처럼 맞게.
 3. 시점: today/week에 아직 일어나지 않은 일(다음 회의 후 수정본 등)을 이미 있는 것처럼 쓴 곳.`;
-async function polishReport(inp, r, msLeft){
+async function polishReport(inp, r, msLeft, lab=null){
   const probs = polishProblems(r, inp);
   if (!probs.length) return {r, usage:null, n:0, probs:0};
   const user = `${userBlock(inp)}\n\n[코드가 찾은 문제]\n${probs.length ? probs.map((x,i)=>`${i+1}. ${x}`).join('\n') : '없음'}\n\n[리포트 JSON]\n${JSON.stringify(r)}`;
-  const P = await callModel({name:'dream_polish', system: POLISH_RULES, user, schema: POLISH_SCHEMA, maxOut: 5000, effort:'low', ms: msLeft});
+  const P = await callModel({name:'dream_polish', system: POLISH_RULES, user, schema: POLISH_SCHEMA, maxOut: 5000, effort:'low', ms: msLeft, ...(lab?{model:lab}:{})});
   if (!P.data) return {r, usage:null, n:0};
   const out = JSON.parse(JSON.stringify(r)); let n = 0;
   for (const f of (P.data.fixes||[])) {
@@ -839,7 +842,7 @@ async function writeReport(inp, choice, bp, lab=null){
   const usage = drafts.map(d=>d.usage);
   if (POLISH_ON && Date.now() - t0 < 45000) {
     const pre = finalize(JSON.parse(JSON.stringify(best.r)), bp);
-    const Pz = await polishReport(inp, pre, Math.min(30000, Math.max(12000, 80000 - (Date.now() - t0))));
+    const Pz = await polishReport(inp, pre, Math.min(30000, Math.max(12000, 80000 - (Date.now() - t0))), lab);
     if (Pz.usage) { usage.push(Pz.usage); best.r = Pz.r; best.polished = Pz.n; }
   }
   return {report: finalize(best.r, bp), pick:{chosen:best.k, totals:drafts.map(d=>({k:d.k,total:d.total,chk:d.chk})), note:''},
@@ -935,7 +938,7 @@ export default async function handler(req, res){
     const lab = labModel(req);
     const r = await writeReport(inp, choice, bp, lab);
     if (r.error) return res.status(r.error==='paused'||r.error==='busy'?503:502).json({error:r.error});
-    { let seen = 0; const dd = v => typeof v === 'string' ? v.replace(/예를\s*들(어|면)\s*,?\s*/g, m => (++seen <= 1 ? m : '')) : Array.isArray(v) ? v.map(dd) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, dd(x)])) : v; for (const k of ['summary','dreamRead','saju','diagnosis','issues','options','today','week','month','homework','closing']) r.report[k] = dd(r.report[k]); }
+    { let seen = 0; const dd = v => typeof v === 'string' ? v.replace(/예를\s*들(어|면)\s*,?\s*/g, m => (++seen <= 1 ? m : '')) : Array.isArray(v) ? v.map(dd) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, dd(x)])) : v; for (const k of ['diagnosis','issues','options','dreamRead','saju']) r.report[k] = dd(r.report[k]); for (const k of ['summary','today','week','month','homework','closing','sentence']) if (typeof r.report[k] === 'string') r.report[k] = r.report[k].replace(/예를\s*들(어|면)\s*,?\s*/g, ''); for (const k of ['today','week','month','homework']) if (typeof r.report[k] === 'string') r.report[k] = r.report[k].replace(/(아래|위)\s*문장/g, '보낼 문장'); }
     if (choice.distress === 'none') r.report.comfort = '';
     if (!bp.dm) r.report.saju = '';
     console.log(JSON.stringify({event:'dream_read',version:VERSION,lab:lab||undefined,type:bp.type,level:bp.level,cat:inp.cat,pick:r.pick.chosen,totals:r.pick.totals.map(t=>t.total),used:r.pick.totals.map(t=>t.chk.used),usage:r.usage}));
