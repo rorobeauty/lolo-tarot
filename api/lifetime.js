@@ -282,9 +282,10 @@ async function advise40(req,res,c,r,d,choice){
  const basic=(why)=>res.status(200).json({r,d,mode:why});
  if(d.guard95||['안전','건강','자산','법률'].includes(d.topic)||/극단적|자해|죽고|폭력|학대|범죄|협박|성폭|학폭|임신|진료|의료|질환|진단|처방|약물|우울|치료|소송|도박|투자|매매|암진단|사기/.test(c.q.replace(/\s/g,'')))return basic('protected');
  if(!process.env.LOLO_OPENAI_API_KEY?.trim()||process.env.LOLO_PAUSED_LIFE_AI==='1')return basic('fixed');
- const key=_ip(req),now=Date.now(),prev=(limits40.get(key)||[]).filter(t=>t>now-86400000);
- if(prev.length>=3)return basic('limited');
- if(limits40.size>4096){for(const [k,v] of limits40)if(!v.some(t=>t>now-86400000))limits40.delete(k);if(limits40.size>4096)return basic('limited')}
+ const key=_ip(req),now=Date.now(),dayStart=Math.floor((now+32400000)/86400000)*86400000-32400000;
+ const prev=(limits40.get(key)||[]).filter(t=>t>=dayStart);
+ if(prev.length>=2)return basic('limited');
+ if(limits40.size>4096){for(const [k,v] of limits40)if(!v.some(t=>t>=dayStart))limits40.delete(k);if(limits40.size>4096)return basic('limited')}
  limits40.set(key,[...prev,now]);
  const hint=Number.isInteger(choice)&&focus40[choice]?focus40[choice]:null;
  const monthSign=sinsin(r.day,BR_MAIN[BRS.indexOf(r.pillars[1][1])]),innerSign=sinsin(r.day,BR_MAIN[BRS.indexOf(r.pillars[2][1])]);
