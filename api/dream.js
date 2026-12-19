@@ -437,7 +437,8 @@ const WRITE_RULES = `반드시 지킬 것
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
 - [이 분야 전문가 체크]에서 이 고민에 맞는 것을 최소 2개 골라 사용자 숫자·날짜에 대입한 판단으로 써(issues나 options 안에).
 - options: 2개. 첫 번째 when이 핵심이야(두 번째 when은 화면에서 '위 조건 중 하나라도 안 되면'으로 자동 처리되니 아무렇게나 써도 돼). 첫 번째 when은 하기만 하면 참이 되는 행동(나누면, 정하면)이 아니라 확인 결과(~가 줄면, ~가 지원되면)여야 하고, diagnosis ①의 쟁점 핵심어를 1~2개 넣어. 고민에 몸의 신호(숨 막힘, 잠 못 잠 등)가 있으면 버티는 쪽 when에 그 신호가 줄었는지를 꼭 넣어. 이별·연애 고민이면 연락하는 쪽 when에 상대 신호(차단·언팔이 없는지)를 꼭 넣어. when에 나오는 말은 무엇을 뜻하는지 분명하게(예: '연구실 인건비·등록금 지원'). when은 오늘~30일 안에 실제로 확인할 수 있는 사실이어야 해(남은 기간에 불가능한 목표 달성 여부 금지). when(이 길을 고를 조건, '~면'으로 끝나는 30자 이내 절. 두 when은 같은 확인 항목의 두 결과여야 해. 예: '연구실 인건비·등록금 지원이 확인되면' / '지원이 없거나 석사가 우대에 그치면'), name(짧은 선택지 이름, 명사형 예: 대학원 진학, 바로 취업), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
-- today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료·질문·도구로. issues에서 꼽은 가장 싸고 중요한 확인 하나는 today나 week에 반드시 넣어. month는 30일 안에 할 행동만 써(결정 문장은 화면에서 자동으로 붙어). month에서 판단할 재료는 today·week·homework 중 하나가 미리 만들어 둬야 해(기록·확인 행동).
+- today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료·질문·도구로. issues에서 꼽은 가장 싸고 중요한 확인 하나는 today나 week에 반드시 넣어. month는 30일 안에 판단 재료를 모으는 행동만 써(연락하기·신청하기·계약하기처럼 선택지를 실행하는 행동 금지, 결정 문장은 화면에서 자동으로 붙어). month에서 판단할 재료는 today·week·homework 중 하나가 미리 만들어 둬야 해(기록·확인 행동).
+- sentence 틀(받는 사람별): 가족이면 이유 한 구절 + 계획 + 부탁, 윗사람이면 부탁으로 시작 + 이유, 전 애인이면 원인 인정 + 목적 하나(물음 없이), 나에게면 숫자가 든 규칙 한 줄.
 - sendTo: 받는 사람 호칭 하나(예: 교수님, 팀장님, 엄마, 전 남친). 고민 글에 상대가 없으면 정확히 '나에게'.
 - sentence: sendTo에게 보낼 말. 고민 글에 나온 실제 인물(교수님, 팀장님, 엄마, 전 남친 등) 한 명에게 보낼 메시지 1~2문장, 마침표까지. 그 관계의 말투로(윗사람에게는 존댓말, 애인·가족에게는 반말). 고민의 핵심 원인을 한 구절은 담아. 오랜만의 첫 연락이면 가벼운 인사로 시작하고, 목적은 하나만 담아(사과면 사과, 안부면 안부). 앞에서 리포트가 정한 원칙과 어긋나면 안 돼. 사용자가 아직 정하지 않은 결정을 전제하지 마. '친구야'처럼 입력에 없는 사람에게 보내는 말 금지. 보내는 이유(사과·안부·요청 중 하나)가 분명해야 하고, 상대가 받아서 답할 수 있는 말이어야 해. 고민 글에 상대가 없으면 휴대폰 메모에 붙여 둘 공백 포함 40자 이내 규칙 한 줄로 써(계획 요약 말고 지킬 규칙만, 숫자 포함)(예: 매달 25일 선저축 40만 원, 배달은 주 1회). 따옴표 없이.
 - homework: 2주 숙제 한 문장. 끝났는지 확인할 수 있게 횟수·기록·숫자를 넣어('태도를 반복해'처럼 확인 못 하는 행동 금지). today와 같은 행동 금지, 한 달 칸에서 정할 것을 전제하지 마. 진단에서 끌어낸, today/week/month와 겹치지 않는 습관형 행동(2주 동안 반복하거나 지켜볼 것). 설계도의 '2주 행동'은 꿈 유형의 취지일 뿐이니 이 고민과 어긋나면 버려. 꿈 속 인물(돌아가신 분 등)에게 편지 쓰기처럼 고민과 직접 상관없는 숙제는 금지.
@@ -620,7 +621,8 @@ export function finalize(r, bp){
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
   if (r && r.dreamRead) { let ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) ps = ps.slice(0,-1);
     const srcAll = [bp.inpText||''].join(' ');
-    const kept = ps.filter(p => !(bp.cat !== 'money' && /(재물|태몽|금전운|돈복)/.test(p)) && !(/다면/.test(p) && /(덤덤|이상했|서러|서운했|슬펐|무서웠|불안했|편안했)/.test(p) && !/(덤덤|이상|서러|서운|슬프|슬펐|무서|불안|편안)/.test(srcAll)));
+    if (bp.cat !== 'money') ps = ps.map(p => p.replace(/(재물운|금전운|돈복)/g,'좋은 기회').replace(/재물/g,'좋은 기회'));
+    const kept = ps.filter((p,i) => !(i > 0 && bp.cat !== 'money' && /태몽/.test(p)) && !(/다면/.test(p) && /(덤덤|이상했|서러|서운했|슬펐|무서웠|불안했|편안했)/.test(p) && !/(덤덤|이상|서러|서운|슬프|슬펐|무서|불안|편안)/.test(srcAll)));
     if (kept.length >= 3) ps = kept; r.dreamRead = ps.join(' '); }
   if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|비견|겁재|식신|상관|정재|편재|정관|편관|정인|편인|세운|월운|일지)/.test(p)); const kp2 = kp.filter(p => !/\d+\s*만\s*원/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|세운|월운|일지)/.test(p)); if (kp2.length >= 3) r.saju = kp2.join(' '); }
   if (r && (r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 45) { const c = String(r.sentence).split(/(?<=[.!?,])\s+/)[0]; if (c.length <= 45) r.sentence = c.replace(/,$/,'.'); }
@@ -633,12 +635,19 @@ export function finalize(r, bp){
     const jo = (w, a, b) => { const c = w.charCodeAt(w.length-1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b; };
     const mentions = p => [o0.n, o1.n].some(n => n.length >= 2 && p.includes(n)) || /(결론은|쪽이\s*맞아|하는\s*쪽으로\s*판단|중\s*하나를\s*정)/.test(p);
     { const ps = String(r.diagnosis||'').split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter((p,i) => i < 2 || !mentions(p)).filter((p,i) => !(i >= 1 && mentions(p))); r.diagnosis = (kp.length ? kp : ps).slice(0,2).join(' '); if (bp.moneyCalc && !r.diagnosis.includes(bp.moneyCalc.key)) r.diagnosis += ' ' + bp.moneyCalc.text; }
-    if (r.month) { const ps = String(r.month).split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter(p => !mentions(p)); if (kp.length) r.month = kp.join(' '); }
+    if (r.month) { const ps = String(r.month).split(/(?<=[.!?])\s+/).filter(Boolean); const kp = ps.filter(p => !mentions(p) && !/(연락(해|하거나|하고|을\s*해)|메시지를\s*보내|보내\.|신청을?\s*시작|선택한\s*길|계약해|이사해|퇴사해|사직서)/.test(p)); if (!kp.length) kp.push('30일 동안 오늘과 이번 주에 모은 기록과 확인 결과를 한 장에 정리해 위 조건에 맞는지 표시해.'); if (kp.length) r.month = kp.join(' '); }
+    if (ok) { const f0 = String(r.options[0].fit||''), f1 = String(r.options[1].fit||''); if (!f0.startsWith(o0.w)) r.options[0].fit = `${o0.w} 이 길이야. ${f0}`.trim(); const w1 = r.options[1].when; if (!f1.startsWith(w1)) r.options[1].fit = `${w1} 이 길이야. ${f1}`.trim(); }
     const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${multi ? '그중 하나라도 안 되면' : '아니면'} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
     if (!String(r.diagnosis||'').includes('결론은')) r.diagnosis = (String(r.diagnosis||'').trim() + ' ' + conc).trim();
     const decide = `이 결과로 '${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나를 정해.`;
     if (bp.soonDeadline) { if (r.week && !r.week.includes(decide)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
     else if (r.month && !/30일째/.test(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
+  }
+  if (r && bp.flow && r.saju) {
+    r.saju = String(r.saju).replace(/월지/g,'이번 달 지지').replace(/월간(?!\s*·)/g,'이번 달 천간').replace(/쪽이\s*맞아/g,'쪽에 힘이 실려');
+    const fx = sajuFocus(bp.flow, bp.cat); const names = [...fx.matchAll(/관계 → ([가-힣]+)\(([^)]*)\): ([^\[]+)\[/g)].map(m => ({n:m[1], d:m[3].trim()}));
+    const miss = names.filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i && !r.saju.includes(x.n));
+    if (miss.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; for (const x of miss.slice(0,1)) ps.push(`이 시기에는 ${x.n}도 걸려 있는데, ${x.d}이야.`); if (last) ps.push(last); r.saju = ps.join(' '); }
   }
   if (r && bp.flow && r.saju && !/(일간에게|오행이라|오행이어서)/.test(r.saju)) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|[해묘오]와\s*미)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; if (!(g && ps[hi].includes(g))) ps.splice(hi+1, 0, ...pl); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
@@ -718,6 +727,7 @@ export function polishProblems(r, inp){
   const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
   for (const n of optMismatch(r)) p.push(`선택지 '${n}'이 diagnosis의 조건부 결론과 month 어디에도 안 나와. diagnosis ③을 'A가 확인되면 (선택지1), 아니면 (선택지2)'처럼 두 선택지에 1:1로 대응하게 고치고, month의 30일째 결정 기준도 두 선택지 중 하나를 고르는 기준으로 맞춰.`);
   if (/(전\s*남친|전\s*여친|전\s*애인|그\s*사람)/.test(r.sendTo||'') && /\?/.test(r.sentence||'')) p.push('sentence가 답을 요구해(물음표). 첫 연락은 답을 요구하지 않는다는 원칙대로, 물음 없이 하고 싶은 말 하나만 담아 다시 써.');
+  if (/^(엄마|아빠|부모님|언니|오빠|누나|형)$/.test((r.sendTo||'').trim()) && !/(때문|서|라서|니까|해서)/.test(String(r.sentence||''))) p.push('가족에게 보내는 sentence에 이유 한 구절(예: 회사까지 왕복 3시간이라서)이 없어. 이유 + 계획 + 부탁 순서로 다시 써.');
   if (/님$/.test((r.sendTo||'').trim()) && !/(여쭤|부탁|요청|드려도|주실|해 주시|가능할지|괜찮으시)/.test(String(r.sentence||'').split(/(?<=[.!?])\s+/)[0]||'')) p.push('윗사람에게 보내는 sentence가 요청으로 시작하지 않아. 첫 문장을 요청(예: ~를 여쭤보고 싶습니다)으로 시작하게 다시 써.');
   const PERSON = src.match(/(전\s*남친|전\s*여친|전\s*애인|교수님|팀장님|엄마|아빠|남친|여친|친구)/);
   if ((r.sendTo||'').trim()==='나에게' && PERSON) p.push(`고민 글에 '${PERSON[1]}'이 있는데 sendTo가 '나에게'야. sendTo를 '${PERSON[1]}'로 바꾸고 sentence도 그 사람에게 보낼 말로 다시 써(답을 요구하지 않는 서술형).`);
@@ -880,6 +890,7 @@ export default async function handler(req, res){
     if (!ok(a.data)) return res.status(a.error==='paused'||a.error==='busy'?503:502).json({error:a.error||'upstream'});
     const m = mergeExtract(a.data, null);
     cueGuard(m.choice, inp.dream);
+    if (m.choice.distress === 'none' && /(숨이?\s*막|잠을?\s*못\s*자|눈물이?\s*나|가슴이?\s*답답|너무\s*지쳐|번아웃)/.test([inp.concern, ...(inp.answers||[])].join(' '))) m.choice.distress = 'low';
     console.log(JSON.stringify({event:'dream_extract',version:VERSION,distress:m.choice.distress,usage:a.usage}));
     return res.status(200).json({version:VERSION, ...m, ticket:newTicket(inp)});
   }
