@@ -440,7 +440,7 @@ const WRITE_RULES = `반드시 지킬 것
 항목별 분량과 내용
 - summary: 35자 이내 판단 한 줄. 사용자가 아직 정하지 않은 결정은 대신 내리지 말고 판단 기준을 말해.
 - comfort: [마음 상태]가 none이면 빈 문자열. low나 crisis면 지금 마음을 알아주는 3~4문장(상담전화 안내는 쓰지 마).
-- dreamRead: 350~480자, 5문장 이내. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일이 뜻을 어떻게 구체화하는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민 속 어떤 사실과 맞닿아 있는지(꿈 장면 하나 ↔ 고민 사실 하나). 마지막 문장은 '~로 읽혀/~에 가까워'로 끝나는 해석이고, 해야 할 일·때·방법을 담지 마. [막힌 곳]·[감정] 같은 분류값은 꿈 해석에 쓰지 마(사용자가 쓴 말만).
+- dreamRead: 350~450자. 한 문장은 90자 이내로 끊고, 쉼표로 절을 두 번 넘게 이어 붙이지 마. ①주인공 상징을 전통 해몽에서 왜 그렇게 보는지 ②꿈 글의 고유한 디테일이 뜻을 어떻게 구체화하는지 ③마지막 장면의 행동·감정·결말이 가리키는 것 ④그래서 이 꿈이 지금 고민 속 어떤 사실과 맞닿아 있는지(꿈 장면 하나 ↔ 고민 사실 하나). 마지막 문장은 '~로 읽혀/~에 가까워'로 끝나는 해석이고, 해야 할 일·때·방법을 담지 마. [막힌 곳]·[감정] 같은 분류값은 꿈 해석에 쓰지 마(사용자가 쓴 말만).
 - saju: 사주가 없으면 빈 문자열. 있으면 280~400자. 반합·합을 쓸 때는 설계도에 적힌 원리 한 줄(어떤 오행으로 묶이고 그게 이 일간에게 왜 그 십성인지)을 같이 써. 사주 흐름이 고민의 핵심 방향과 어긋나면 억지로 잇지 말고 '이번 고민의 핵심 근거는 아니야'라고 낮춰. 십성에서 행동을 끌어내지 마('비견이니 직접 분류해' 금지). 사주 칸은 시기의 흐름과 어느 길에 힘이 실리는지만 말해. 합은 '묶여서 지금 자리·관계에 머무르게 하는 힘', 충은 '자리를 움직이게 하는 힘'이라는 원리대로 풀어.
 - diagnosis: 정확히 2문장(90~160자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만). 결론 문장은 쓰지 마(options의 when으로 화면에서 자동으로 붙어). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
@@ -651,16 +651,18 @@ export function finalize(r, bp){
     const conc = ok ? `결론은 ${o0.w} ${o0.n} 쪽, ${multi ? '그중 하나라도 안 되면' : '아니면'} ${o1.n} 쪽이야.` : `'${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나는 아래 확인 결과로 정해.`;
     if (!String(r.diagnosis||'').includes('결론은')) r.diagnosis = (String(r.diagnosis||'').trim() + ' ' + conc).trim();
     const decide = `이 결과로 '${o0.n}'${jo(o0.n,'과','와')} '${o1.n}' 중 하나를 정해.`;
-    if (bp.soonDeadline) { if (r.week && !r.week.includes(decide)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
-    else if (r.month && !/30일째/.test(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
+    const hasDecide = t => /(중\s*하나를\s*(정|골)|하나로\s*정|어느\s*쪽으로\s*갈지\s*정)/.test(String(t||'')) || (String(t||'').includes(o0.n) && String(t||'').includes(o1.n));
+    if (bp.soonDeadline) { if (r.week && !hasDecide(r.week)) r.week = String(r.week).trim() + ' 이번 주 안에 ' + decide; }
+    else if (r.month && !/30일째/.test(r.month) && !hasDecide(r.month)) r.month = String(r.month).trim() + ' 30일째에는 ' + decide;
   }
   if (r && bp.flow && r.saju) {
-    r.saju = String(r.saju).replace(/월지/g,'이번 달 지지').replace(/월간(?!\s*·)/g,'이번 달 천간').replace(/쪽이\s*맞아/g,'쪽에 힘이 실려');
+    r.saju = String(r.saju).replace(/[해인사신][묘오유자][미술축진]\s*삼합의\s*([목화토금수])\s*(기운)?(으로|로)/g, '반합해 $1 기운으로').replace(/[해인사신][묘오유자][미술축진]\s*삼합/g, '반합').replace(/삼합/g, '반합').replace(/월지/g,'이번 달 지지').replace(/월간(?!\s*·)/g,'이번 달 천간').replace(/쪽이\s*맞아/g,'쪽에 힘이 실려');
     const fx = sajuFocus(bp.flow, bp.cat); const names = []; let per = ''; for (const line of fx.split('\n')) { const h = line.match(/^\[(지금|다음 해), ([^\]]+)\]/); if (h) per = h[1] === '지금' ? `${bp.flow.year.label} 세운과 이번 달 사이` : `${bp.flow.next.label} 세운`; const mm = line.match(/관계 → ([가-힣]+)\(([^)]*)\): ([^\[]+)\[/); if (mm) names.push({n:mm[1], d:mm[3].trim(), per}); }
     const miss = names.filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i && !r.saju.includes(x.n));
     if (miss.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; for (const x of miss.slice(0,1)) ps.push(`${x.per}에는 ${x.n}도 걸려 있는데, ${x.d}이야.`); if (last) ps.push(last); r.saju = ps.join(' '); }
   }
-  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|합은|합해|합하|합,|[해묘오]와\s*미|[해묘오]의\s*합)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; const near = ps.slice(hi, hi+3).join(' '); if (!/(일간|오행)/.test(String(r.saju)) && !(g && near.includes(g))) ps.splice(hi+1, 0, ...pl.filter(x => !/보조 근거/.test(x) || !/근거/.test(String(r.saju)))); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
+  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const BR = {자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'}; const pair = ((pl[0]||'').match(/([子丑寅卯辰巳午未申酉戌亥]).*?([子丑寅卯辰巳午未申酉戌亥])/)||[]).slice(1); const hasPair = p => pair.length === 2 && pair.every(h => p.includes(h) || Object.entries(BR).some(([k,v]) => v===h && new RegExp(`(^|[^가-힣])${k}(와|과|는|은|가|이|의|\\s|,)`).test(p)));
+        const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|합은|합해|합하|합,|[해묘오]와\s*미|[해묘오]의\s*합)/.test(p) || (hasPair(p) && /(묶|합)/.test(p))); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; const near = ps.slice(hi, hi+3).join(' '); if (!/(일간|오행)/.test(String(r.saju)) && !(g && near.includes(g))) ps.splice(hi+1, 0, ...pl.filter(x => !/보조 근거/.test(x) || !/근거/.test(String(r.saju)))); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
