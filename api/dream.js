@@ -419,6 +419,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+24. 사용자가 쓴 표현 그대로(29살을 '만 29세'로, '저축을 거의 못 해'를 '모아 둔 돈이 없어'로 바꾸지 마). 꿈 속 행동의 주어도 그대로(상대만 웃었으면 '너희는 웃었고' 금지). sentence가 윗사람에게 가면 불만이 아니라 요청으로 시작해('~를 여쭤보고 싶습니다'). 독립·이직 같은 결정을 가족에게 알리는 sentence에는 그 이유(예: 통근 왕복 3시간) 한 구절을 꼭 넣어.
 23. 사주 해석은 고민 속 구체 행동(예: 월급날 자동이체, 교수님 면담)과 시점(이번 달, 2027년 입춘 이후)으로 연결해. 두 해에 같은 관계가 나오면 두 번째는 '그 흐름이 다음 해에도 이어진다' 한 줄로 줄여. 생년월일이 없으면 사주·명리 이야기를 어느 칸에서도 하지 마('사주는 제공되지 않아' 같은 말도 금지). 세미콜론(;) 쓰지 마.
 22. diagnosis와 closing에서 꿈 해석·사주 해석을 다시 요약하지 마(그건 앞 칸 몫). 가장 급한 확인(마감이 걸린 일)은 today나 week에 둬. 입력에 나온 사실(나이, 기간, 금액, 사람)은 빠짐없이 한 번은 판단에 써.
 21. 같은 핵심 구절(예: 왕복 3시간, 1:1 면담)은 리포트 전체에서 3번까지만. 해몽 근거 상자 문장을 본문에 다시 쓰지 말고, 꿈 장면 하나를 고민 속 사실 하나에 정확히 대응시켜(예: 말없이 웃음 ↔ 이별 이유였던 연락 부족). 칸끼리 모순 금지: 하지 말라고 한 행동을 다른 칸에서 시키지 마.
@@ -466,6 +467,7 @@ const RELS = [
   [['관성','비겁'],'관성극비겁(관성이 비겁을 누름): 조직·규칙이 내 고집과 속도를 다듬는 흐름']
 ];
 const REL_WORD = {비겁:'나와 같은 오행', 식상:'내가 낳는 오행', 재성:'내가 이기는 오행', 관성:'나를 이기는 오행', 인성:'나를 낳는 오행'};
+const HAP_EL = {'子丑':4,'寅亥':0,'卯戌':2,'辰酉':6,'巳申':8,'午未':2};
 const SAMHAP = [['申子辰',8],['亥卯未',0],['寅午戌',2],['巳酉丑',6]];
 const CHUNG = ['子午','丑未','寅申','卯酉','辰戌','巳亥'], HAP = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
 function branchLinks(list, ds){
@@ -476,8 +478,8 @@ function branchLinks(list, ds){
     const p = [a+b, b+a];
     if (CHUNG.some(x=>p.includes(x))) out.push(`${an}(${a})와 ${bn}(${b})의 충(沖): 두 자리가 부딪혀 자리 이동·변화·결정이 생기기 쉬운 흐름`);
     const sh = SAMHAP.find(([g]) => g.includes(a) && g.includes(b));
-    if (sh && !CHUNG.some(x=>p.includes(x))) { const god = tenGod(ds, sh[1]); { const weak = !(a===sh[0][1] || b===sh[0][1]); out.push(`${an}(${a})와 ${bn}(${b})의 ${weak?`약한 반합(중심 글자 ${sh[0][1]}가 빠진 조합이라 약하게 봐)`:'반합(半合)'}: ${sh[0]} 삼합의 ${EL[sh[1]]} 기운으로 묶여(${EL[ds]} 일간에게 ${EL[sh[1]]}은 ${REL_WORD[GROUP[god]]}이라서 ${GROUP[god]}) ${GROUP[god]}(${GROUP_MEAN[GROUP[god]]}) 쪽 힘이 ${weak?'조금 ':''}커지는 흐름${weak?'. 판단의 보조 근거로만 써':''}`); } }
-    if (HAP.some(x=>p.includes(x))) out.push(`${an}(${a})와 ${bn}(${b})의 합(合): 두 자리가 묶여 쉽게 떨어지지 않는 흐름(지금 자리·관계에 머무르게 하는 힘, 협력과 인연)`);
+    if (sh && !CHUNG.some(x=>p.includes(x))) { const god = tenGod(ds, sh[1]); { const weak = !(a===sh[0][1] || b===sh[0][1]); out.push(`${an}(${a})와 ${bn}(${b})의 ${weak?`약한 반합(중심 글자 ${sh[0][1]}가 빠진 조합이라 약하게 봐)`:'반합(半合)'}: ${sh[0]} 삼합의 ${EL[sh[1]]} 기운으로 묶여(${EL[ds]} 일간에게 ${EL[sh[1]]}${'목금'.includes(EL[sh[1]])?'은':'는'} ${REL_WORD[GROUP[god]]}이라서 ${GROUP[god]}) ${GROUP[god]}(${GROUP_MEAN[GROUP[god]]}) 쪽 힘이 ${weak?'조금 ':''}커지는 흐름${weak?'. 판단의 보조 근거로만 써':''}`); } }
+    const hk = HAP.find(x=>p.includes(x)); if (hk) { const hg = tenGod(ds, HAP_EL[hk]); out.push(`${an}(${a})와 ${bn}(${b})의 육합(六合, ${hk}합 ${EL[HAP_EL[hk]]}${hk==='午未'?'(학파에 따라 토)':''}, ${EL[ds]} 일간에게 ${EL[HAP_EL[hk]]}${'목금'.includes(EL[HAP_EL[hk]])?'은':'는'} ${REL_WORD[GROUP[hg]]}이라서 ${GROUP[hg]}): 두 자리가 묶여 쉽게 떨어지지 않는 흐름(지금 자리·관계에 머무르게 하는 힘, 협력과 인연)`); }
   }
   return out;
 }
@@ -591,7 +593,9 @@ function dropRecap(t){
 }
 const NO_SAJU = /(사주|명리|생년월일|세운|일주)/;
 const PRESCRIBE = /(할\s*때라|해야|선명해진다|정해야|확인해야|확인할\s*때|세워야|고를\s*때|필요하다는|필요해|해야\s*한다는|하라는|하는\s*게\s*(맞|좋|낫)|확인하라|정하라|먼저\s*[가-힣]+\s*(해|하라))/;
+function cleanChars(v){ return typeof v === 'string' ? v.replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
 export function finalize(r, bp){
+  if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = cleanChars(r[k]); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
   if (r && r.dreamRead) { const ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) r.dreamRead = ps.slice(0,-1).join(' '); }
   if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p)); if (kp.length >= 3) r.saju = kp.join(' '); }
@@ -633,6 +637,8 @@ async function reviewReport(inp, choice, bp, draft, msLeft){
 
 // ── 부분 교정: 코드가 찾은 문제가 있는 칸만 다시 쓴다(전체 재작성 금지) ──
 const POLISH_ON = true;
+const BAD_CHARS = /[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]/;
+const POLISH_META = /(꿈에\s*(나오지|없)[^.]*(않을게|보태지|빼겠|뺄게)|보태진\s*않|교정|수정했|고쳤어|점검 결과|원문)/;
 const POLISH_SCHEMA = obj({fixes: arr(obj({path:str, text:str}),0,6)});
 const POLISH_PATHS = /^(summary|dreamRead|saju|diagnosis|today|week|month|homework|sentence|closing|issues\.[0-2]\.body|options\.[01]\.(fit|cost|next))$/;
 function fieldList(r){
@@ -651,10 +657,19 @@ export function repeats(r){
   return [...cnt.entries()].filter(([p,e]) => e.n >= 4 && e.f.size >= 3).map(([p,e]) => ({p, n:e.n, f:[...e.f]})).sort((a,b)=>b.n-a.n).slice(0,4);
 }
 function overlap(a, b){ const A = shingles(a), B = shingles(b); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.min(A.size, B.size); }
-function polishProblems(r){
+const OPT_STOP = /^(하기|먼저|바로|계속|지금|그냥|일단|당분간|조금|더)$/;
+function optMismatch(r){
+  const tgt = [r.diagnosis, r.month, r.summary].join(' ');
+  return (r.options||[]).map(o => String(o.name||'')).filter(n => { const w = n.replace(/[^가-힣0-9 ]/g,' ').split(/\s+/).map(x=>x.replace(/(하기|기|을|를|에|의|로|으로)$/,'')).filter(x=>x.length>=2 && !OPT_STOP.test(x)); return w.length && !w.some(x => tgt.includes(x)); });
+}
+export function polishProblems(r, inp){
   const p = [];
-  for (const x of repeats(r)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
-  if (overlap(r.homework||'', r.today||'') >= 0.3) p.push('homework가 today와 같은 행동이야. homework를 2주 동안 반복하는, 횟수·기록이 있는 다른 습관 행동으로 바꿔.');
+  const src = [inp?.concern||'', ...(inp?.answers||[])].join(' ');
+  for (const n of optMismatch(r)) p.push(`선택지 '${n}'이 diagnosis의 조건부 결론과 month 어디에도 안 나와. diagnosis ③을 'A가 확인되면 (선택지1), 아니면 (선택지2)'처럼 두 선택지에 1:1로 대응하게 고치고, month의 30일째 결정 기준도 두 선택지 중 하나를 고르는 기준으로 맞춰.`);
+  if ((r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 40) p.push('sentence가 40자를 넘어. 공백 포함 40자 이내, 숫자가 든 지킬 규칙 한 줄로 줄여.');
+  if (/(모아\s*둔|저축(액|한\s*돈)?(이|은)?\s*(거의\s*)?없|잔고가\s*없|보유액)/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(모아\s*둔|잔고|통장에)/.test(src)) p.push('사용자는 모아 둔 돈(보유액)을 말한 적이 없어. 보유액이 없다고 전제한 문장을 고쳐(확인할 대상으로만 써).');
+  for (const x of repeats(r).filter(x=>x.n>=5)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
+  if (overlap(r.homework||'', r.today||'') >= 0.35) p.push('homework가 today와 같은 행동이야. homework를 2주 동안 반복하는, 횟수·기록이 있는 다른 습관 행동으로 바꿔.');
   if (/흔히\s*쓰는\s*기준|흔한\s*기준/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(30\s*%|주거비)/.test(fieldList(r).map(x=>x[1]).join(' '))) p.push("'흔히 쓰는 기준'은 경험칙 수치에만 쓰는 말이야. 단순 계산 앞에 붙은 곳은 그 말만 빼.");
   return p;
 }
@@ -665,20 +680,23 @@ const POLISH_RULES = `너는 꿈 해몽 리포트의 교정자야. 리포트 전
 - path는 summary, dreamRead, saju, diagnosis, today, week, month, homework, sentence, closing, issues.0.body~issues.2.body, options.0.fit/cost/next, options.1.fit/cost/next 중 하나.
 - 고칠 게 없으면 fixes를 빈 배열로.
 점검할 것(아래 [코드가 찾은 문제]를 먼저, 그다음 1~3을 확인)
+고친 문장 안에 '꿈에 나오지 않았으니', '고쳤어' 같은 점검 메모를 쓰지 마. 한국어만 써.
 1. 결론 일치: diagnosis의 조건부 결론, month의 30일째 결정 기준, options 두 길, summary가 같은 판단인지. diagnosis나 month에 options에 없는 길이 나오거나 서로 다른 결론이면 diagnosis나 month를 고쳐. 남은 기간으로 불가능한 경로를 결론에 두지 마.
 2. 사실: dreamRead에 꿈 글에 없는 장면(표정, 대사, 행동, 사람)이 있으면 그 부분만 빼. 어느 칸이든 고민 글에 없는 사실(보유액, 일정, 이미 한 일)을 전제했으면 빼거나 '만약 ~라면'으로.
 3. 시점: today/week에 아직 일어나지 않은 일(다음 회의 후 수정본 등)을 이미 있는 것처럼 쓴 곳.`;
 async function polishReport(inp, r, msLeft){
-  const probs = polishProblems(r);
+  const probs = polishProblems(r, inp);
+  if (!probs.length) return {r, usage:null, n:0, probs:0};
   const user = `${userBlock(inp)}\n\n[코드가 찾은 문제]\n${probs.length ? probs.map((x,i)=>`${i+1}. ${x}`).join('\n') : '없음'}\n\n[리포트 JSON]\n${JSON.stringify(r)}`;
   const P = await callModel({name:'dream_polish', system: POLISH_RULES, user, schema: POLISH_SCHEMA, maxOut: 5000, effort:'low', ms: msLeft});
   if (!P.data) return {r, usage:null, n:0};
   const out = JSON.parse(JSON.stringify(r)); let n = 0;
   for (const f of (P.data.fixes||[])) {
-    if (!POLISH_PATHS.test(f.path) || !f.text || HARD.test(f.text) || META_WORD.test(f.text)) continue;
+    if (!POLISH_PATHS.test(f.path) || !f.text || HARD.test(f.text) || META_WORD.test(f.text) || BAD_CHARS.test(f.text) || POLISH_META.test(f.text)) continue;
     const seg = f.path.split('.');
     const old = seg.length === 1 ? out[seg[0]] : out[seg[0]]?.[+seg[1]]?.[seg[2]];
-    if (typeof old !== 'string' || f.text.length < old.length * 0.55) continue;
+    if (typeof old !== 'string' || f.text.length < old.length * 0.55 || f.text.length > old.length * 1.6) continue;
+    if (f.path === 'sentence' && (r.sendTo||'').trim()==='나에게' && f.text.length > 40) continue;
     if (seg.length === 1) out[seg[0]] = f.text; else out[seg[0]][+seg[1]][seg[2]] = f.text;
     n++;
   }
