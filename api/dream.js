@@ -254,8 +254,8 @@ function validChoice(x){
 
 // ── 모델 호출 (OpenAI Responses API, 저장 안 함) ──
 const MODEL = 'gpt-6-luna';
-// 리포트 작성·교정 모델(2026-12-19 로로 승인: 평균 92점 구성)
-const REPORT_MODEL = 'gpt-6.2-sol';
+// 리포트 작성·교정 모델: 2026-12-19 로로 결정으로 비용 때문에 Luna 유지(null이면 기본 MODEL, 초안 2개 병렬)
+const REPORT_MODEL = null;
 // 품질 실험용: 비밀 헤더가 맞을 때만 상위 모델로 리포트 작성(일반 사용자는 항상 MODEL)
 const LAB_HASH = 'c8a2c8b51beec688506b7444678ccd7e64666f42b24a15792517a84fa723ded2';
 const LAB_MODELS = ['gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'];
