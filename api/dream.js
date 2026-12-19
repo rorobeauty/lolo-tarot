@@ -338,6 +338,7 @@ export function cueGuard(choice, dream){
     for (const [id, re] of ACT_CUE) for (const m of t.matchAll(re)) if (!best || m.index > best.i) best = {id, i:m.index};
     if (best) choice.action = best.id;
   }
+  if (SYM[choice.symbol] && SYM[choice.symbol].c === '사람' && choice.action === 'meet' && /(주셨|줬어|줬는데|주더라|주었|건네|까\s*주|먹여\s*주|챙겨\s*주|받았)/.test(t)) choice.action = 'get';
   // 사람이 나와서 같이 지낸 꿈은 '만남'으로 고정. 그 사람에게 뭔가를 받은 단서가 있을 때만 '받음'.
   if (SYM[choice.symbol] && SYM[choice.symbol].c === '사람' && choice.action === 'get'
       && !/(받았|받고|받아|주셨|줬어|줬는데|주더라|주었|주웠|얻었|건네|선물)/.test(t)
@@ -419,6 +420,7 @@ const WRITE_RULES = `반드시 지킬 것
 16. 처음부터 끝까지 자연스러운 반말(~해, ~야, ~거든, ~지). 해라체(~다.) 금지. 보고서·번역투 어휘 금지: 산출, 타당, 성립, 관건, 실익, 시나리오, 합리적, 예컨대, 구조야, 판단 근거로 삼아, ~하는 편이 낫다. '~해 봐/확인해'로 끝나는 체크리스트식 문장을 세 번 연달아 쓰지 마.
 17. 위로·공감 상투어 금지: '자연스러운 고민', '충분히 그럴 수 있어', '네가 부족해서가 아니라', '괜찮아', '잘하고 있어', '힘들었겠다', '마음이 복잡', '움직이고 있다는 뜻', '첫걸음', '스스로를 믿어', '긍정적으로', '다 잘될 거야', '응원할게', '힘내', '화이팅'.
 18. 예언·단정 금지('반드시', '무조건', '100%', '틀림없이', 합격·당첨·죽음·병·사고·임신 예측). 의학·법률·투자 판단 금지.
+27. 사용자가 쓴 사실의 방향을 뒤집지 마(서운하다고 말한 뒤 침묵 ↔ 서운하다고 말하지 않음 금지). 꿈 속 행동의 주어를 넓히지 마(그 사람만 웃었으면 '둘은 웃었고' 금지).
 26. 고민 글에 상대(전 애인, 교수님, 팀장님, 엄마 등)가 있으면 sendTo는 반드시 그 사람이야. when에는 diagnosis ①에서 쟁점으로 든 핵심 말(예: 주거비, 상대 신호, 숨 막힘)을 넣어. 코드나 설계도가 준 계산값 숫자는 원래 뜻으로만 써(저축 최대치를 쇼핑 한도로 바꾸지 마). dreamRead에서 결말(깼다 등)을 반드시 해석하고, 같은 해석을 두 번 쓰지 마. 사용자가 쓰지 않은 감정(서러움 등)을 넣지 마.
 25. 고민 분야와 상관없는 전통 뜻(직장 고민에 태몽 등)은 꿈 해석에 쓰지 마. dreamRead에서 꿈 장면 하나를 반드시 고민 속 사람·상황과 이어(가족 고민이면 그 가족과).
 24. 사용자가 쓴 표현 그대로(29살을 '만 29세'로, '저축을 거의 못 해'를 '모아 둔 돈이 없어'로 바꾸지 마). 꿈 속 행동의 주어도 그대로(상대만 웃었으면 '너희는 웃었고' 금지). sentence가 윗사람에게 가면 불만이 아니라 요청으로 시작해('~를 여쭤보고 싶습니다'). 독립·이직 같은 결정을 가족에게 알리는 sentence에는 그 이유(예: 통근 왕복 3시간) 한 구절을 꼭 넣어.
@@ -436,7 +438,7 @@ const WRITE_RULES = `반드시 지킬 것
 - diagnosis: 정확히 2문장(90~160자). ①진짜 쟁점 ②왜 거기서 멈췄는지(고민 글 사실만). 결론 문장은 쓰지 마(options의 when으로 화면에서 자동으로 붙어). 꿈·사주·명리 이야기는 이 칸에 쓰지 마.
 - issues: 3개. title 12~22자, body 100~170자(왜 중요한지 + 전문가가 보는 기준·도구 + 이 사람 숫자·사실에 적용).
 - [이 분야 전문가 체크]에서 이 고민에 맞는 것을 최소 2개 골라 사용자 숫자·날짜에 대입한 판단으로 써(issues나 options 안에).
-- options: 2개. 첫 번째 when이 핵심이야(두 번째 when은 화면에서 '위 조건 중 하나라도 안 되면'으로 자동 처리되니 아무렇게나 써도 돼). 첫 번째 when은 하기만 하면 참이 되는 행동(나누면, 정하면, 확인되면만 단독)이 아니라 확인 결과(~가 줄면, ~가 절반 이상이면, ~ 안이면)여야 하고, diagnosis ①의 쟁점 핵심어를 1~2개 넣어. 다른 사람의 반응(엄마가 응하면)이나 이번 달 안에 확인할 수 없는 미래 능력(~를 낮출 수 있으면)을 조건으로 삼지 말고, 사용자가 직접 확인할 수 있는 사실로 써. 좋은 예: 진로 '관심 직무 공고 10건 중 석사 필수·우대가 절반 이상이고 연구실 인건비 지원이 확인되면' / 직장 '1:1에서 통과 기준이 합의되고 2주 기록에서 숨 막힘이 줄면' / 이별 '차단·언팔이 없고 바빴던 상황이 실제로 달라졌으면' / 돈 '이미 모은 돈과 이번 달 남는 돈을 합쳐 목표액에 닿으면' / 가족 '회사 근처 월세가 실수령 30% 안이고 시차 출퇴근·재택이 안 되면'. 고민에 몸의 신호(숨 막힘, 잠 못 잠 등)가 있으면 버티는 쪽 when에 그 신호가 줄었는지를 꼭 넣어. 이별·연애 고민이면 연락하는 쪽 when에 상대 신호(차단·언팔이 없는지)를 꼭 넣어. when에 나오는 말은 무엇을 뜻하는지 분명하게(예: '연구실 인건비·등록금 지원'). when은 오늘~30일 안에 실제로 확인할 수 있는 사실이어야 해(남은 기간에 불가능한 목표 달성 여부 금지). when(이 길을 고를 조건, '~면'으로 끝나는 30자 이내 절. 두 when은 같은 확인 항목의 두 결과여야 해. 예: '연구실 인건비·등록금 지원이 확인되면' / '지원이 없거나 석사가 우대에 그치면'), name(짧은 선택지 이름, 명사형 예: 대학원 진학, 바로 취업), fit(이 길을 고르면 얻는 것 2문장. 조건은 화면에 따로 나오니 다시 쓰지 마), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
+- options: 2개. 첫 번째 when이 핵심이야(두 번째 when은 화면에서 '위 조건 중 하나라도 안 되면'으로 자동 처리되니 아무렇게나 써도 돼). 첫 번째 when은 하기만 하면 참이 되는 행동(나누면, 정하면, 확인되면만 단독)이 아니라 확인 결과(~가 줄면, ~가 절반 이상이면, ~ 안이면)여야 하고, diagnosis ①의 쟁점 핵심어를 1~2개 넣어. 다른 사람의 반응(엄마가 응하면)이나 이번 달 안에 확인할 수 없는 미래 능력(~를 낮출 수 있으면)을 조건으로 삼지 말고, 사용자가 직접 확인할 수 있는 사실로 써. diagnosis ①의 쟁점이 두 가지(예: 효과와 비용)면 조건도 두 축을 함께 묶어. 좋은 예: 진로 '관심 직무 공고 10건 중 석사 필수·우대가 절반 이상이고 연구실 지원으로 등록금이 충당되면' / 직장 '1:1에서 통과 기준이 합의되고 2주 기록에서 숨 막힘이 줄면' / 이별 '차단·언팔이 없고 바빴던 상황이 실제로 달라졌으면' / 돈 '이미 모은 돈과 이번 달 남는 돈을 합쳐 목표액에 닿으면' / 가족 '회사 근처 월세가 실수령 30% 안이고 시차 출퇴근·재택이 안 되면'. 고민에 몸의 신호(숨 막힘, 잠 못 잠 등)가 있으면 버티는 쪽 when에 그 신호가 줄었는지를 꼭 넣어. 이별·연애 고민이면 연락하는 쪽 when에 상대 신호(차단·언팔이 없는지)를 꼭 넣어. when에 나오는 말은 무엇을 뜻하는지 분명하게(예: '연구실 인건비·등록금 지원'). when은 오늘~30일 안에 실제로 확인할 수 있는 사실이어야 해(남은 기간에 불가능한 목표 달성 여부 금지). when(이 길을 고를 조건, '~면'으로 끝나는 30자 이내 절. 두 when은 같은 확인 항목의 두 결과여야 해. 예: '연구실 인건비·등록금 지원이 확인되면' / '지원이 없거나 석사가 우대에 그치면'), name(짧은 선택지 이름, 명사형 예: 대학원 진학, 바로 취업), fit(이 길을 고르면 얻는 것 2문장. 조건은 화면에 따로 나오니 다시 쓰지 마), fit(맞는 조건 2문장), cost(감수할 비용·위험 2문장), next(그 길을 고르면 가장 먼저 할 실행 단계 1문장, 질문형 금지, today/week/month와 겹치지 않게).
 - today / week / month: 각 1~2문장. 누가, 무엇을, 어떤 자료·질문·도구로. issues에서 꼽은 가장 싸고 중요한 확인 하나는 today나 week에 반드시 넣어. month는 30일 안에 판단 재료를 모으는 행동만 써(연락하기·신청하기·계약하기처럼 선택지를 실행하는 행동 금지, 결정 문장은 화면에서 자동으로 붙어). month에서 판단할 재료는 today·week·homework 중 하나가 미리 만들어 둬야 해(기록·확인 행동).
 - sentence 틀(받는 사람별): 가족이면 이유 한 구절 + 계획 + 부탁, 윗사람이면 첫 문장이 부탁이고 이유는 둘째 문장(예: '팀장님, 다음 기획안부터 통과 기준을 1:1로 여쭤보고 싶습니다. 회의마다 방향이 바뀌어 기준을 미리 맞추고 싶어서요.'), 전 애인이면 원인 인정 + 목적 하나(물음 없이), 나에게면 숫자가 든 규칙 한 줄.
 - sendTo: 받는 사람 호칭 하나(예: 교수님, 팀장님, 엄마, 전 남친). 고민 글에 상대가 없으면 정확히 '나에게'.
@@ -615,16 +617,18 @@ function dropRecap(t){
 const NO_SAJU = /(사주|명리|생년월일|세운|일주)/;
 const PRESCRIBE = /(할\s*때라|해야|선명해진다|정해야|확인해야|확인할\s*때|세워야|고를\s*때|필요하다는|필요해|해야\s*한다는|하라는|하는\s*게\s*(맞|좋|낫)|확인하라|정하라|먼저\s*[가-힣]+\s*(해|하라))/;
 function endDot(v){ return typeof v === 'string' && v.trim() && !/[.!?)」』'"]$/.test(v.trim()) ? v.trim() + '.' : v; }
-function cleanChars(v){ return typeof v === 'string' ? v.replace(/[①②③④⑤]\s*/g,'').replace(/너희는/g,'둘은').replace(/고민\s*글(에서|에)/g,'네 이야기$1').replace(/고민\s*글/g,'네 이야기').replace(/계산돼/g,'나와').replace(/소진\s*신호야/g,'많이 지쳤다는 뜻이야').replace(/선택지\s*[12](인|은|는|로|의)?\s*/g,'').replace(/계산된\s*/g,'').replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
+function cleanChars(v){ return typeof v === 'string' ? v.replace(/[①②③④⑤]\s*/g,'').replace(/고민\s*글(에서|에)/g,'네 이야기$1').replace(/고민\s*글/g,'네 이야기').replace(/계산돼/g,'나와').replace(/선택지\s*[12](인|은|는|로|의)?\s*/g,'').replace(/계산된\s*/g,'').replace(/[\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u3040-\u30FF\uFFFD]+/g,'').replace(/\s{2,}/g,' ').trim() : v; }
 export function finalize(r, bp){
   if (r) for (const k of Object.keys(r)) { if (typeof r[k]==='string') r[k] = ['sendTo','summary'].includes(k) ? cleanChars(r[k]) : endDot(cleanChars(r[k])); else if (Array.isArray(r[k])) r[k] = r[k].map(b=>Object.fromEntries(Object.entries(b).map(([kk,vv])=>[kk,cleanChars(vv)]))); }
   if (r && !bp.flow) for (const k of ['summary','dreamRead','diagnosis','closing','today','week','month','homework']) if (r[k]) { const ps = String(r[k]).split(/(?<=[.!?])\s+/); const kp = ps.filter(p=>!NO_SAJU.test(p)); if (kp.length) r[k] = kp.join(' '); }
   if (r && r.dreamRead) { let ps = String(r.dreamRead).split(/(?<=[.!?])\s+/); if (ps.length >= 4 && PRESCRIBE.test(ps[ps.length-1])) ps = ps.slice(0,-1);
     const srcAll = [bp.inpText||''].join(' ');
-    if (bp.cat !== 'money') ps = ps.map(p => p.replace(/(재물운|금전운|돈복)/g,'좋은 기회').replace(/재물/g,'좋은 기회'));
+    const JO = {이:'가',가:'가',을:'를',를:'를',은:'는',는:'는',과:'와',와:'와',으로:'로',로:'로',의:'의',이나:'나',이라:'라',이란:'란','':''};
+    if (bp.cat !== 'money') ps = ps.map(p => p.replace(/(재물운|금전운|돈복|재물)(이나|이라|이란|으로|이|가|을|를|은|는|과|와|로|의)?/g, (m, w, j) => '좋은 기회' + (JO[j||''] ?? '')));
     const kept = ps.filter((p,i) => !(i > 0 && bp.cat !== 'money' && /태몽/.test(p)) && !(/다면/.test(p) && /(덤덤|이상했|서러|서운했|슬펐|무서웠|불안했|편안했)/.test(p) && !/(덤덤|이상|서러|서운|슬프|슬펐|무서|불안|편안)/.test(srcAll)));
     if (kept.length >= 3) ps = kept; r.dreamRead = ps.join(' '); }
   if (r && r.saju) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const kp = ps.filter(p => !/(분류해|확인해|정리해|적어|기록해|보내|연락해|물어봐|정해|만들어|해\s*봐)(\.|$|\s)/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|비견|겁재|식신|상관|정재|편재|정관|편관|정인|편인|세운|월운|일지)/.test(p)); const kp2 = kp.filter(p => !/\d+\s*만\s*원/.test(p) || /(생재|생관|극인|극재|극관|극식상|극비겁|상생|세운|월운|일지)/.test(p)); if (kp2.length >= 3) r.saju = kp2.join(' '); }
+  if (r && bp.moneyCalc) { let seen = 0; const g = bp.moneyCalc.goal.replace(' ', '\\s*'); const re = new RegExp(g, 'g'); const sub = t => typeof t === 'string' ? t.replace(re, m => (++seen <= 2 ? m : '목표액')) : t; for (const k of ['summary','dreamRead','saju','diagnosis']) r[k] = sub(r[k]); for (const k of ['issues','options']) if (Array.isArray(r[k])) r[k] = r[k].map(b => Object.fromEntries(Object.entries(b).map(([kk,vv]) => [kk, sub(vv)]))); for (const k of ['today','week','month','homework','closing']) r[k] = sub(r[k]); }
   if (r && (r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 45) { const c = String(r.sentence).split(/(?<=[.!?,])\s+/)[0]; if (c.length <= 45) r.sentence = c.replace(/,$/,'.'); }
   if (r && r.diagnosis) r.diagnosis = dropRecap(r.diagnosis);
   if (r && Array.isArray(r.options) && r.options.length === 2) {
@@ -649,7 +653,7 @@ export function finalize(r, bp){
     const miss = names.filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i && !r.saju.includes(x.n));
     if (miss.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; for (const x of miss.slice(0,1)) ps.push(`${x.per}에는 ${x.n}도 걸려 있는데, ${x.d}이야.`); if (last) ps.push(last); r.saju = ps.join(' '); }
   }
-  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|[해묘오]와\s*미)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; if (!(g && ps[hi].includes(g))) ps.splice(hi+1, 0, ...pl); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
+  if (r && bp.flow && r.saju && !(/일간에게/.test(r.saju) && /오행/.test(r.saju))) { const pl = principleLines(bp.flow); if (pl.length) { const ps = String(r.saju).split(/(?<=[.!?])\s+/); const hi = ps.findIndex(p => /(반합|육합|오미합|합으로|합이|[해묘오]와\s*미)/.test(p)); if (hi >= 0) { const g = (pl[0].match(/(비겁|식상|재성|관성|인성)이야\.$/)||[])[1]; if (!/(일간|오행)/.test(ps[hi])) ps.splice(hi+1, 0, ...pl); r.saju = ps.join(' '); } else { const last = ps.length > 1 && /(생일 날짜|월주|시주)/.test(ps[ps.length-1]) ? ps.pop() : null; r.saju = [...ps, ...pl, '이 묶임은 이번 고민에서 보조 근거로만 봐.', ...(last?[last]:[])].join(' '); } } }
   if (r && r.closing) r.closing = dropRecap(r.closing);
   const fixed = [bp.open,bp.end,bp.hint,bp.catHint,bp.twoWeeks,bp.avoid,bp.letter,bp.typeMeaning,bp.symbol.t,...bp.others.map(o=>o.t)]
     .flatMap(t=>String(t).split(SPLIT)).map(norm).filter(n=>n.length>=12);
@@ -731,9 +735,10 @@ export function polishProblems(r, inp){
   if (/(님|팀장|교수|선배|상사)/.test((r.sendTo||'').trim()) && (() => { const f = String(r.sentence||'').split(/(?<=[.!?])\s+/)[0]||''; const c1 = f.replace(/^[^,]{0,6}님,\s*/,'').split(',')[0]; return !/(여쭤|부탁|요청|드려도|주실|해\s*주시|가능할지|괜찮으시)/.test(f) || /(때마다|매번|계속|자꾸|바뀌어|어려워|힘들어)/.test(c1); })()) p.push('윗사람에게 보내는 sentence가 요청으로 시작하지 않아. 첫 문장을 요청(예: ~를 여쭤보고 싶습니다)으로 시작하게 다시 써.');
   const PERSON = src.match(/(전\s*남친|전\s*여친|전\s*애인|교수님|팀장님|엄마|아빠|남친|여친|친구)/);
   if ((r.sendTo||'').trim()==='나에게' && PERSON) p.push(`고민 글에 '${PERSON[1]}'이 있는데 sendTo가 '나에게'야. sendTo를 '${PERSON[1]}'로 바꾸고 sentence도 그 사람에게 보낼 말로 다시 써(답을 요구하지 않는 서술형).`);
+  { const nums = (String(r.sentence||'').match(/\d+/g)||[]); const okN = new Set([...(src.match(/\d+/g)||[]), ...fieldList(r).filter(x=>!/^sentence$/.test(x[0])).flatMap(x=>x[1].match(/\d+/g)||[])]); const bad = nums.filter(n => !okN.has(n)); if (bad.length) p.push(`sentence의 숫자(${bad.join(', ')})가 리포트 어디에도 근거가 없어. 리포트에 나온 숫자만 쓰거나 숫자를 빼고 다시 써.`); }
   if ((r.sendTo||'').trim()==='나에게' && String(r.sentence||'').length > 40) p.push('sentence가 40자를 넘어. 공백 포함 40자 이내, 숫자가 든 지킬 규칙 한 줄로 줄여.');
   if (/(모아\s*둔|저축(액|한\s*돈)?(이|은)?\s*(거의\s*)?없|잔고가\s*없|보유액)/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(모아\s*둔|잔고|통장에)/.test(src)) p.push('사용자는 모아 둔 돈(보유액)을 말한 적이 없어. 보유액이 없다고 전제한 문장을 고쳐(확인할 대상으로만 써).');
-  for (const x of repeats(r).filter(x=>x.n>=4)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼거나 '그 금액', '이 기준'처럼 줄여서 그 칸 문장만 다시 써.`);
+  for (const x of repeats(r).filter(x=>x.n>=4)) p.push(`'${x.p}'가 ${x.n}번 나와(${x.f.join(', ')}). 숫자·판단이 꼭 필요한 칸 3곳까지만 남기고, 나머지 칸에서는 그 구절을 빼고 그 칸 문장만 자연스럽게 다시 써(가리킬 말이 앞에 없는 '그 기간', '그 금액' 같은 지시어 금지).`);
   if (overlap(r.homework||'', r.today||'') >= 0.35) p.push('homework가 today와 같은 행동이야. homework를 2주 동안 반복하는, 횟수·기록이 있는 다른 습관 행동으로 바꿔.');
   if (/흔히\s*쓰는\s*기준|흔한\s*기준/.test(fieldList(r).map(x=>x[1]).join(' ')) && !/(30\s*%|주거비)/.test(fieldList(r).map(x=>x[1]).join(' '))) p.push("'흔히 쓰는 기준'은 경험칙 수치에만 쓰는 말이야. 단순 계산 앞에 붙은 곳은 그 말만 빼.");
   return p;
@@ -785,7 +790,7 @@ export function moneyCalc(inp){
   if (!sal || !card || !goal) return null;
   const S = +sal[2], C = +card[2], G = +goal[1]; const L = S - C; if (L <= 0) return null;
   const n = Math.ceil(G / L);
-  return {key: `최소 ${n}개월`, text: `월급 ${S}만 원에서 카드값 ${C}만 원 이상을 빼면 한 달에 모을 수 있는 돈은 많아야 ${L}만 원이라, 지금부터 새로 모으면 ${G}만 원까지 최소 ${n}개월이 걸려.`};
+  return {key: `최소 ${n}개월`, text: `카드값을 빼면 한 달에 모을 수 있는 돈은 많아야 ${L}만 원이라, 지금부터 새로 모으면 목표액까지 최소 ${n}개월이 걸려.`, goal: `${G}만 원`, nums: [S, C, G, L, n]};
 }
 async function writeReport(inp, choice, bp){
   const sys = `${VOICE}\n\n${WRITE_RULES}`;
