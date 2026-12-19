@@ -258,7 +258,7 @@ const MODEL = 'gpt-6-luna';
 const REPORT_MODEL = null;
 // 품질 실험용: 비밀 헤더가 맞을 때만 상위 모델로 리포트 작성(일반 사용자는 항상 MODEL)
 const LAB_HASH = 'c8a2c8b51beec688506b7444678ccd7e64666f42b24a15792517a84fa723ded2';
-const LAB_MODELS = ['gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'];
+const LAB_MODELS = ['gpt-6-luna','gpt-6.1-terra','gpt-6.2-sol','gpt-6.3-astra'];
 function labModel(req){ const v = String(req.headers['x-dream-lab']||''); const [tok, m] = v.split(':'); if (!tok || !LAB_MODELS.includes(m)) return null; return crypto.createHash('sha256').update(tok).digest('hex') === LAB_HASH ? m : null; }
 async function callModel({name, system, user, schema, maxOut, effort='low', ms=55000, model=MODEL}){
   const key = process.env.LOLO_OPENAI_API_KEY?.trim();
@@ -926,7 +926,7 @@ export default async function handler(req, res){
     cueGuard(m.choice, inp.dream);
     if (m.choice.distress === 'none' && /(숨이?\s*막|잠을?\s*못\s*자|눈물이?\s*나|가슴이?\s*답답|너무\s*지쳐|번아웃)/.test([inp.concern, ...(inp.answers||[])].join(' '))) m.choice.distress = 'low';
     console.log(JSON.stringify({event:'dream_extract',version:VERSION,distress:m.choice.distress,usage:a.usage}));
-    return res.status(200).json({version:VERSION, ...m, ticket:newTicket(inp)});
+    return res.status(200).json({version:VERSION, ...m, ticket:newTicket(inp), ...(labModel(req)?{usage:a.usage}:{})});
   }
 
   if (b.step === 'comfort' || b.step === 'read') {
