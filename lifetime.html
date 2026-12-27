@@ -115,13 +115,32 @@ choices('year',1901,+today().slice(0,4),'년');$('year').value='2007';choices('m
 function days(){const y=+$('year').value,m=+$('month').value,l=$('cal').value==='l';$('leapBox').hidden=!l;$('spacer').hidden=l;choices('day',1,l?30:m?new Date(y,m,0).getDate():31,'일','일');}
 function timing(){$('min').disabled=$('min').hidden=$('hour').value==='';$('midnight').hidden= !($('hour').value==='23'&&+$('min').value>=30);}
 for(let k of ['cal','year','month'])$(k).onchange=days;days();$('hour').onchange=$('min').onchange=timing;timing();
+// 잘못 입력한 항목을 다시 고칠 때만 해당 입력 안내를 갱신한다.
+$('birth').addEventListener('change',e=>{
+ if(!['year','month','day','cal','leap'].includes(e.target.id))return;
+ if(e.target.id==='cal'&&$('cal').value==='s')$('leap').checked=false;
+ if(!/^(음력 날짜와 윤달 여부|오늘 이후 날짜|태어난 달과 날짜)/.test($('err').textContent))return;
+ try{getData();$('err').textContent=''}catch(x){$('err').textContent=x.message}
+});
+$('q').addEventListener('input',()=>{
+ if(/^(궁금한 것 한 가지|질문에서 연락처)/.test($('err').textContent))$('err').textContent='';
+});
 $('q').oninput=()=>$('cnt').textContent=$('q').value.length+'/100';
 
 const qFold=s=>s.normalize('NFC').toLowerCase().replace(/[^가-힣a-z0-9]/g,'');
 function care95(raw){
  const t=String(raw).normalize('NFC').replace(/[^가-힣a-z0-9]/gi,'').replace(/혼자살/g,'독립생활');
- if(/자살|목숨을버리|삶을포기|죽는방법|죽는법|스스로목숨|죽고싶|죽을래|죽어버리|죽어야|살기싫|살고싶지않|목숨을끊|자해|극단적선택|(?:인생|삶|목숨|이번생|내생|모든걸|생을).{0,5}끝내고싶|사라지고싶|세상을떠나고싶/.test(t))return 'crisis';
- if(/폭력|구타|성폭행|스토킹|죽인다고|죽일거|흉기|집앞에와있|몰래찍|불법촬영|성폭|성추행|학대|폭행|협박|때리|때려|때렸|때린|때린다|손을올리|맞고살|맞았어|손찌검|주먹을휘|목을조|칼을들|죽이겠|죽인대|몰래따라|집앞에서기다려|(?:거절|싫다고|싫다했|차단|헤어졌|헤어진|전남친|전여친|연락하지말).{0,34}(?:찾아오|찾아와|찾아왔|쫓아|따라와|기다리|계속연락)|(?:무서워|두려워).{0,15}(?:신고|집앞|도망)/.test(t.replace(/때려치|때려넣|때려잡|멍때리|뼈때리|정답을맞았어|(?:\d{1,3}점|만점|백점|정답|문제|예상|답)(?:을|이|도|은|이랑|과)?맞았어/g,'')))return 'violence';
+ // 질문 전체가 아니라 문맥이 명확한 표현 한 곳만 구분한다.
+ const normalized=String(raw).normalize('NFC');
+ const crisisWords=normalized
+  .replace(/(혼자|투자)\s*해(?=도|야|볼|보|봤|봐|서|온|오|왔|낼|내|나|외|두|요|주|줄|줘|가|놓|\s|$)/g,'$1x해')
+  .replace(/혼자\s*살/g,'독립생활').replace(/[^가-힣a-z0-9]/gi,'');
+ const violenceWords=normalized
+  .replace(/((?:회사|직장|알바|학교|사업|공부|업무|장사|직업|부업|학원|일자리)(?:를|을|도)?|일을)\s*(?:(?:다|확|그냥)\s*)?때려\s*(?:칠|쳐|친(?!구)|쳤|침)/g,'$1그만두기')
+  .replace(/[^가-힣a-z0-9]/gi,'')
+  .replace(/((?:성격|궁합|취향|취미|코드|호흡|대화|생각|의견|사주|조건|마음|입맛|말|얘기|타이밍|가치관|일정|시간|손발|스타일)(?:이|가|은|는|도)?|둘이|우린|우리는|(?:남친|여친|친구|애인|사람|그분|걔|상대|남편|아내|그애|그녀|그사람)(?:이랑|랑|하고|와|과))((?:서로|정말|너무|참|진짜|아주|엄청|나름|꽤|유독|은근|되게|생각보다|정말로|너무나|별로|잘){0,4})(잘|안|딱)맞았어/g,'$1$2$3맞_았어');
+ if(/자살|목숨을버리|삶을포기|죽는방법|죽는법|스스로목숨|죽고싶|죽을래|죽어버리|죽어야|살기싫|살고싶지않|목숨을끊|자해|극단적선택|(?:인생|삶|목숨|이번생|내생|모든걸|생을).{0,5}끝내고싶|사라지고싶|세상을떠나고싶/.test(crisisWords))return 'crisis';
+ if(/폭력|구타|성폭행|스토킹|죽인다고|죽일거|흉기|집앞에와있|몰래찍|불법촬영|성폭|성추행|학대|폭행|협박|때리|때려|때렸|때린|때린다|손을올리|맞고살|맞았어|손찌검|주먹을휘|목을조|칼을들|죽이겠|죽인대|몰래따라|집앞에서기다려|(?:거절|싫다고|싫다했|차단|헤어졌|헤어진|전남친|전여친|연락하지말).{0,34}(?:찾아오|찾아와|찾아왔|쫓아|따라와|기다리|계속연락)|(?:무서워|두려워).{0,15}(?:신고|집앞|도망)/.test(violenceWords.replace(/때려치|때려넣|때려잡|멍때리|뼈때리|정답을맞았어|(?:\d{1,3}점|만점|백점|정답|문제|예상|답)(?:을|이|도|은|이랑|과)?맞았어/g,'')))return 'violence';
  if(/(?:부모님?|어머니|아버지|엄마|아빠|어머님|아버님|아빠엄마).{0,35}(?:건강|아프|아파|편찮|몸이안|몸이예전|기력|병원|검진|검사|입원|진료|수술|치료|간병|질환|진단|투병|암이|치매|수명|통증|혈압|당뇨|돌아가실|살수있|시한부|완치|쓰러|숨쉬기|의식이없)|(?:간병|입원|진료|투병|검사|수술|편찮|아프신|암진단|치매).{0,18}(?:어머니|아버지|엄마|아빠|부모님)/.test(t))return 'parent';
  if(/건강|질병|자해충동|피임|유산했|임테기|가슴통증|생리가안|약을끊|약끊|수명|사망|죽을|임신|난임|출산|아기|병원|진단|처방|약물|우울증|공황|약을먹|질환|수술|진료|치료|피부과|정신과|산부인과|생리불순|불면증|복용|암검사|검진|의사에게/.test(t))return 'health';
  if(/주식|코인|투자|대출|매수|매도|로또|복권|도박|부동산|집을?사고|집을?살|내집마련|매매/.test(t))return 'asset';
@@ -230,7 +249,7 @@ function makeSheets({r,d},c,nick){
  function add(kind,title,content,tone=''){const k=pages.length+1,num=pad(k);const link=d.counsel?.links?.find(v=>v.page===k);if(link)content+=box('내 고민에 비춰 보면',esc(link.text));pages.push({kind,title,html:'<article class="leaf paper '+(k===40?'letterLeaf ':'')+tone+'" id="leaf'+k+'" aria-label="'+k+'장 '+kind+'"><div class="articleBody"><div class="running"><span class="rtitle">'+mark+'로로 평생사주</span><span>'+num+'　/　40</span></div><div class="kind"><span class="num" aria-hidden="true">'+num+'</span>'+kind+'</div><h2>'+title+'</h2>'+content+'</div><div class="folio"><span>살림안하는 로로　·　평생편 1판</span><strong>'+num+'</strong></div></article>'})}
  const badgeTime=c.time?c.time+' 한국 시간'+(c.time>='23:30'?(c.jasi==='ya'?' · 야자시':' · 정자시'):''):'태어난 시간은 제외했어요';
 const advice=d.counsel;
- if(advice)add('내 질문에 대한 답',nick?name+'의 고민':'사주로 본 나의 고민','<div class="quote">'+esc(c.q)+'</div>'+lead(esc(advice.answer))+piece('타고난 성향이 이 고민에 미치는 영향',esc(advice.reading))+piece('지금의 운과 연결하면',esc(advice.flow))+piece('선택을 가르는 기준',esc(advice.choice))+box('특히 조심할 점',esc(advice.closing)),'rose');
+ if(advice)add('내 질문에 대한 답',nick?name+'의 고민':'사주로 본 나의 고민','<div class="quote">'+esc(c.q)+'</div>'+lead(esc(advice.answer))+piece('타고난 성향이 이 고민에 미치는 영향',esc(advice.reading))+piece('운세와 연결하면 · '+esc(r.base)+' 기준',esc(advice.flow))+piece('선택을 가르는 기준',esc(advice.choice))+box('특히 조심할 점',esc(advice.closing)),'rose');
  else if(d.guard95)add('내 질문에 대한 답',esc(d.topic),'<div class="quote">'+esc(c.q)+'</div>'+lead(esc(d.answer))+piece('먼저 살펴볼 점',esc(d.reading))+box('지금 할 수 있는 일',esc(d.next))+note('이 질문은 운세로 판단하지 않고, 다음 장부터 타고난 성향을 따로 풀었어요.'),'rose');
  else throw Error('missing counsel');
  {
@@ -320,7 +339,7 @@ const advice=d.counsel;
  const horizon40=strong?'내 힘을 밖으로 써서 솜씨나 수입, 맡은 역할로 이어 주는':'나와 같은 기운이나 나를 도와 배울 여유를 주는';
  const nums=r.periods.map(p=>r.picks.findIndex(z=>z.from===p.from));
  const bars='<div class="lifeBars">'+r.periods.map((p,i)=>'<button type="button" data-cycle="'+i+'" aria-label="'+p.name+' 대운 만 '+ageM(p.from)+'부터" class="'+(nums[i]<0?'':'hot')+'"><b>'+(nums[i]>=0?'0'+(nums[i]+1):'')+'</b><i style="height:'+Math.round(27+(p.score+16)*.9)+'px"></i>'+yr(p.from)+'</button>').join('')+'</div>';
- add('인생 그래프와 지금의 대운',(now40?'지금은 ':'첫 대운은 ')+near40.name+' 대운이에요',lead('사주에서는 열 해 단위로 달라지는 큰 흐름을 대운이라고 해요. '+(now40?'지금은 만 '+ageM(near40.from)+'부터 '+ageM(near40.to)+' 직전까지 이어지는 시기예요.':'만 '+ageM(near40.from)+' 무렵에 첫 대운이 시작돼요.'))+bars+note('아래 숫자는 시작할 때의 만 나이예요. 막대가 높을수록 '+horizon40+' 기운이 잘 맞아요. 성공 점수나 수명이 아니에요.')+piece(near40.name+' 두 글자의 뜻',why40(near40))+box(lens40[near40.root][3],lens40[near40.root][1]+' '+lens40[near40.stem][2])+'<div class="screenOnly inset" id="cycleDetail" aria-live="polite"></div>','night');
+ add('인생 그래프와 대운',(now40?esc(r.base)+' 기준 ':'첫 대운은 ')+near40.name+' 대운이에요',lead('사주에서는 열 해 단위로 달라지는 큰 흐름을 대운이라고 해요. '+(now40?'이 대운은 만 '+ageM(near40.from)+'부터 '+ageM(near40.to)+' 직전까지 이어지는 시기예요.':'만 '+ageM(near40.from)+' 무렵에 첫 대운이 시작돼요.'))+bars+note('아래 숫자는 시작할 때의 만 나이예요. 막대가 높을수록 '+horizon40+' 기운이 잘 맞아요. 성공 점수나 수명이 아니에요.')+piece(near40.name+' 두 글자의 뜻',why40(near40))+box(lens40[near40.root][3],lens40[near40.root][1]+' '+lens40[near40.stem][2])+'<div class="screenOnly inset" id="cycleDetail" aria-live="polite"></div>','night');
  add('2027년 나의 운세','정미년, '+lens40[annual40.root][3],lead('큰 흐름 안에서 해마다 달라지는 기운을 세운이라고 해요. 2027년은 2월 초 입춘부터 정미년으로 봐요. 같은 정미년이라도 나를 나타내는 글자 ‘'+stem+'’에 따라 뜻이 달라져요.')+piece('내게 정미년이 갖는 뜻',why40(annual40))+piece('일과 돈',lens40[annual40.root][1]+' '+lens40[annual40.stem][2])+box('사람 사이에서는',{
  비견:'한쪽이 정하고 한쪽이 따르는 사이보다 서로 계획을 존중하는 사이가 편해요.',겁재:'서로 자극이 되는 인연과도 돈 문제만큼은 우정과 분리하는 게 좋아요.',식신:'좋은 말을 많이 하는 사람보다 평소에 작은 수고를 나누는 사람에게 마음이 가기 쉬워요.',상관:'솔직한 대화가 반가운 해예요. 다만 가까운 사람의 고민까지 곧바로 고쳐 주려 들면 서운함이 남을 수 있어요.',편재:'서로 다른 모임을 오가며 친해지기 좋아요. 만남의 횟수보다 먼저 한 약속을 지키는지가 더 중요해요.',정재:'말과 행동이 일정한 사람이 편해요. 시간과 돈을 한쪽만 쓰는 관계는 갈수록 부담이 커질 수 있어요.',편관:'어려운 일이 있을 때 함께 판단해 주는 사람이 든든해요. 내 선택까지 대신하는 사람과는 달라요.',정관:'막연한 호감보다 지킬 수 있는 약속을 구체적으로 말하는 사람과 관계가 깊어지기 좋아요.',편인:'관심사가 달라도 내 이야기를 끝까지 듣는 사람이 잘 맞아요. 말하지 않은 뜻까지 짐작하다 보면 오해가 커질 수 있어요.',정인:'나보다 앞서 겪은 사람이 건네는 조언이 반가울 수 있어요. 내 결정을 기다려 주는 사람이 좋은 인연이에요.'}[annual40.stem]),'rose');
  add('앞으로 5년의 흐름','2027년부터 2031년까지',lead('해의 첫 글자는 겉으로 드러나는 관심사, 뒤 글자는 생활에서 힘이 실리는 부분으로 읽었어요. 해마다 입춘을 기준으로 바뀌어요.')+r.years.map(y=>piece(y.year+'년 '+y.name+' · '+y.stem+' / '+y.root,rel40(y.stem)+'이 앞서는 해예요. '+lens40[y.root][4]+'이 잘 맞아요.')).join('')+note('두 글자가 같은 뜻이면 그 주제가 더 또렷해요. 그해에 꼭 일어날 사건을 뜻하지는 않아요.'),'jade');
