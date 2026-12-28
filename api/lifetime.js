@@ -294,7 +294,7 @@ function prompt40(r,c){
  '주체·기간·부정·이미 해본 일·돈과 시간의 제약을 놓치지 마세요. 사정이나 직업, 감정, 가족사, 상대의 속마음을 만들지 마세요. 이름·연락처·생일은 쓰지 마세요. 짧은 질문에도 사주 근거를 들어 어떤 쪽이 더 어울리는지 먼저 답해요. 질문을 되풀이하지 말고, 조건에 따라 조언이 달라지면 기준을 정해 줘요. 사주가 사연을 알아맞혔다고 쓰지 않아요.',
  '명리 해석은 전통의 비유예요. 제공된 기질과 모순되면 안 돼요. 간지·십성·시기·수치는 주어진 것만 사용해요. 십성은 나를 나타내는 글자와 다른 글자의 관계예요. 용어를 쓸 때는 그 자리에서 쉬운 뜻과 이유를 붙여요. 원국과 지나가는 운을 혼동하지 마세요. 기준은 2026년 12월, 내년은 2027년 입춘 이후예요. 절기경계면 월지·대운은 잠정적이라고 밝혀요. 시간 생략 시 시주를 만들지 않아요.',
  '상대 마음·합격·승진·취직·수익·결혼·재회·건강을 예언하거나 보장하지 마세요. 의료·소송·투자 판단과 퇴사 등 중대한 결정 지시 금지. 거절·차단을 존중하고 위험 신호면 안전과 전문 도움만 안내해요.',
- '첫 장은 한 사람이 읽는 하나의 답으로 써요. answer 75~105자: 질문 속 두 단서를 연결해 결론부터. reading 115~155자: 일주 이름을 정확히 쓰고 일은 월지, 관계는 일지의 십성 하나를 정확히 설명해 사연에서 강점이 어떻게 약점도 되는지 보여 주세요. flow 90~125자: 풀이 기준일의 대운 이름과 십성 하나, 그 뜻을 들어 사연에서 무엇이 중요한지. 오늘 기준으로 단정하지 말고 기준일 대운이 없으면 2027년 세운으로. choice 100~150자: 이 사람이 실제 고민하는 선택지를 조건별로 구별해 하나씩 구체적으로 짚어요. closing 45~80자: 이 사연에서 특히 손해를 보기 쉬운 한 가지와 그 대신 택할 방향. 겹치는 말은 빼요.',
+ '첫 장은 한 사람이 읽는 하나의 답으로 써요. answer 75~105자: 질문 속 두 단서를 연결해 결론부터. reading 115~155자: 첫 문장에 '+r.pillars[2]+'일주를 한글로 붙여 쓰고 일은 월지, 관계는 일지의 십성 하나를 정확히 설명해 사연에서 강점이 어떻게 약점도 되는지 보여 주세요. flow 90~125자: 풀이 기준일의 대운 이름과 십성 하나, 그 뜻을 들어 사연에서 무엇이 중요한지. 오늘 기준으로 단정하지 말고 기준일 대운이 없으면 2027년 세운으로. choice 100~150자: 이 사람이 실제 고민하는 선택지를 조건별로 구별해 하나씩 구체적으로 짚어요. closing 45~80자: 이 사연에서 특히 손해를 보기 쉬운 한 가지와 그 대신 택할 방향. 겹치는 말은 빼요.',
  'links는 고민과 직접 관련된 장만 1~3개. 같은 번호를 반복하지 말고 관련성이 떨어지면 1개만. text는 해당 장에 덧붙일 95~135자 완성 문단이에요. 첫 장이나 다른 장에서 하지 않은 해석을 하나씩 더 줘요. 각 장 주제와 사연의 구체적인 단서, 타고난 기질이나 주어진 시기를 엮어 어떤 사람·일·조건이 맞고 어떤 것을 피하면 좋을지 써요. 진로에 연애를 끼워 넣지 마세요.',JSON.stringify(facts)].join('\n');
 }
 const hot40=new Map(),pending40=new Map(),ttl40=30*86400000;
@@ -304,15 +304,40 @@ function vault40(c){
  const id=createHmac('sha256',key).update('lookup').digest('hex');
  return {id,seal(data){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);const body=Buffer.concat([cipher.update(JSON.stringify({until:Date.now()+ttl40,data}),'utf8'),cipher.final()]);return Buffer.concat([iv,cipher.getAuthTag(),body]).toString('base64url')},open(t){try{if(!t||typeof t!=='string'||t.length>24000)return;const b=Buffer.from(t,'base64url'),dec=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));dec.setAuthTag(b.subarray(12,28));const x=JSON.parse(Buffer.concat([dec.update(b.subarray(28)),dec.final()]).toString());if(x.until>Date.now())return x.data}catch{}}};
 }
+// Never log a question, birth data, generated text or a replay token.
+function basic40(reason,generation){
+ console.warn(JSON.stringify({event:'life_counsel_basic',reason}));
+ return {basic:true,generation};
+}
+function check40(out,day){
+ const src=out.data;
+ const clean=v=>typeof v==='string'?v.normalize('NFC').trim():'';
+ const x=Object.fromEntries(answerKeys.map(k=>[k,clean(src?.[k])]));
+ // Repair spacing only in the exact calculated day name; never guess or prepend a missing pillar.
+ x.reading=x.reading.replace(day[0]+' '+day[1]+'일주',day+'일주');
+ for(const k of answerKeys){
+  if(x[k].length<15||x[k].length>245)return basic40('length_'+k,out.generation);
+ }
+ if(!x.reading.includes(day))return basic40('day_pillar',out.generation);
+ const links=Array.isArray(src?.links)?src.links:[];
+ const text=[...answerKeys.map(k=>x[k]),...links.map(l=>clean(l?.text))].join('\n');
+ if(consultUnsafe(text)||/(?:합격|취직|승진|재회|완치|취업|결혼)(?:이|은|을)?\s*(?:확실해요|확정이에요|하게 돼요|합니다|할 거예요|됩니다|돼요)|(?:수익|매출|연봉)이\s*(?:오를 거예요|올라요|늘어요)|(?:무조건|반드시)\s*(?:퇴사|이직|투자|결혼)/.test(text))return basic40('safety',out.generation);
+ // Optional chapter notes must not discard a validated first page.
+ x.links=[];
+ for(const link of links){
+  const page=link?.page,copy=clean(link?.text);
+  if(!Number.isInteger(page)||!topicsByChapter[page]||!copy||copy.length>225||x.links.some(l=>l.page===page))continue;
+  x.links.push({page,text:copy});
+  if(x.links.length===3)break;
+ }
+ if(!x.links.length||x.links.length!==links.length)console.info(JSON.stringify({event:'life_counsel_notes_filtered',kept:x.links.length}));
+ return {data:x,generation:out.generation};
+}
 async function consult40(c,r){
  let error='quality_check',status=502;const sink={setHeader(){},status(s){status=s;return {json(b){error=b.error}}}};
  const out=await generate(sink,'life_counsel',prompt40(r,c),schema40,4000,3600);
- if(!out)return {error,status};const x=out.data;
- if(answerKeys.some(k=>typeof x[k]!=='string'||x[k].length<15||x[k].length>245)||!Array.isArray(x.links)||!x.links.length||x.links.some(l=>!topicsByChapter[l.page]||typeof l.text!=='string'||l.text.length>225))return {error,status};
- x.links=x.links.filter((l,i,a)=>a.findIndex(k=>k.page===l.page)===i);
- const text=[...answerKeys.map(k=>x[k]),...x.links.map(l=>l.text)].join('\n');
- if(consultUnsafe(text)||!x.reading.includes(r.pillars[2])||/(?:합격|취직|승진|재회|완치|취업|결혼)(?:이|은|을)?\s*(?:확실해요|확정이에요|하게 돼요|합니다|할 거예요|됩니다|돼요)|(?:수익|매출|연봉)이\s*(?:오를 거예요|올라요|늘어요)|(?:무조건|반드시)\s*(?:퇴사|이직|투자|결혼)/.test(text))return {error,status};
- return {data:x,generation:out.generation};
+ if(!out)return status===502?basic40('provider_'+error):{error,status};
+ return check40(out,r.pillars[2]);
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
@@ -331,6 +356,11 @@ export default async function handler(req,res){
  let job=pending40.get(vault.id),follower=!!job;
  if(!job){job=consult40(c,r).finally(()=>pending40.delete(vault.id));pending40.set(vault.id,job)}
  const out=await job;if(out.error)return res.status(out.status).json({error:out.error});
+ // Basic readings contain no model output, are never sealed and may be retried manually.
+ if(out.basic){
+  const [power,habit,gift]=coreTraits[r.day];
+  return res.status(200).json({r,d:{basic40:{power,habit,gift}},mode:'basic',generation:follower?{attempts:0}:out.generation});
+ }
  const token=vault.seal(out.data);if(hot40.size>=300)hot40.delete(hot40.keys().next().value);hot40.set(vault.id,{token,until:Date.now()+1800000});
  return res.status(200).json({r,d:{counsel:out.data},replay:token,generation:follower?{attempts:0,reused:true}:out.generation});
 }
