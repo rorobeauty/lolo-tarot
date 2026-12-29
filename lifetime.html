@@ -90,6 +90,22 @@ header.hero{padding:0 0 25px}.lunarLine{display:flex;align-items:center;justify-
 .yearJump strong{font:700 21px/1.3 'Gowun Batang',serif;letter-spacing:1.4px;color:#f2d693}.yearJump span{font-size:12px;color:#dfcfaa}.yearJump:focus-visible{outline:2px solid #f2d693}
 .leaf .lifeWord{border-block:1px solid #a9785645;background:#f7eee459;padding:12px 4px;text-align:center;margin:8px 0 15px}.leaf .lifeWord b{font:700 27px/1.38 'Gowun Batang',serif;letter-spacing:3px;color:var(--burg)}.leaf .lifeWord span{display:inline-block;color:#87552a;font:500 17px/1.5 'Gowun Batang',serif;letter-spacing:2px;margin-left:10px}.leaf .lifeWord p{margin:4px 0 0;color:var(--p-ink);font-size:15px}.leaf.year27 .piece+p{margin-top:7px}.leaf .caseNote{border-top:1px solid var(--edge);padding-top:12px;margin-top:14px}.caseNote h3{color:var(--burg)}
 #out .press .year27 .lifeWord{margin:6px 0 12px;padding:9px 5px}#out .press .year27 .lifeWord b{font-size:29px}#out .press .year27 .lifeWord span{font-size:20px}#out .press .year27 .piece{margin-top:10px}#out .press .year27 .inset{margin-top:10px}
+
+/* This game link is only mounted on the screen copy of chapter 16. */
+#leaf16 .rrGame{margin:24px auto 2px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;line-height:1.4;letter-spacing:-.035em}
+#leaf16 .rrGameLink{display:block;border-radius:15px;overflow:hidden;background:#fffaf7;border:1px solid #e6cfc6;color:#422229;text-decoration:none;scroll-margin-top:146px}
+#leaf16 .rrGameTop{display:grid;grid-template-columns:35% minmax(0,1fr);align-items:stretch}
+#leaf16 .rrGameTop img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 42%}
+#leaf16 .rrGameCopy{padding:15px 7px 16px 14px;align-self:center}
+#leaf16 .rrGameBy{display:flex;align-items:center;gap:6px;color:#775050;font-size:12px;font-weight:600}
+#leaf16 .rrGameBy small{display:inline-block;font-size:11px;border:1px solid #cbaea9;border-radius:4px;padding:0 4px;line-height:1.55}
+#leaf16 .rrGameSetup{display:block;margin:11px 0 3px;font-size:clamp(13px,3.55vw,15px);color:#644448;letter-spacing:-.045em}
+#leaf16 .rrGameTitle{display:block;font-weight:800;font-size:clamp(17px,5.15vw,23px);line-height:1.28;letter-spacing:-.06em;color:#612335}
+#leaf16 .rrGamePlay{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 4px;min-height:46px;background:#7b3343;color:#fffaf7;font-weight:700;font-size:15px}
+#leaf16 .rrGameLink:focus-visible{outline:3px solid #7b3343;outline-offset:3px}
+#leaf16 .rrGameLink:hover .rrGamePlay{background:#622337}
+@media(max-width:370px){#leaf16 .rrGameTop{grid-template-columns:33% minmax(0,1fr)}#leaf16 .rrGameCopy{padding:12px 3px 14px 9px}#leaf16 .rrGameBy,#leaf16 .rrGameSetup{font-size:12px}#leaf16 .rrGamePlay{font-size:14px}}
+@media print{#leaf16 .rrGame{display:none!important}}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="lunarLine" aria-hidden="true"><div class="moon"></div></div><h1>나의 <b>평생사주</b></h1><p class="waitingCopy">잠시만 기다려 주세요.</p></header>
 <form id="birth" autocomplete="off">
@@ -985,6 +1001,18 @@ const advice=d.counsel;
  if(pages.length!==40)throw Error('book length');return pages;
 }
 
+// No quiz data, ad pixels or outbound requests on render. Use a fixed destination on tap.
+function addBrushGame16(leaf){
+  const box=document.createElement('aside');
+  box.className='rrGame screenOnly';
+  box.setAttribute('aria-label','광고 · 로로라라 브러시 게임');
+  box.innerHTML='<a class="rrGameLink" href="https://last-train-try.pages.dev/80769359d1424a00a2c773" target="_blank" rel="sponsored noopener noreferrer" referrerpolicy="no-referrer" aria-label="로로라라 브러시 게임, 구매자가 로로였다. 30초 동안 브러시 지키기 (새 창)">'+
+    '<span class="rrGameTop"><img loading="lazy" decoding="async" src="./brush-roro-4.jpg" width="400" height="400" alt="로로라라 뮤티드핑크 브러시 4종">'+
+    '<span class="rrGameCopy"><span class="rrGameBy"><small>광고</small>로로라라 브러시 게임</span>'+
+    '<span class="rrGameSetup">브러시 직거래를 나갔는데…</span><strong class="rrGameTitle">구매자가 로로였다</strong></span></span>'+
+    '<span class="rrGamePlay"><svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1L11 7 1 13Z"/></svg>30초 동안 브러시 지키기</span></a>';
+  leaf.append(box);
+}
 let navObserver=null;
 function fitPrint(root){
  for(const sheet of root.querySelectorAll('.leaf')){
@@ -1028,6 +1056,7 @@ function render(resp,c,nick){
  const flowRoot=links[4].querySelector('.articleBody');const flow95=document.createElement('div');flow95.className='screenOnly flow95';flow95.innerHTML='<b>'+lng+'</b><p>풀이 기준일 · '+r.base+'</p>'+[36,37,38].map(j=>node95(j,['초년','중년','후반'][j-36])).join('');flowRoot.append(flow95);
  for(let j=36;j<=38;j++){let sp=document.createElement('div');sp.className='screenOnly flow95';sp.innerHTML=node95(5,'전체 대운과 전성기 보기');links[j-1].querySelector('.articleBody').append(sp)}
  if(nowAt>=0){const mark=links[4].querySelector('[data-cycle="'+nowAt+'"]');if(mark){mark.classList.add('today95');mark.setAttribute('aria-label',mark.getAttribute('aria-label')+' · 기준일 대운')}}
+ if(!safeTopic && !d.guard95 && sheets[15]?.kind==='뷰티와 스타일') addBrushGame16(links[15]);
  const path95=links[0].querySelector('.articleBody');path95.insertAdjacentHTML('beforeend',guide);
  $('share95').onclick=()=>{const box=$('save');box.scrollIntoView({block:'center'});box.focus({preventScroll:true})};
  function track(){let n=0;for(let i=1;i<links.length;i++)if(links[i].getBoundingClientRect().top<=Math.max(152,Math.min(200,innerHeight*.36)))n=i;if(active!==n){active=n;showPin()}picker.value=String(n);if($('caption95').dataset.n!==String(n)){$('caption95').dataset.n=String(n);$('caption95').innerHTML='<b>'+pad(n+1)+' / 40</b>'+esc(sheets[n].kind)}$('position').style.width=(n+1)*100/links.length+'%'}
