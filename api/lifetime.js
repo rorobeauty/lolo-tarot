@@ -672,14 +672,21 @@ function unwrapTwo(c,bookmark){return sealed40(twoKey+'memo:'+vault40(c).id)?.op
 // One lease per book, across separate serverless instances. Only a random id
 // and authenticated ciphertext in storage, never the book, the key or raw text.
 function pathTwo(b){return 'two-v1/'+twoEnv+'/'+b.id+'.bin'}
+// Private GET can return a quoted HTTP entity-tag. Blob API writes use
+// the version value, not the surrounding HTTP quotes. Fail closed on bad tags.
+function tagTwo(value){
+ if(typeof value!=='string'||!value)throw Error('version');
+ const tag=value.replace(/^(?:W\/)?"([^"\s]+)"$/,'$1');
+ if(!tag||/["\s]/.test(tag))throw Error('version');return tag;
+}
 async function readTwo(b){
  const {get}=await import('@vercel/blob');
  const result=await get(pathTwo(b),{access:'private',useCache:false,abortSignal:AbortSignal.timeout(4800)});
  if(result===null)return {turns:[],etag:null};
  if(result.statusCode!==200||!result.blob.etag)throw Error('read');
- const data=b.box.open(await new Response(result.stream).text());
+ const bytes=await new Response(result.stream).text(),data=b.box.open(bytes);
  if(!data||data.id!==b.id||!Array.isArray(data.turns)||data.turns.length>twoLimit)throw Error('state');
- return {...data,etag:result.blob.etag};
+ return {...data,etag:tagTwo(result.blob.etag),bytes};
 }
 async function saveTwo(b,etag,turns,until=0){
  const {put}=await import('@vercel/blob');
@@ -689,6 +696,34 @@ async function saveTwo(b,etag,turns,until=0){
    ...(etag?{allowOverwrite:true,ifMatch:etag}:{allowOverwrite:false}),
    ttlDays:Math.max(1,Math.ceil((b.expires-Date.now())/dayMsTwo)),abortSignal:AbortSignal.timeout(5000)});
  if(!obj?.etag)throw Error('write');return obj.etag;
+}
+async function claimTwo(b,current){
+ const until=Date.now()+90000;
+ try{return await saveTwo(b,current.etag,current.turns,until)}catch(e){
+   if(!current.etag)throw e;
+   const {head,BlobPreconditionFailedError}=await import('@vercel/blob');
+   if(!BlobPreconditionFailedError||!(e instanceof BlobPreconditionFailedError))throw e;
+   // A true version change must never be retried against the newer state.
+   const meta=await head(pathTwo(b),{abortSignal:AbortSignal.timeout(4000)});
+   if(!meta?.etag||meta.etag===current.etag||tagTwo(meta.etag)!==current.etag)throw e;
+   const fresh=await readTwo(b);
+   if(fresh.bytes!==current.bytes||fresh.etag!==current.etag)throw e;
+   return saveTwo(b,meta.etag,current.turns,until);
+ }
+}
+// A receipt is authenticated for just this book and original conditional write.
+// Even after expiry the CAS succeeds only if nobody has replaced our lease.
+async function recoverTwo(b,current,token){
+ if(!token||!current.etag||!current.until||current.turns.length>=twoLimit)return current;
+ const saved=b.box.open(token);
+ if(saved?.kind!=='unsaved-turn'||tagTwo(saved.lease)!==current.etag||saved.index!==current.turns.length)return current;
+ const turns=[...current.turns,saved.entry];
+ try{await saveTwo(b,saved.lease,turns);return {turns}}
+ catch{
+   const actual=await readTwo(b);
+   if(!actual.etag||actual.etag===current.etag)throw Error('sync');
+   return actual;
+ }
 }
 const summaryTwo=state=>({turns:state.turns,remaining:twoLimit-state.turns.length,busy:!!(state.until>Date.now())});
 function parseTwo(body,book){
@@ -713,7 +748,7 @@ async function handleTwo(body,res,initial){
  if(request?.care)return reply(200,request);
  const restored={book:body.book,expires:b.expires,r:b.r,d:b.d,c:b.c,generation:{attempts:0,reused:true},...(b.d.basic40?{mode:'basic'}:{})};
  let current;
- try{current=await readTwo(b)}catch{
+ try{current=await recoverTwo(b,await readTwo(b),body.receipt)}catch{
    // A storage outage must never block reading/printing or start a model call.
    return resume?reply(200,{...restored,offline:true}):reply(503,{error:'sync'});
  }
@@ -725,7 +760,7 @@ async function handleTwo(body,res,initial){
  if(request.turn!==current.turns.length+1)return reply(409,{...state,error:'changed'});
  if(state.busy)return reply(409,{...state,error:'busy'});
  let lease;
- try{lease=await saveTwo(b,current.etag,current.turns,Date.now()+90000)}catch{
+ try{lease=await claimTwo(b,current)}catch{
    return reply(409,{error:'sync'});
  }
  let result;
@@ -744,9 +779,12 @@ async function handleTwo(body,res,initial){
      const actual=await readTwo(b);
      if(actual.turns.some(t=>t.page===request.page&&t.q===request.q))return reply(200,{...summaryTwo(actual),reused:true});
      // Retry only the identical storage operation, and only under our live ETag.
-     if(actual.etag!==lease||actual.until<=Date.now())return reply(503,{error:'sync'});
+     if(actual.etag!==tagTwo(lease)||actual.until<=Date.now())return reply(503,{error:'sync'});
      await saveTwo(b,lease,turns);
-   }catch{return reply(503,{error:'sync'})}
+   }catch{
+     const receipt=b.box.seal({kind:'unsaved-turn',lease,index:current.turns.length,entry:turns.at(-1)});
+     return reply(503,{error:'sync',receipt});
+   }
  }
  return reply(200,{...summaryTwo({turns}),generation:result.generation});
 }
