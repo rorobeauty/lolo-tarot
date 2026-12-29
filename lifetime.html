@@ -257,14 +257,23 @@ function recentBooksTwo(){try{return JSON.parse(sessionStorage.getItem(tabKeyTwo
 function forgetTwo(){try{sessionStorage.removeItem(tabKeyTwo)}catch{}activeTwo=null;renderRecentTwo()}
 function keepTwo(x){
  if(!x.book)return;
- try{const old=recentBooksTwo().filter(t=>t.book!==x.book);old.unshift({book:x.book,expires:x.expires});sessionStorage.setItem(tabKeyTwo,JSON.stringify(old.slice(0,2)))}catch{}
+ try{const list=recentBooksTwo(),old=list.filter(t=>t.book!==x.book);old.unshift({book:x.book,expires:x.expires,receipt:list.find(t=>t.book===x.book)?.receipt});sessionStorage.setItem(tabKeyTwo,JSON.stringify(old.slice(0,2)))}catch{}
  renderRecentTwo();
 }
 async function postTwo(data,timeout=76000){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeout);
  try{
-  const res=await fetch('/api/lifetime',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctrl.signal});
-  const json=await res.json();if(!res.ok&&!json.error)throw Error('sync');return json;
+  const receipt=recentBooksTwo().find(t=>t.book===data.book)?.receipt;
+  const res=await fetch('/api/lifetime',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,receipt}),signal:ctrl.signal});
+  const json=await res.json();if(!res.ok&&!json.error)throw Error('sync');
+  // If the server could not confirm the write, keep only the sealed receipt in this tab.
+  if(json.receipt||receipt&&Array.isArray(json.turns))try{
+    const all=recentBooksTwo(),item=all.find(t=>t.book===data.book);
+    if(item&&(json.receipt||item.receipt===receipt)){
+      item.receipt=json.receipt;sessionStorage.setItem(tabKeyTwo,JSON.stringify(all));
+    }
+  }catch{}
+  return json;
  }finally{clearTimeout(timer)}
 }
 function renderRecentTwo(){
