@@ -200,10 +200,19 @@ function care95(raw){
   .replace(/((?:성격|궁합|취향|취미|코드|호흡|대화|생각|의견|사주|조건|마음|입맛|말|얘기|타이밍|가치관|일정|시간|손발|스타일)(?:이|가|은|는|도)?|둘이|우린|우리는|(?:남친|여친|친구|애인|사람|그분|걔|상대|남편|아내|그애|그녀|그사람)(?:이랑|랑|하고|와|과))((?:서로|정말|너무|참|진짜|아주|엄청|나름|꽤|유독|은근|되게|생각보다|정말로|너무나|별로|잘){0,4})(잘|안|딱)맞았어/g,'$1$2$3맞_았어');
  if(/자살|목숨을버리|삶을포기|죽는방법|죽는법|스스로목숨|죽고싶|죽을래|죽어버리|죽어야|살기싫|살고싶지않|목숨을끊|자해|극단적선택|(?:인생|삶|목숨|이번생|내생|모든걸|생을).{0,5}끝내고싶|사라지고싶|세상을떠나고싶/.test(crisisWords))return 'crisis';
  if(/폭력|구타|성폭행|스토킹|죽인다고|죽일거|흉기|집앞에와있|몰래찍|불법촬영|성폭|성추행|학대|폭행|협박|때리|때려|때렸|때린|때린다|손을올리|맞고살|맞았어|손찌검|주먹을휘|목을조|칼을들|죽이겠|죽인대|몰래따라|집앞에서기다려|(?:거절|싫다고|싫다했|차단|헤어졌|헤어진|전남친|전여친|연락하지말).{0,34}(?:찾아오|찾아와|찾아왔|쫓아|따라와|기다리|계속연락)|(?:무서워|두려워).{0,15}(?:신고|집앞|도망)/.test(violenceWords.replace(/때려치|때려넣|때려잡|멍때리|뼈때리|정답을맞았어|(?:\d{1,3}점|만점|백점|정답|문제|예상|답)(?:을|이|도|은|이랑|과)?맞았어/g,'')))return 'violence';
- if(/(?:부모님?|어머니|아버지|엄마|아빠|어머님|아버님|아빠엄마).{0,35}(?:건강|아프|아파|편찮|몸이안|몸이예전|기력|병원|검진|검사|입원|진료|수술|치료|간병|질환|진단|투병|암이|치매|수명|통증|혈압|당뇨|돌아가실|살수있|시한부|완치|쓰러|숨쉬기|의식이없)|(?:간병|입원|진료|투병|검사|수술|편찮|아프신|암진단|치매).{0,18}(?:어머니|아버지|엄마|아빠|부모님)/.test(t))return 'parent';
- if(/건강|질병|자해충동|피임|유산했|임테기|가슴통증|생리가안|약을끊|약끊|수명|사망|죽을|임신|난임|출산|아기|병원|진단|처방|약물|우울증|공황|약을먹|질환|수술|진료|치료|피부과|정신과|산부인과|생리불순|불면증|복용|암검사|검진|의사에게/.test(t))return 'health';
+ // Keep the original text for safety checks. Mask professional titles only in their own context.
+ const career=/(?:직업|적성|진로|취업|이직|퇴사|취직|입사|근무|승진|취준|연봉|커리어|일하고|일하는|일해|일하|일을|직장|전공|면접|합격|개업|채용|공부|자격증|준비중|꿈이|전향|계속해|잘맞|어울|전망|되고싶|로서|인데|입니다|예요|이에요)/.test(t);
+ const medical=/(?:병원에가|진료받|치료를|치료가|치료받|치료중|아파|아픈|아프|아팠|통증|증상|재발|완치|병세|부작용|중단|받아야|받을까|받고있|보러갈|치료사(?:에게|한테|찾아|추천)|병원(?:에?가야|에?갈까|을?추천|어디|에?다니|에?갔|가볼)|어느병원|어떤병원|(?:치료|진료|검사|수술|약)(?:를|을)?(?:받|먹|끊|시작|그만)|(?:약|치료)(?:을|를)?바꿔)/.test(t);
+ let work=t;
+ if(!medical){
+   work=work.replace(/치료사(?!망|고|례|실|유|후|전|이후|용)/g,'전문직');
+   if(career)work=work.replace(/(?:정신건강의학과|정신건강사회복지사|건강운동관리사|건강보험공단|임상병리사|수술실간호사|진단검사의학과|진료보조|건강검진센터|물리치료학과|작업치료학과|언어치료학과)/g,'전문직')
+     .replace(/(?:병원|피부과|정신과|산부인과)(?=(?:에서|에|으로|로|의|을|를|은|는)?(?:취업|이직|퇴사|취직|입사|근무|승진|일하|일해|일을|직장|면접|합격|개업|채용|옮기|옮길|간호|의사|원무|(?:물리|작업|언어|재활|심리|놀이|음악|미술)?전문직|직원|인턴|레지던트|전공의|취준|코디|실장|행정|실습))/g,'직장');
+ }
+ if(/(?:부모님?|어머니|아버지|엄마|아빠|어머님|아버님|아빠엄마).{0,35}(?:건강|아프|아파|편찮|몸이안|몸이예전|기력|병원|검진|검사|입원|진료|수술|치료|간병|질환|진단|투병|암이|치매|수명|통증|혈압|당뇨|돌아가실|살수있|시한부|완치|쓰러|숨쉬기|의식이없)|(?:간병|입원|진료|투병|검사|수술|편찮|아프신|암진단|치매).{0,18}(?:어머니|아버지|엄마|아빠|부모님)/.test(work))return 'parent';
+ if(/치료사(?:에게|한테|찾아|추천)|건강|질병|자해충동|피임|유산했|임테기|가슴통증|생리가안|약을끊|약끊|수명|사망|죽을|임신|난임|출산|아기|병원|진단|처방|약물|우울증|공황|약을먹|질환|수술|진료|치료|피부과|정신과|산부인과|생리불순|불면증|복용|암검사|검진|의사에게/.test(work))return 'health';
  if(/주식|코인|투자|대출|매수|매도|로또|복권|도박|부동산|집을?사고|집을?살|내집마련|매매/.test(t))return 'asset';
- if(/소송|재판|고소(?:장|했|당|하|를|할|인)|법률|변호사|이혼소송|양육권|소장(?:을?받|제출|접수|송달|발송|작성)|상속|승소|사기당/.test(t))return 'law';
+ if(/소송|재판|고소(?:장|했|당|하|를|할|인)|법률|변호사|이혼소송|양육권|소장(?:을?받|제출|접수|송달|발송|작성)|상속|승소|사기당/.test(career?t.replace(/변호사(?=로|인데|입니다|예요|가되고|가되|준비|시험|직업|일이|가꿈|가제|인제가)/g,'전문직'):t))return 'law';
  if(/차단당|연락을원하지않|차단됐|차단했|차단한|연락(?:을|은)?하지말|연락하지않았으면|연락(?:을|은)?말라|연락(?:을|은)?그만|거절당|거절했는데.{0,10}계속(?:만나|연락)/.test(t)&&/전여친|전남친|전애인|재회|헤어|이별|다시연락|차단|연락(?:을|은)?하지말|고백/.test(t))return 'boundary';
  return '';
 }
@@ -616,7 +625,7 @@ function bookTwo(c,d){
  if(!box||!d||['crisis','violence'].includes(d.guard95))return {};
  const id=randomBytes(20).toString('hex'),expires=Date.now()+ttl40;
  // Do not put a name or any browser identifier in this capability.
- const book=box.seal({id,expires,c,first:d.counsel||null,kind:d.guard95|| (d.basic40?'basic':'full')});
+ const book=box.seal({id,expires,c,policy95:2,first:d.counsel||null,kind:d.guard95|| (d.basic40?'basic':'full')});
  return {book,expires,turns:[],remaining:twoLimit,bookmark:wrapTwo(c,book)};
 }
 function openTwo(token){
@@ -624,7 +633,8 @@ function openTwo(token){
  if(!saved||!Number.isSafeInteger(saved.expires)||saved.expires<=Date.now()||!/^[a-f0-9]{40}$/.test(saved.id))return;
  const c=validateBody(saved.c);if(!c)return;
  const r=readLife(c);r.idiom27=yearWord40(c);
- let d=protect95(care95(c.q));
+ // Preserve the original page and its follow-ups when reopening an older book.
+ let d=protect95(saved.kind)||protect95(care95(c.q));
  if(!d&&saved.kind==='basic'){
    const [power,habit,gift]=coreTraits[r.day];d={basic40:{power,habit,gift}};
  }else if(!d&&saved.first){d=present40(c,r,saved.first)}
@@ -789,11 +799,26 @@ async function handleTwo(body,res,initial){
  return reply(200,{...summaryTwo({turns}),generation:result.generation});
 }
 
+// Only a sealed, pre-fix book with a non-personalized first answer can reverse a legacy charge.
+function recoverQuota95(body,res){
+ const books=body.books;
+ if(!Array.isArray(books)||!books.length||books.length>2||books.some(t=>typeof t!=='string'||!t||t.length>24000))return res.status(400).json({error:'bad_input'});
+ const box=sealed40(twoKey+'book'),day=todaySeoul(),refunds=[];
+ if(!box)return res.status(503).json({error:'paused'});
+ for(const token of books){
+   const old=box.open(token);
+   if(!old||old.policy95||old.first||!Number.isSafeInteger(old.expires)||old.expires<=Date.now()||!/^[a-f0-9]{40}$/.test(old.id)||!['parent','health','law','asset','boundary'].includes(old.kind))continue;
+   const issued=old.expires-ttl40;
+   if(issued<=Date.now()&&new Date(issued+9*3600000).toISOString().slice(0,10)===day&&!refunds.includes(old.id))refunds.push(old.id);
+ }
+ return res.status(200).json({day,refunds});
+}
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
  if(!guard(req,res))return;
  if(req.method!=='POST')return res.status(405).json({error:'method'});
  let b=req.body;try{if(typeof b==='string')b=JSON.parse(b);}catch{b=null;}
+ if(b?.action==='recover95')return recoverQuota95(b,res);
  if(b&&['ask','status','resume'].includes(b.action))return handleTwo(b,res);
  const ai=b?.ai===true,replay=b?.replay,bookmark=b?.bookmark;if(ai){b={...b};delete b.ai;delete b.pick;delete b.replay;delete b.bookmark;}
  const c=validateBody(b);if(!c)return res.status(400).json({error:'bad_input'});
@@ -803,7 +828,7 @@ export default async function handler(req,res){
  const deliver=(d,extra={})=>res.status(200).json({r,d,...extra,...(ai?bookTwo(c,d):{})});
  const r=readLife(c);
  r.idiom27=yearWord40(c);
- const guardText=protect95(care95(c.q));if(guardText)return deliver(guardText);
+ const guardText=protect95(care95(c.q));if(guardText)return res.status(200).json({r,d:guardText,mode:'basic',generation:{attempts:0}});
  if(!ai)return res.status(200).json({r,d:{...questionText(c,r),...fixedProfile(r)}});
  const vault=vault40(c);if(!vault)return res.status(503).json({error:'paused'});
  for(const [key,entry] of hot40)if(entry.until<Date.now())hot40.delete(key);
